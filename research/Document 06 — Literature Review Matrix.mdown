@@ -1,0 +1,701 @@
+# Document 06 — Literature Review Matrix
+
+## 1. Research Information
+
+**Research Title:** Dependency-Aware Reordering and Fusion of Schema Change Operations in MongoDB
+
+**Research Area:** Database Systems, NoSQL Schema Evolution, Data Migration and Database Optimization
+
+**Base Paper:** A Generic Schema Evolution Approach for NoSQL and Relational Databases (2024)
+
+**Document Version:** 3.0
+
+**Status:** Literature Review Batch 3 Completed — Provisional Selection
+
+## 2. Purpose
+
+This document organizes the academic literature supporting the proposed research on dependency-aware reordering, operation fusion and aggregation update-pipeline stage consolidation for MongoDB schema change operations (SCOs).
+
+The literature review aims to:
+
+- Establish the theoretical foundation of NoSQL schema evolution.
+- Investigate existing schema evolution and data migration approaches.
+- Identify relevant database optimization techniques.
+- Examine dependency analysis, operation scheduling and semantic equivalence.
+- Identify existing approaches that overlap with the proposed research.
+- Establish a defensible and appropriately scoped research gap.
+- Support the development of a reproducible experimental methodology.
+
+## 3. Literature Selection Criteria
+
+### Inclusion Criteria
+
+- Academic publications relevant to database systems, schema evolution, data migration or optimization.
+- Peer-reviewed journal articles or conference papers.
+- Publications within the assessment's permitted publication period.
+- Research providing technical, theoretical or methodological support.
+- Publications with identifiable authors, venues and verifiable bibliographic records.
+- Research that supports or challenges the proposed contribution.
+
+### Exclusion Criteria
+
+- Non-academic articles used as primary research evidence.
+- Publications with unverifiable bibliographic information.
+- Research unrelated to the proposed research objectives.
+- Duplicate publications of substantially identical research.
+- Publications outside the permitted timeframe, except separately classified foundational references.
+
+Review articles must be confirmed as eligible under the assessment requirements before being counted toward the required 20 papers.
+
+## 4. Literature Review Progress
+
+| Batch | Research Focus | Target | Provisionally Selected |
+|---|---|---:|---:|
+| Batch 1 | Schema evolution and data migration foundations | 5 | 5 |
+| Batch 2 | Database optimization and semantic correctness | 5 | 5 |
+| Batch 3 | Direct prior art and novelty validation | 5 | 5 |
+| Batch 4 | Experimental methodology and performance evaluation | 5 | 0 |
+| Total | Core academic literature | 20 | 15 |
+
+Three additional foundational references, F01–F03, are maintained separately.
+
+Selection does not imply that full-text verification, publication eligibility or final citation acceptance has been completed.
+
+## 5. Batch 1 — Research Foundation
+
+### P01 — Hernández Chillón et al. (2024)
+
+**Title:** A Generic Schema Evolution Approach for NoSQL and Relational Databases
+
+**Publication:** IEEE Transactions on Knowledge and Data Engineering, 36(7), 2774–2789.
+
+**DOI:** https://doi.org/10.1109/TKDE.2024.3362273
+
+**Relevance:** Critical — Base Paper
+
+**Main Contribution:**
+
+Introduces a generic schema evolution approach based on the U-Schema unified data model, Athena schema representation and Orion schema evolution language.
+
+The approach supports schema evolution across multiple database models through schema change operations and database-specific migration generation.
+
+**Research Relevance:**
+
+Section IX identifies dependency analysis, safe reordering of schema change operations and combining related operations as potential directions for further performance improvement.
+
+**Identified Limitation:**
+
+The investigated Orion MongoDB implementation groups consecutive operations targeting the same collection into ordered bulk execution. The inspected repository snapshot did not reveal a general dependency-aware scheduling mechanism or aggregation update-pipeline fusion mechanism.
+
+This observation applies to the investigated snapshot and must not be generalized to all subsequent versions or implementations.
+
+**Application to Proposed Research:**
+
+- Primary research foundation.
+- Definition of supported SCOs.
+- Adapted Orion-style experimental baseline.
+- Motivation for dependency analysis and operation fusion.
+
+**Status:** Selected as base paper; lecturer approval to be recorded separately.
+
+---
+
+### P02 — Suárez-Otero et al. (2025)
+
+**Title:** Data Migration for Column Family Database Evolution
+
+**Publication:** Information and Software Technology.
+
+**DOI:** https://doi.org/10.1016/j.infsof.2025.107834
+
+**Relevance:** High — Data Migration
+
+**Main Contribution:**
+
+Investigates data migration for schema evolution in column-family databases through the MoDEvo approach.
+
+**Research Relevance:**
+
+Demonstrates the importance of translating schema evolution requirements into executable data migration operations.
+
+**Identified Limitation:**
+
+Targets column-family databases rather than MongoDB document databases. Its implementation techniques cannot be assumed to transfer directly.
+
+**Application to Proposed Research:**
+
+- Data migration architecture.
+- Schema transformation methodology.
+- Separation of logical schema changes from physical migration execution.
+
+**Status:** Provisionally accepted; source PDF retained.
+
+---
+
+### P03 — Fedushko et al. (2024)
+
+**Title:** NoSQL Document Data Migration Strategy in the Context of Schema Evolution
+
+**Publication:** Data & Knowledge Engineering.
+
+**DOI:** https://doi.org/10.1016/j.datak.2024.102369
+
+**Relevance:** High — Document Database Migration
+
+**Main Contribution:**
+
+Investigates migration strategies for document-oriented NoSQL databases undergoing schema evolution.
+
+**Research Relevance:**
+
+Provides domain-specific discussion of schema modification operations and migration cost considerations.
+
+**Identified Limitation:**
+
+The reported cost improvements must be distinguished from directly measured execution-time improvements. Numerical examples require verification before citation.
+
+**Application to Proposed Research:**
+
+- Document database migration background.
+- Schema change operation classification.
+- Migration cost discussion.
+
+**Status:** Provisionally accepted; source PDF retained.
+
+---
+
+### P04 — Hillenbrand et al. (2022)
+
+**Title:** Self-Adapting Data Migration in the Context of Schema Evolution in NoSQL Databases
+
+**Publication:** Distributed and Parallel Databases.
+
+**Relevance:** High — Adaptive Migration
+
+**Main Contribution:**
+
+Investigates adaptive data migration strategies for evolving NoSQL database schemas, including the Darwin research framework.
+
+**Research Relevance:**
+
+Establishes that migration strategies can involve different performance and execution trade-offs depending on the workload and migration requirements.
+
+**Identified Limitation:**
+
+The research addresses broader migration strategy decisions rather than the specific consolidation of MongoDB update-pipeline stages.
+
+**Application to Proposed Research:**
+
+- Migration strategy classification.
+- Performance trade-off analysis.
+- Comparison between alternative migration execution approaches.
+
+**Status:** Provisionally accepted; source PDF retained.
+
+---
+
+### P05 — Tu et al. (2022)
+
+**Title:** Multi-Query Optimization Revisited
+
+**Publication:** IEEE International Conference on Big Data.
+
+**Source:** https://pmc.ncbi.nlm.nih.gov/articles/PMC10460125/
+
+**Relevance:** Medium–High — Optimization Foundation
+
+**Main Contribution:**
+
+Investigates multi-query optimization and the potential benefits of coordinating query execution.
+
+**Research Relevance:**
+
+Provides conceptual support for reducing redundant database processing through coordinated execution.
+
+**Identified Limitation:**
+
+Query optimization is not equivalent to schema migration optimization. Read-query results cannot directly establish write-operation performance improvements.
+
+**Application to Proposed Research:**
+
+- Optimization motivation.
+- Shared processing opportunities.
+- External optimizer architecture.
+
+**Status:** Provisionally accepted; source PDF retained.
+
+## 6. Batch 2 — Database Optimization and Semantic Correctness
+
+### P06 — Jiang et al. (2023)
+
+**Title:** Detecting Transactional Bugs in Database Engines via Graph-Based Oracle Construction
+
+**Publication:** USENIX Symposium on Operating Systems Design and Implementation (OSDI).
+
+**Relevance:** High — Dependency Analysis and Correctness
+
+**Main Contribution:**
+
+Introduces a graph-based approach for constructing correctness oracles to detect transactional database bugs.
+
+**Research Relevance:**
+
+Provides methodological support for representing dependencies and reasoning about valid execution ordering.
+
+**Identified Limitation:**
+
+Focuses on transaction testing rather than schema migration optimization.
+
+**Application to Proposed Research:**
+
+- Dependency graph design.
+- Dependency-preserving ordering.
+- Independent correctness testing.
+- Identification of conflicting operations.
+
+**Status:** Provisionally accepted; source PDF retained.
+
+---
+
+### P07 — Wang et al. (2023)
+
+**Title:** Complete Join Reordering for Null-Intolerant Joins
+
+**Publication:** IEEE International Conference on Data Engineering (ICDE).
+
+**Relevance:** Medium–High — Semantic Reordering
+
+**Main Contribution:**
+
+Investigates valid reordering of join operations under semantic constraints.
+
+**Research Relevance:**
+
+Demonstrates the importance of semantic correctness when changing the execution order of database operations.
+
+**Identified Limitation:**
+
+Relational join transformations do not directly define valid MongoDB SCO transformations.
+
+**Application to Proposed Research:**
+
+- Preconditions for reordering.
+- Semantic preservation.
+- Conservative transformation rules.
+
+**Status:** Provisionally accepted; source PDF retained.
+
+---
+
+### P08 — Wagner et al. (2024)
+
+**Title:** Incremental Fusion: Unifying Compiled and Vectorized Query Execution
+
+**Publication:** IEEE International Conference on Data Engineering (ICDE).
+
+**Relevance:** Medium–High — Fusion Techniques
+
+**Main Contribution:**
+
+Investigates fusion techniques within database query execution architectures.
+
+**Research Relevance:**
+
+Supports the general motivation for combining compatible processing operations and reducing intermediate processing overhead.
+
+**Identified Limitation:**
+
+Addresses query execution internals rather than MongoDB schema migration or aggregation update pipelines.
+
+**Application to Proposed Research:**
+
+- Conceptual foundation of operation fusion.
+- Intermediate processing reduction.
+- Performance evaluation of fused execution.
+
+**Status:** Provisionally accepted; source PDF retained.
+
+---
+
+### P09 — Gurumurthy et al. (2026; online publication reported in 2024)
+
+**Title:** Exploiting Shared Sub-Expression and Materialized View Reuse for Multi-Query Optimization
+
+**Publication:** Information Systems Frontiers.
+
+**Relevance:** Medium — Shared Execution Optimization
+
+**Main Contribution:**
+
+Investigates reuse of shared computation and materialized views to improve multi-query execution.
+
+**Research Relevance:**
+
+Provides conceptual support for identifying common processing opportunities.
+
+**Identified Limitation:**
+
+Materialized view reuse and query sub-expression sharing are different from SCO fusion.
+
+**Application to Proposed Research:**
+
+- Redundant processing analysis.
+- Comparative optimization methodology.
+- Evaluation of shared execution benefits.
+
+**Status:** Provisionally accepted; source PDF retained. Publication-date eligibility requires confirmation.
+
+---
+
+### P10 — Zhou et al. (2022)
+
+**Title:** SPES: A Symbolic Approach to Proving Query Equivalence Under Bag Semantics
+
+**Publication:** IEEE International Conference on Data Engineering (ICDE).
+
+**Relevance:** High — Semantic Equivalence
+
+**Main Contribution:**
+
+Investigates symbolic reasoning techniques for establishing equivalence between database queries under bag semantics.
+
+**Research Relevance:**
+
+Provides methodological motivation for defining explicit equivalence conditions between original and optimized execution plans.
+
+**Identified Limitation:**
+
+SQL query equivalence does not directly establish the equivalence of MongoDB write operations.
+
+**Application to Proposed Research:**
+
+- Explicit semantic equivalence definitions.
+- Correctness justification.
+- Distinction between empirical testing and formal proof.
+
+**Status:** Provisionally accepted; source PDF retained.
+
+## 7. Batch 3 — Direct Prior Art and Novelty Validation
+
+### P11 — Gallinucci et al. (2026)
+
+**Title:** Impact Study of Incremental NoSQL Refactoring in SkyServer Database
+
+**Publication:** Information Systems, Volume 140, Article 102743.
+
+**DOI:** https://doi.org/10.1016/j.is.2026.102743
+
+**Relevance:** Very High — NoSQL Refactoring and Migration Scheduling
+
+**Main Contribution:**
+
+Investigates the changing effectiveness of NoSQL schema designs as application domains and workloads evolve. Uses SkyServer database evolution to evaluate the relationship between schema redesign benefits and migration costs.
+
+**Research Relevance:**
+
+Establishes the importance of considering migration cost when performing database refactoring and identifies migration task scheduling as a relevant optimization problem.
+
+**Identified Limitation Relative to Proposed Research:**
+
+The reviewed abstract and preliminary research evidence do not establish whether the approach implements the same field-level dependency analysis and MongoDB update-pipeline stage consolidation proposed in this research.
+
+A direct algorithm-level comparison requires examination of the full paper.
+
+**Application to Proposed Research:**
+
+- Migration cost analysis.
+- Optimization overhead.
+- Migration task scheduling.
+- Practical justification of optimization complexity.
+- Direct prior-art comparison.
+
+**Status:** Provisionally selected; publication metadata verified. Full-text verification and publication-date eligibility pending.
+
+**Source:** https://upcommons.upc.edu/entities/publication/f6916e63-ef88-4146-b776-be70229f0c99
+
+---
+
+### P12 — Fernández-Candel, Cleve and García-Molina (2026)
+
+**Title:** Towards the Automated Extraction and Refactoring of NoSQL Schemas from Application Code
+
+**Publication:** Journal of Systems and Software, Volume 236, Article 112787.
+
+**DOI:** https://doi.org/10.1016/j.jss.2026.112787
+
+**Relevance:** Very High — U-Schema and Automated Refactoring
+
+**Main Contribution:**
+
+Presents a model-driven static code analysis approach for extracting logical NoSQL schemas and identifying database refactoring opportunities.
+
+The extracted schema conforms to the U-Schema unified metamodel. The approach demonstrates automated refactoring through field duplication intended to eliminate expensive join-like access patterns.
+
+**Research Relevance:**
+
+Provides a recent development within the same broader U-Schema research ecosystem as the base paper.
+
+Reinforces the distinction between logical schema representation, refactoring decisions and executable database transformations.
+
+**Identified Limitation Relative to Proposed Research:**
+
+Its primary focus is schema extraction and refactoring identification rather than execution-stage consolidation of an existing ordered SCO sequence.
+
+The exact overlap between its refactoring execution mechanism and the proposed optimizer requires full-text verification.
+
+**Application to Proposed Research:**
+
+- Related U-Schema developments.
+- Model-driven refactoring.
+- Logical schema representation.
+- Positioning against recent related research.
+
+**Status:** Provisionally selected; source PDF retained and publication metadata verified. Detailed algorithm comparison and publication eligibility pending.
+
+**Source:** https://www.sciencedirect.com/science/article/pii/S016412122600021X
+
+---
+
+### P13 — Ivanov (2026)
+
+**Title:** MongoDB Aggregation Pipeline Performance: Analysis of Query Plan Selection and Optimizer Behavior Across Versions and Collection Scales
+
+**Publication:** Information, Volume 17, Article 488.
+
+**DOI:** https://doi.org/10.3390/info17050488
+
+**Relevance:** High — MongoDB Pipeline Optimization and Benchmarking
+
+**Main Contribution:**
+
+Investigates MongoDB aggregation-query optimization, physical execution plan selection and pipeline rewriting behavior across MongoDB versions 6.0.3 and 8.2.5.
+
+The evaluation considers nine aggregation query patterns and collection sizes of 50,000, 150,000 and 250,000 documents. The methodology includes repeated measurements, warm-up runs, median reporting and execution-plan diagnostics.
+
+**Research Relevance:**
+
+Demonstrates the importance of distinguishing user-defined pipeline structure from MongoDB's internal optimization and physical execution behavior.
+
+Supports careful investigation of version-specific database performance.
+
+**Identified Limitation Relative to Proposed Research:**
+
+The paper primarily investigates read aggregation queries, not aggregation pipelines used within update_many operations.
+
+Its results cannot be used as direct evidence that SCO pipeline stage consolidation improves migration execution performance.
+
+Some reported descriptions of optimizer activation are inconsistent between sections and should not be cited without verification.
+
+**Application to Proposed Research:**
+
+- Repeated performance measurements.
+- Collection scalability experiments.
+- Median-based statistical reporting.
+- Database version control.
+- Investigation of internal optimization behavior.
+- Distinction between structural optimization and actual execution performance.
+
+**Status:** Provisionally selected; original PDF retained and reviewed. Publication-date eligibility remains pending.
+
+**Source:** https://www.mdpi.com/2078-2489/17/5/488
+
+---
+
+### P14 — Liu et al. (2024)
+
+**Title:** Pasta: A Cost-Based Optimizer for Generating Pipelining Schedules for Dataflow DAGs
+
+**Publication:** Proceedings of the ACM on Management of Data, Volume 2, Issue 6.
+
+**DOI:** https://doi.org/10.1145/3698832
+
+**Relevance:** High — Dependency-Aware Scheduling
+
+**Main Contribution:**
+
+Investigates scheduling of dataflow DAGs for pipelined execution, considering operator constraints and the costs associated with execution scheduling.
+
+**Research Relevance:**
+
+Demonstrates that dependency-aware scheduling and pipelined execution are established research techniques.
+
+Provides conceptual support for comparing alternative scheduling approaches while considering optimizer overhead.
+
+**Identified Limitation Relative to Proposed Research:**
+
+General dataflow DAG scheduling addresses a different execution model from MongoDB SCO migration.
+
+The paper does not, based on the preliminary evidence reviewed, establish the equivalence of MongoDB schema changes or define SCO-specific consolidation rules.
+
+**Application to Proposed Research:**
+
+- DAG scheduling methodology.
+- Scheduling complexity.
+- Comparison of alternative execution plans.
+- Evaluation of optimization overhead.
+- Justification for comparing full DAG scheduling against simpler approaches.
+
+**Status:** Provisionally selected; bibliographic metadata located. Primary publication and full-text verification pending.
+
+**Source:** https://dl.acm.org/doi/10.1145/3698832
+
+---
+
+### P15 — Brahmia, Grandi and Oliboni (2024)
+
+**Title:** A Literature Review on Schema Evolution in Databases
+
+**Publication:** Computing Open.
+
+**DOI:** https://doi.org/10.1142/S2972370124300012
+
+**Relevance:** Very High — Prior Art and Novelty Validation
+
+**Main Contribution:**
+
+Reviews database schema evolution research across relational, object-oriented, XML, NoSQL and multimodel database environments.
+
+Organizes existing approaches using comparison criteria concerning schema-change semantics, implementation, propagation, integrity constraints and software evolution.
+
+**Research Relevance:**
+
+Provides a broad overview of existing schema evolution approaches and helps identify previous research that may overlap with the proposed contribution.
+
+**Identified Limitation Relative to Proposed Research:**
+
+As a review article, it provides secondary evidence. Claims regarding existing schema-operation composition techniques must be verified against the original cited research.
+
+**Application to Proposed Research:**
+
+- Novelty validation.
+- Existing schema evolution technique classification.
+- Identification of earlier operation composition research.
+- Prior-art comparison.
+- Research scope definition.
+
+**Status:** Provisionally selected; publication metadata and accessible research content verified. Detailed primary-reference investigation and assessment eligibility pending.
+
+**Source:** https://doi.org/10.1142/S2972370124300012
+
+## 8. Consolidated Literature Review Matrix
+
+| ID | Primary Research Area | Relevance | Application |
+|---|---|---|---|
+| P01 | Generic schema evolution | Critical | Base paper and SCO semantics |
+| P02 | Column-family migration | High | Migration architecture |
+| P03 | Document data migration | High | SCO classification and migration cost |
+| P04 | Adaptive migration | High | Migration strategy trade-offs |
+| P05 | Multi-query optimization | Medium–High | Coordinated execution |
+| P06 | Graph-based correctness | High | Dependencies and validation |
+| P07 | Join reordering | Medium–High | Semantic reordering constraints |
+| P08 | Execution fusion | Medium–High | Fusion concepts |
+| P09 | Shared computation | Medium | Redundant processing |
+| P10 | Query equivalence | High | Correctness reasoning |
+| P11 | Incremental NoSQL refactoring | Very High | Migration cost and scheduling |
+| P12 | Automated NoSQL refactoring | Very High | U-Schema and recent related work |
+| P13 | MongoDB pipeline performance | High | Benchmarking and internal optimizer behavior |
+| P14 | Dataflow DAG scheduling | High | Scheduling comparison |
+| P15 | Schema evolution literature | Very High | Prior-art and novelty validation |
+
+## 9. Foundational References
+
+Foundational references are maintained separately from the required recent academic papers.
+
+### F01
+
+Klettke et al. (2016), NoSQL Schema Evolution and Big Data Migration at Scale.
+
+Relevant to earlier NoSQL schema evolution and migration-operation composition approaches.
+
+### F02 and F03
+
+Retain the bibliographic details and research annotations established in the previous document version.
+
+These references support historical and theoretical foundations and must not be counted toward the recent-paper requirement unless explicitly permitted.
+
+## 10. Literature Synthesis
+
+### Batch 1 — Research Foundation
+
+Existing research establishes schema evolution languages, migration architectures, logical schema representation and multiple migration execution strategies.
+
+P01 provides the main research motivation, while P02–P04 establish related data migration approaches.
+
+### Batch 2 — Optimization Techniques
+
+Existing database research demonstrates that dependency analysis, semantic reordering, operation fusion, shared computation and equivalence reasoning are established techniques.
+
+These papers provide methodological foundations but do not independently validate the proposed MongoDB migration optimizer.
+
+### Batch 3 — Direct Prior Art and Novelty Validation
+
+Recent research establishes that automated NoSQL refactoring, migration scheduling, dependency-aware execution and MongoDB pipeline optimization are active research areas.
+
+Consequently, the proposed contribution cannot rely solely on the introduction of a dependency graph or the combination of multiple operations.
+
+The potential contribution must instead focus on:
+
+- SCO-specific dependency representation.
+- Semantic preservation of schema and document transformations.
+- Safe aggregation update-pipeline stage consolidation.
+- Comparative evaluation against simpler optimization strategies.
+- Measurement of actual execution benefits and optimizer overhead.
+
+The exact research gap remains provisional.
+
+## 11. Relationship to Preliminary Implementation Findings
+
+Phase 2.3 demonstrated the feasibility of translating supported SCOs into order-preserving aggregation update pipelines.
+
+Phase 2.4 demonstrated that stable collection grouping combined with operation fusion can already achieve one update operation per targeted collection for supported, valid scripts that fit within MongoDB execution limits.
+
+A full dependency graph is therefore not inherently required to reduce update-operation counts within the current restricted scope.
+
+The remaining optimization opportunity concerns the ability to expose additional stage consolidation opportunities through dependency-preserving reordering.
+
+Whether this produces meaningful runtime benefits remains unverified.
+
+## 12. Remaining Literature Review — Batch 4
+
+P16–P20 will focus on:
+
+1. Database performance benchmarking methodology.
+2. Reproducible experimental evaluation.
+3. Database testing and correctness validation.
+4. Optimization overhead and performance trade-offs.
+5. MongoDB execution behavior or relevant migration performance studies.
+
+Priority should also be given to additional direct prior art if the novelty investigation remains incomplete.
+
+## 13. Verification Requirements
+
+Before final academic writing:
+
+- Verify the original full text of each selected publication.
+- Confirm publication dates and assessment eligibility.
+- Confirm whether review articles satisfy the assessment requirements.
+- Verify author names, publication venues, DOI and page information.
+- Trace original studies referenced by P15 that address operation composition.
+- Compare the scheduling approaches described in P11 and P14 against the proposed algorithm.
+- Investigate MongoDB update-pipeline optimization behavior separately from ordinary aggregation-query optimization.
+- Remove or replace papers that fail the final selection criteria.
+- Avoid citing preliminary research summaries as primary academic evidence.
+
+## 14. Current Status
+
+- P01–P05: Provisionally selected.
+- P06–P10: Provisionally selected.
+- P11–P15: Provisionally selected.
+- P16–P20: Pending.
+- Core literature selection progress: 15/20.
+- Additional foundational references: 3.
+- Final academic novelty: Not yet established.
+- Full-text and publication eligibility verification: In progress.
+
+## 15. Conclusion
+
+The literature review provides a preliminary academic foundation for investigating dependency-aware schema migration optimization in MongoDB.
+
+The evidence also establishes the need to challenge the necessity of the proposed optimizer by comparing it against simpler alternatives.
+
+The next literature review batch will support experimental methodology while remaining open to additional prior-art investigation.

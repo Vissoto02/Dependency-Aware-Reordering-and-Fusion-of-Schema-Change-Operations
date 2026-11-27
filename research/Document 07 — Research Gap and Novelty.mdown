@@ -1,0 +1,525 @@
+# Document 07 — Research Gap and Novelty
+
+## 1. Research Information
+
+**Proposed Research Title:**
+
+Dependency-Aware Reordering and Fusion of Schema Change Operations in MongoDB
+
+**Base Paper:**
+
+A Generic Schema Evolution Approach for NoSQL and Relational Databases (2024)
+
+**Document Version:** 3.0
+
+**Status:** Revised following Literature Review Batch 3 and Phase 2.4 implementation feasibility investigation.
+
+**Novelty Status:** Provisional — Requires further verification.
+
+## 2. Research Background
+
+NoSQL databases provide flexible data storage structures that allow applications to accommodate changing requirements without relying exclusively on rigid database schemas.
+
+However, changes to an application's logical schema may require existing database documents to be transformed into a new representation.
+
+Such transformations may involve adding attributes, deleting features, renaming fields and changing attribute data types.
+
+When multiple schema change operations are executed individually, migration execution may involve repeated database commands and repeated document processing.
+
+Optimizing the execution of these operations may reduce migration costs. However, optimization must preserve the intended schema and document transformations.
+
+## 3. Base Paper Investigation
+
+The base paper by Hernández Chillón et al. proposes a generic schema evolution approach supporting relational and NoSQL database systems.
+
+Its primary components include:
+
+- U-Schema unified data model.
+- Athena schema representation.
+- Orion schema evolution language.
+- Database-specific migration generation.
+
+Section IX identifies dependency analysis, reordering schema change operations and combining related operations as potential directions for future performance improvements.
+
+This provides direct motivation for the proposed research.
+
+Nevertheless, a future-work recommendation establishes a research opportunity rather than independent evidence of academic novelty.
+
+## 4. Existing Implementation Analysis
+
+Investigation of the available Orion MongoDB generation code identified the following behavior:
+
+- Individual schema change operations are translated into MongoDB operations.
+- Consecutive operations targeting the same collection may be grouped into ordered bulk execution.
+- Individual update operations remain distinguishable within the bulk execution structure.
+- No general field-level dependency-aware scheduling mechanism was identified in the inspected repository snapshot.
+- No general mechanism for combining multiple supported SCOs into a single aggregation update pipeline was identified in that snapshot.
+
+The original Orion system has not been fully built and independently benchmarked within the current research environment.
+
+The proposed experimental Orion-style baseline is therefore an adaptation of the inspected execution strategy, not an exact reproduction of the original implementation.
+
+## 5. Original Research Assumption
+
+The initial research assumption was that dependency-aware reordering would expose additional operation fusion opportunities and reduce the number of MongoDB update operations.
+
+The proposed approach originally involved:
+
+1. Identifying dependencies between SCOs.
+2. Constructing a directed acyclic dependency graph.
+3. Reordering independent operations.
+4. Combining compatible operations.
+5. Reducing migration execution costs.
+
+Preliminary implementation feasibility testing has identified an important limitation in this assumption.
+
+## 6. Phase 2.3 — Operation Fusion Feasibility
+
+Phase 2.3 investigated whether supported individual SCOs could be represented as stages within a MongoDB aggregation update pipeline.
+
+The supported operations were:
+
+- ADD ATTR.
+- DELETE feature.
+- RENAME feature.
+- CAST ATTR.
+
+The preliminary implementation demonstrated that multiple supported operations targeting the same collection can be combined into one update pipeline while preserving their original semantic ordering.
+
+Ten tested operation combinations were successfully evaluated under the defined research scope.
+
+The demonstration reduced five individual update operations to one aggregation update operation containing six pipeline stages.
+
+### Identified Semantic Boundaries
+
+The implementation also identified cases where fused and sequential execution are not fully equivalent:
+
+- Top-level BSON field ordering may differ.
+- Failed conversions may produce different partial migration outcomes.
+- Intermediate persisted document states may differ.
+- Successful final-state equivalence does not establish transaction or failure equivalence.
+
+These differences define explicit research scope restrictions.
+
+## 7. Phase 2.4 — Reordering Feasibility
+
+Phase 2.4 investigated dependency-aware reordering, stable collection grouping and stage consolidation.
+
+The main finding was that stable collection grouping combined with original-order fusion can already achieve one update operation per target collection, provided that:
+
+- The collections are independent.
+- All operations are within the supported scope.
+- The migration is valid and successfully executable.
+- Each collection's update pipeline fits within applicable MongoDB limits.
+
+Consequently, a full dependency-aware scheduler does not necessarily provide additional update-operation reductions beyond stable grouping.
+
+### Preliminary Demonstration Results
+
+Eleven SCOs were evaluated across two independent collections.
+
+| Execution Strategy | Individual Update Operations |
+|---|---:|
+| Sequential execution | 11 |
+| Original-order fusion | 9 |
+| Stable grouping and fusion | 2 |
+| Stable grouping and adjacent consolidation | 2 |
+| DAG scheduling and consolidation | 2 |
+
+The structural reduction in update operations achieved through stable grouping was not further improved by the dependency-aware scheduler.
+
+However, differences were observed in the number of emitted aggregation update-pipeline stages.
+
+| Execution Strategy | Pipeline Stages |
+|---|---:|
+| Stable grouping and fusion | 13 |
+| Stable grouping and adjacent consolidation | 12 |
+| DAG scheduling and consolidation | 9 |
+
+In this demonstration, DAG scheduling reduced emitted stage count by 25% relative to adjacent consolidation.
+
+These results represent preliminary structural feasibility evidence only.
+
+They do not establish:
+
+- Reduced physical collection scans.
+- Reduced disk access.
+- Reduced execution time.
+- General algorithmic optimality.
+- Academic novelty.
+
+The reported Phase 2.4 implementation contains 63 passing tests and 15 deterministic feasibility scenarios. These are reported implementation results, not exhaustive correctness guarantees.
+
+## 8. Refined Research Problem
+
+The research problem is no longer limited to reducing the number of individual update operations.
+
+Within the restricted research scope, collection grouping and original-order fusion already address much of that problem.
+
+The refined problem concerns whether dependency-preserving scheduling can expose additional safe consolidation opportunities within MongoDB aggregation update pipelines.
+
+The research must determine whether these structural improvements produce measurable execution benefits and whether the complexity of a full dependency graph is justified compared with simpler scheduling approaches.
+
+## 9. Refined Research Gap
+
+Existing research has established NoSQL schema evolution languages, data migration strategies, schema-operation composition, dependency-aware scheduling and database pipeline optimization.
+
+However, based on the literature investigated so far, it remains insufficiently established whether schema-aware dependency scheduling of an ordered sequence of MongoDB schema change operations can expose additional safe aggregation update-pipeline stage consolidation opportunities beyond original-order fusion, stable collection grouping, adjacent-stage consolidation and simpler dependency-preserving scheduling approaches.
+
+This research investigates whether such structural optimization produces measurable migration execution benefits while preserving logical schema and document-state correctness, accounting for optimizer planning overhead and MongoDB's internal optimization behavior.
+
+This research gap remains provisional pending further investigation of direct prior art and relevant MongoDB implementation behavior.
+
+## 10. Research Questions
+
+### RQ1 — Operation Fusion
+
+To what extent can supported MongoDB schema change operations be combined into aggregation update pipelines while preserving intended migration semantics?
+
+### RQ2 — Dependency-Preserving Reordering
+
+Can dependency-preserving reordering expose additional stage consolidation opportunities beyond original-order fusion and adjacent-stage consolidation?
+
+### RQ3 — Performance Effectiveness
+
+Under what workload conditions does aggregation update-pipeline stage consolidation improve migration execution performance?
+
+### RQ4 — Optimization Complexity
+
+Does a full dependency DAG provide sufficient additional benefits over simpler dependency-preserving scheduling approaches to justify its planning overhead?
+
+### RQ5 — Correctness
+
+Under the defined research scope, can optimized execution preserve the final logical schema, document values, field presence, document identifiers, document counts and BSON data types produced by sequential execution?
+
+## 11. Research Objectives
+
+### General Objective
+
+To investigate and evaluate dependency-aware scheduling and operation fusion for optimizing supported MongoDB schema migration operations while preserving defined migration semantics.
+
+### Specific Objectives
+
+1. Analyze the semantics and dependencies of supported schema change operations.
+
+2. Define conservative dependency-preserving transformation rules.
+
+3. Develop an experimental mechanism for combining supported operations into aggregation update pipelines.
+
+4. Investigate safe stage consolidation opportunities.
+
+5. Compare dependency-aware scheduling against simpler optimization strategies.
+
+6. Establish correctness conditions for optimized migration execution.
+
+7. Evaluate structural and runtime performance across different migration workloads.
+
+8. Measure optimizer planning overhead and identify conditions under which optimization is beneficial, neutral or detrimental.
+
+## 12. Proposed Optimization Architecture
+
+The proposed architecture consists of the following conceptual stages:
+
+1. Receive an ordered sequence of schema change operations.
+2. Validate the original sequence against the logical schema.
+3. Identify targeted collections.
+4. Extract operation-level read, write and schema dependency information.
+5. Group independent collections.
+6. Generate a dependency-preserving execution schedule.
+7. Translate operations into aggregation update-pipeline stages.
+8. Consolidate compatible stages.
+9. Validate the optimized logical execution plan.
+10. Execute the migration.
+11. Verify document and logical schema correctness.
+12. Record structural, planning and execution metrics.
+
+The final scheduling mechanism remains subject to comparison between the full dependency DAG and simpler alternatives.
+
+## 13. Illustrative Optimization Opportunity
+
+Consider four independent SCOs targeting the Customer collection:
+
+1. ADD age.
+2. DELETE legacy.
+3. ADD status.
+4. DELETE obsolete.
+
+Original-order fusion may generate the following stage sequence:
+
+- Assignment stage for age.
+- Removal stage for legacy.
+- Assignment stage for status.
+- Removal stage for obsolete.
+
+If dependencies and schema preconditions permit, the operation sequence may be reordered to:
+
+1. ADD age.
+2. ADD status.
+3. DELETE legacy.
+4. DELETE obsolete.
+
+The reordered operations may then be consolidated into:
+
+- One assignment stage containing age and status.
+- One removal stage containing legacy and obsolete.
+
+Both execution plans require one MongoDB update operation.
+
+The potential difference is the number and structure of emitted pipeline stages.
+
+This example illustrates a structural optimization opportunity. Actual performance improvement must be experimentally established.
+
+## 14. Dependency Analysis
+
+The dependency model will consider the following relationships.
+
+### Read After Write (RAW)
+
+An operation reads a field whose value or existence was previously modified by another operation.
+
+Example:
+
+ADD age followed by CAST age.
+
+The CAST must observe the value created by the ADD.
+
+### Write After Read (WAR)
+
+An operation changes or removes a field that an earlier operation needs to read.
+
+Example:
+
+RENAME score to rating followed by ADD score, assuming the logical schema permits this sequence.
+
+The original score must be read before a new score is assigned.
+
+### Write After Write (WAW)
+
+Multiple operations modify the same field.
+
+Example:
+
+DELETE status followed by ADD status.
+
+The order must be preserved to maintain the intended final state.
+
+### Schema Dependencies
+
+Operations may depend on logical field existence, field removal, field creation, name uniqueness and declared data types.
+
+Read/write conflict detection alone must not be assumed sufficient to establish complete migration safety.
+
+### Collection Dependencies
+
+Within the current scope, independently targeted collections may be grouped without changing their final state.
+
+Cross-collection references, constraints and dependent operations are excluded.
+
+## 15. Candidate Stage Consolidation Rules
+
+### Assignment Consolidation
+
+Compatible ADD and CAST transformations may be combined into a shared assignment stage when:
+
+- Target fields are distinct.
+- Expressions do not depend on values created or modified by another consolidated expression.
+- Logical schema preconditions remain valid.
+- The resulting MongoDB expression semantics are preserved.
+
+MongoDB assignment expressions within a shared stage evaluate against the input to that stage. Therefore, a dependency between assignments may prohibit consolidation.
+
+### Removal Consolidation
+
+Compatible field-removal stages may be combined when the resulting removal transformation preserves document and schema semantics.
+
+### Rename Handling
+
+RENAME requires special treatment because its pipeline translation may contain multiple stages and conditional handling of missing source fields.
+
+Until stronger transformation rules are justified, RENAME should be treated conservatively as an indivisible SCO and a potential stage-consolidation barrier.
+
+### Dependent Operations
+
+Dependent operations must preserve their original required relative ordering.
+
+Consolidation must not cause an operation to observe an incorrect field value or field existence state.
+
+### Unsupported Transformations
+
+Dead-operation elimination, arbitrary expression rewriting and advanced multi-collection transformations are not included in the current contribution.
+
+## 16. Novelty Assessment
+
+| Technique | Assessment |
+|---|---|
+| NoSQL schema evolution | Established research |
+| Automated database refactoring | Established research |
+| Schema-operation composition | Existing prior art |
+| Dependency graph construction | Established technique |
+| Topological scheduling | Established technique |
+| Database operation fusion | Established technique |
+| MongoDB aggregation pipeline rewriting | Established capability |
+| Stable collection grouping | Simple execution optimization |
+| SCO-specific dependency modeling for update-pipeline consolidation | Potential contribution |
+| Comparison against simpler scheduling approaches | Potential empirical contribution |
+| Identification of workload conditions that justify consolidation | Potential empirical contribution |
+| Combined semantic validation and performance evaluation | Potential research contribution |
+
+No individual established technique should be presented as a new invention.
+
+The potential novelty concerns the specific problem formulation, schema-aware integration, transformation rules and empirical evaluation within the defined MongoDB migration environment.
+
+## 17. Relationship to Recent Literature
+
+P11 establishes the relevance of migration costs and task scheduling in incremental NoSQL refactoring.
+
+P12 demonstrates recent developments in automated NoSQL schema extraction and refactoring within the U-Schema research ecosystem.
+
+P13 provides evidence that MongoDB pipeline and execution behavior require version-specific empirical investigation. Its read-query findings must not be interpreted as direct proof of update-pipeline performance.
+
+P14 establishes dependency-aware dataflow scheduling as an existing research area.
+
+P15 provides a broad prior-art review and highlights the need to investigate earlier schema evolution and operation composition approaches.
+
+These findings strengthen the academic foundation while narrowing the defensible novelty claim.
+
+## 18. Research Scope
+
+### Included
+
+- MongoDB document databases.
+- Top-level document attributes.
+- ADD ATTR.
+- DELETE feature.
+- RENAME feature.
+- CAST ATTR.
+- Supported deterministic default values.
+- Supported BSON conversion targets.
+- Nonempty target collections.
+- Independent multiple collections.
+- Successful, valid migration sequences.
+- Logical schema validation.
+- Dependency-preserving operation scheduling.
+- Aggregation update-pipeline fusion.
+- Safe stage consolidation.
+- Structural and runtime performance evaluation.
+
+### Excluded
+
+- Nested field paths.
+- Wildcard selectors.
+- Schema variations.
+- Changes to immutable document identifiers.
+- Cross-collection dependencies.
+- Concurrent application writes.
+- Failure-state equivalence.
+- Transactional and rollback equivalence.
+- Equivalence of intermediate persisted database states.
+- Top-level BSON field ordering.
+- Nondeterministic default generation.
+- Unsupported BSON conversions.
+- Server-side schema validators and unsupported collection configurations.
+- Secondary unique constraints.
+- Advanced SCOs such as MORPH, COPY, MOVE and DELVAR.
+- Distributed and sharded database performance evaluation.
+
+The scope restrictions must be explicitly reflected in the final research paper.
+
+## 19. Correctness Definition
+
+For the same initial logical schema, initial database state and valid migration sequence, an optimized execution plan is considered equivalent to sequential execution under the defined scope when successful completion produces:
+
+- The same logical schema.
+- The same collection-level document counts.
+- The same document identifiers.
+- The same field presence and absence.
+- The same corresponding document values.
+- The same corresponding BSON data types.
+- Preservation of required logical schema preconditions during operation scheduling.
+
+Top-level BSON field ordering is excluded from the comparison.
+
+This definition establishes final-state logical equivalence rather than complete equivalence under all observable database behaviors.
+
+## 20. Expected Contributions
+
+The proposed research aims to deliver:
+
+### Contribution 1 — SCO Dependency Model
+
+A dependency representation for supported MongoDB schema change operations that incorporates data access conflicts and logical schema constraints.
+
+### Contribution 2 — Safe Optimization Rules
+
+A defined set of rules for operation fusion, dependency-preserving reordering and update-pipeline stage consolidation.
+
+### Contribution 3 — Experimental Optimizer
+
+A reproducible MongoDB migration optimization prototype implemented externally using Python and PyMongo.
+
+### Contribution 4 — Comparative Experimental Evaluation
+
+A controlled comparison between sequential execution, adapted Orion-style execution, operation fusion, stable grouping, adjacent consolidation and alternative scheduling mechanisms.
+
+### Contribution 5 — Performance Trade-Off Analysis
+
+An investigation of when optimization benefits justify their additional planning costs and implementation complexity.
+
+These contributions remain expected outcomes rather than completed or verified academic claims.
+
+## 21. Algorithm Selection Decision Rule
+
+A full dependency DAG will not be retained solely because it was part of the original research proposal.
+
+If simpler dependency-preserving scheduling achieves equivalent or better structural and runtime performance with lower planning overhead, the proposed optimizer should be simplified accordingly.
+
+If stage consolidation provides no measurable execution benefit, the research will report this outcome transparently and investigate possible explanations.
+
+A negative performance result does not justify inventing additional workload restrictions or expanding the SCO scope solely to demonstrate an advantage.
+
+The final research contribution must reflect the experimental evidence.
+
+## 22. Novelty Validation Requirements
+
+Before finalizing the research gap:
+
+- Verify the full contents of P11–P15.
+- Investigate original schema-operation composition studies cited by P15.
+- Compare previous migration scheduling mechanisms against the proposed approach.
+- Investigate relevant MongoDB aggregation update-pipeline optimization behavior.
+- Define the distinction between existing fusion methods and proposed stage consolidation.
+- Evaluate a strong simpler scheduling baseline.
+- Complete the remaining literature review.
+- Establish whether the proposed contribution is sufficiently distinct from existing research.
+
+Absence of identified matching prior art does not independently prove that no similar research exists.
+
+## 23. Research Validation Status
+
+| Component | Status |
+|---|---|
+| Base paper selection | Selected; approval to be confirmed |
+| Repository investigation | Completed for available snapshot |
+| Basic SCO feasibility | Completed |
+| Original-order fusion feasibility | Completed |
+| Dependency-aware reordering feasibility | Completed |
+| Stage consolidation feasibility | Completed |
+| Preliminary correctness testing | Completed within tested cases |
+| Formal correctness justification | Pending |
+| Simple scheduler implementation and comparison | Pending |
+| Full DAG necessity | Unverified |
+| Runtime improvement | Unverified |
+| Direct prior-art investigation | Ongoing |
+| Literature selection | 15/20 provisional |
+| Final academic novelty | Unverified |
+| Final experimental evaluation | Pending |
+
+## 24. Conclusion
+
+The proposed research investigates safe optimization of MongoDB schema migration through operation fusion and dependency-preserving scheduling.
+
+Preliminary implementation findings demonstrate that stable grouping and original-order fusion already reduce update-operation counts substantially within the supported scope.
+
+The additional value of dependency-aware scheduling must therefore be evaluated primarily through its ability to expose stage consolidation opportunities and produce measurable execution benefits.
+
+The research will prioritize semantic correctness, fair baseline comparisons, reproducibility and evidence-based algorithm selection.

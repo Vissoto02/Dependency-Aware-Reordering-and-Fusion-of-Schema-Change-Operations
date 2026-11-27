@@ -1,0 +1,1068 @@
+# Document 08 — Research Methodology Foundation
+
+## 1. Research Information
+
+**Research Title:**
+
+Dependency-Aware Reordering and Fusion of Schema Change Operations in MongoDB
+
+**Research Methodology:** Design and Implementation of an Experimental Database Optimization Prototype with Controlled Comparative Evaluation
+
+**Document Version:** 3.0
+
+**Status:** Revised following Literature Review Batch 3 and Phase 2.4.
+
+## 2. Research Methodology Overview
+
+The research adopts an experimental design involving the investigation, development, implementation and comparative evaluation of optimization techniques for MongoDB schema change operations.
+
+The methodology combines:
+
+- Academic literature investigation.
+- Existing system and source-code analysis.
+- Operation semantic analysis.
+- Dependency modeling.
+- Algorithm development.
+- Prototype implementation.
+- Correctness testing.
+- Controlled performance experiments.
+- Comparative analysis.
+
+The research will evaluate whether the proposed optimization mechanisms provide measurable benefits under defined operating conditions.
+
+The methodology does not assume that the proposed scheduler will outperform simpler alternatives.
+
+## 3. Research Process
+
+### Phase 1 — Academic Research
+
+- Analyze the base paper.
+- Investigate related academic literature.
+- Analyze the original Orion implementation.
+- Identify existing optimization mechanisms.
+- Establish research scope.
+- Identify potential research gaps.
+- Investigate direct prior art.
+
+### Phase 2 — Technical Feasibility
+
+- Phase 2.1: Environment Setup.
+- Phase 2.2: Basic SCO Implementation.
+- Phase 2.3: Operation Fusion Feasibility.
+- Phase 2.4: Dependency-Aware Reordering Feasibility.
+- Phase 2.5: Formal Algorithm Specification.
+
+### Phase 3 — Full Research Prototype
+
+- Finalize supported SCO representations.
+- Implement and validate experimental baselines.
+- Implement alternative scheduling strategies.
+- Implement safe pipeline consolidation.
+- Develop benchmark infrastructure.
+- Develop reproducible workload generation.
+- Establish correctness verification mechanisms.
+
+### Phase 4 — Experimental Evaluation
+
+- Execute preliminary pilot benchmarks.
+- Finalize experimental parameter settings.
+- Conduct controlled correctness experiments.
+- Conduct controlled performance experiments.
+- Collect planning and execution metrics.
+- Analyze scalability and performance trade-offs.
+- Investigate unexpected or negative results.
+
+### Phase 5 — Academic Paper Development
+
+- Finalize related work.
+- Present the research problem and methodology.
+- Describe the implemented algorithms.
+- Present experimental results.
+- Discuss limitations and threats to validity.
+- Establish evidence-supported conclusions.
+
+## 4. Experimental Environment
+
+The currently established development environment consists of:
+
+| Component | Specification |
+|---|---|
+| Operating System | Windows 11 Home Single Language, 64-bit |
+| Processor | AMD Ryzen 7 6800HS |
+| CPU Configuration | 8 physical cores, 16 logical processors |
+| Available System Memory | Approximately 15.24 GB |
+| Python | 3.13.2 |
+| MongoDB | Community Server 8.0.38 |
+| PyMongo | 4.20.2 |
+| pytest | 9.2.0 |
+| Database Connection | Local MongoDB instance |
+| Implementation Language | Python |
+| Prototype Workspace | C:\DBMS\mongodb-optimizer |
+
+The exact hardware configuration, storage information, operating system build, MongoDB configuration and dependency versions must be recorded when formal experiments commence.
+
+Software versions should remain fixed throughout comparative experiments unless database-version comparison is explicitly introduced as an independent variable.
+
+## 5. Research Scope
+
+### Supported Schema Change Operations
+
+| SCO | Description |
+|---|---|
+| ADD ATTR | Add a top-level attribute using a supported deterministic default |
+| DELETE feature | Remove one or more supported top-level fields |
+| RENAME feature | Rename a supported top-level field |
+| CAST ATTR | Convert one or more supported fields to a supported BSON target type |
+
+### Scope Restrictions
+
+The research is restricted to valid and successfully executable migrations involving supported top-level fields and independent nonempty collections.
+
+Unsupported operations, nested paths, schema variations, wildcard selectors, immutable identifier changes, concurrent writes, cross-collection dependencies, unsupported collection configurations, secondary unique constraints and server-side schema validators are excluded.
+
+Top-level BSON field ordering, failure-state equivalence, rollback behavior, transaction semantics and intermediate persisted states are not included in the equivalence definition.
+
+## 6. Prototype Architecture
+
+The experimental prototype will consist of:
+
+### 6.1 Operation Representation
+
+Structured representations of supported SCOs and their parameters.
+
+### 6.2 Logical Schema Model
+
+A logical representation of collection schemas, field existence and declared field types.
+
+### 6.3 Schema Validation
+
+Validation of operation preconditions and updates to the logical schema representation.
+
+### 6.4 MongoDB Operation Generator
+
+Translation of supported SCOs into native MongoDB update operations or aggregation update-pipeline stages.
+
+### 6.5 Dependency Analyzer
+
+Identification of data-access conflicts and schema-related operation dependencies.
+
+### 6.6 Scheduling Mechanisms
+
+Implementation of alternative dependency-preserving scheduling strategies, including a simple greedy strategy and a full dependency DAG strategy.
+
+### 6.7 Fusion and Consolidation Engine
+
+Combination of supported operations into aggregation update pipelines and consolidation of compatible pipeline stages.
+
+### 6.8 Execution Engine
+
+Execution of generated native update commands, ordered bulk operations or aggregation update pipelines.
+
+### 6.9 Correctness Verification
+
+Comparison of generated execution results against sequential execution and independently defined expected outcomes.
+
+### 6.10 Benchmarking Infrastructure
+
+Automated generation of workloads, execution of experimental configurations, collection of metrics and reproducible storage of results.
+
+## 7. Schema Operation Semantic Model
+
+Each SCO should be represented using the following information:
+
+- Unique operation identifier.
+- Original operation position.
+- Target collection.
+- Operation type.
+- Field read set.
+- Field write set.
+- Created field set.
+- Removed field set.
+- Logical schema preconditions.
+- Logical schema postconditions.
+- Supported MongoDB translation.
+- Consolidation compatibility.
+
+### Preliminary Dependency Representation
+
+| Operation | Read Set | Write Set | Schema Effect |
+|---|---|---|---|
+| ADD a | Empty for deterministic literal assignment | a | Create a |
+| DELETE a | Empty for document-value dependency modeling | a | Remove a |
+| RENAME a to b | a and conservatively b | a, b | Remove a and create b |
+| CAST a | a | a | Change declared type of a |
+
+Multi-field operations use the corresponding union of affected fields.
+
+This representation is preliminary and must be formally reviewed during Phase 2.5.
+
+## 8. Dependency Model
+
+For each operation, dependencies may arise from:
+
+### Read After Write
+
+A later operation reads a field modified by an earlier operation.
+
+### Write After Read
+
+A later operation modifies or removes a field required by an earlier operation.
+
+### Write After Write
+
+Multiple operations modify the same field.
+
+### Logical Schema Dependencies
+
+Operations depend on valid logical field existence, field creation, removal, name availability or declared types.
+
+### Collection Independence
+
+Operations targeting different independent collections may be grouped without changing their intended final-state semantics.
+
+Where conservative conflict rules cannot establish independence, the original relative ordering should be retained.
+
+## 9. Dependency Graph
+
+The full dependency-based scheduling candidate will represent the SCO sequence as a directed acyclic graph.
+
+### Nodes
+
+Each node represents one supported schema change operation.
+
+### Edges
+
+A directed edge represents a requirement that one operation must execute before another.
+
+Edges should preserve the original relative order of conflicting operations.
+
+### Scheduling
+
+A deterministic dependency-preserving topological scheduling strategy will select executable operations according to explicitly defined priorities.
+
+Scheduling priorities may consider stage consolidation opportunities.
+
+The exact scheduling algorithm, edge construction rules, tie-breaking behavior and complexity must be finalized during Phase 2.5.
+
+No claim of globally optimal scheduling should be made unless established by an appropriate proof or exhaustive comparison within a defined search space.
+
+## 10. Simple Scheduling Alternative
+
+A simpler dependency-preserving scheduler will be implemented as a comparison against the full dependency DAG.
+
+The proposed candidate is a greedy scheduling mechanism that attempts to move compatible operations together while preserving all required dependencies and logical schema constraints.
+
+The simpler scheduler must:
+
+- Use the same SCO semantics.
+- Use the same conflict and safety definitions.
+- Respect original ordering where dependencies exist.
+- Use the same pipeline translation rules.
+- Use the same stage consolidation rules.
+- Produce deterministic results.
+
+The precise greedy algorithm will be specified during Phase 2.5.
+
+The purpose of this baseline is to determine whether constructing and maintaining a full dependency graph produces sufficient additional value.
+
+It must not be deliberately restricted in a manner that unfairly favors the DAG scheduler.
+
+## 11. Operation Fusion
+
+Operation fusion combines multiple supported SCO transformations targeting the same collection into a single MongoDB aggregation update pipeline.
+
+The preliminary translation rules are:
+
+| SCO | Pipeline Translation |
+|---|---|
+| ADD | Assignment using $addFields or equivalent $set with literal handling |
+| DELETE | Aggregation $unset |
+| RENAME | Conditional assignment followed by source-field removal |
+| CAST | Assignment using $convert |
+
+Fusion must preserve the required operation ordering.
+
+The initial pipeline translation must preserve missing-field handling, explicit null values, literal default values and supported conversion semantics.
+
+Fusion does not automatically imply that individual pipeline stages can be consolidated.
+
+## 12. Stage Consolidation
+
+Stage consolidation combines compatible transformations into fewer emitted aggregation update-pipeline stages.
+
+### Assignment Consolidation
+
+Independent assignment expressions may be combined into a shared assignment stage when the resulting evaluation semantics are equivalent.
+
+Expressions sharing one stage must not incorrectly observe values that would only become available after another expression executes.
+
+### Removal Consolidation
+
+Independent field-removal transformations may be combined when the resulting field absence is equivalent.
+
+### Rename Constraints
+
+RENAME transformations require conservative handling because they can involve multiple stages.
+
+Until a justified transformation rule is established, the scheduler must not split RENAME operations or merge across unsafe translation boundaries.
+
+### Feasibility Constraints
+
+Generated pipelines must satisfy applicable MongoDB stage-count, command-size and document-size restrictions.
+
+If a workload exceeds these limits, the prototype must reject or safely partition it using documented rules.
+
+Arbitrary pipeline limits must not be introduced solely to create an advantage for the proposed scheduler.
+
+## 13. Experimental Configurations
+
+The following configurations form the proposed core comparison.
+
+The identifiers below are revised experimental labels. Historical feasibility result labels must remain unchanged and be mapped explicitly when necessary.
+
+### B1 — Sequential Execution
+
+Execute each SCO individually using the established native MongoDB operation translation.
+
+Purpose:
+
+- Primary semantic reference.
+- Baseline for individual migration execution.
+- Measurement of native sequential execution cost.
+
+### B2 — Adapted Orion-Style Ordered Batching
+
+Group consecutive SCOs targeting the same collection into ordered bulk execution.
+
+Individual underlying update operations remain distinguishable.
+
+Purpose:
+
+- Approximate the inspected Orion execution strategy.
+- Evaluate the benefits of ordered batching.
+- Establish a contextually relevant baseline.
+
+This configuration is an adapted baseline rather than an exact reproduction of Orion.
+
+### C1 — Original-Order Fusion
+
+Fuse consecutive compatible SCOs targeting the same collection while preserving the original global order.
+
+Purpose:
+
+- Isolate the effects of operation fusion without collection regrouping or dependency-aware scheduling.
+
+### C2 — Stable Collection Grouping and Fusion
+
+Group SCOs by independent target collection while preserving their internal relative order.
+
+Fuse the resulting collection-specific sequence.
+
+Purpose:
+
+- Establish a simple but strong optimization baseline.
+- Evaluate the benefits of stable collection grouping.
+- Determine whether update-operation reduction requires dependency-aware scheduling.
+
+### C3 — Stable Grouping, Fusion and Adjacent-Stage Consolidation
+
+Extend C2 by consolidating compatible adjacent stages without reordering SCOs.
+
+Purpose:
+
+- Isolate the effects of local stage consolidation.
+- Establish a strong baseline without dependency-based reordering.
+
+### C4 — Simple Dependency-Preserving Scheduling and Consolidation
+
+Apply stable grouping and a simple greedy scheduling mechanism before fusion and stage consolidation.
+
+Purpose:
+
+- Evaluate whether simpler dependency-preserving reordering exposes sufficient consolidation opportunities.
+- Establish a complexity comparison against the full DAG.
+
+### P1 — Full Dependency DAG Scheduling and Consolidation
+
+Apply stable collection grouping, field-level and schema-aware dependency analysis, full DAG construction, dependency-preserving scheduling, fusion and stage consolidation.
+
+Purpose:
+
+- Evaluate the proposed dependency-aware approach.
+- Determine its incremental structural and runtime benefits.
+- Measure whether the additional planning complexity is justified.
+
+### Core Configuration Matrix
+
+| Configuration | Ordered Batch | Fusion | Stable Grouping | Consolidation | Scheduling |
+|---|---|---|---|---|---|
+| B1 | No | No | No | No | Original |
+| B2 | Yes | No | No | No | Original |
+| C1 | No | Yes | No | No | Original |
+| C2 | No | Yes | Yes | No | Original per collection |
+| C3 | No | Yes | Yes | Adjacent | Original per collection |
+| C4 | No | Yes | Yes | Yes | Simple greedy |
+| P1 | No | Yes | Yes | Yes | Full DAG |
+
+Residual execution and driver batching policies must be documented and applied consistently wherever applicable.
+
+### Supplementary Ablation Configurations
+
+The previously proposed stable grouping without fusion and dependency-aware reordering without fusion may be retained as supplementary experiments where required to isolate particular optimization effects.
+
+These supplementary configurations are not automatically required for every benchmark workload.
+
+Historical configuration identifiers must not be confused with the revised labels.
+
+## 14. Comparison Objectives
+
+| Comparison | Research Purpose |
+|---|---|
+| B1 vs B2 | Effect of ordered batching |
+| B1 vs C1 | Combined benefit of original-order fusion relative to sequential execution |
+| C1 vs C2 | Effect of stable collection grouping |
+| C2 vs C3 | Effect of adjacent consolidation without reordering |
+| C3 vs C4 | Incremental benefit of simple dependency-preserving scheduling |
+| C3 vs P1 | Incremental benefit of full dependency-aware scheduling |
+| C4 vs P1 | Whether full DAG scheduling is justified |
+| B1 and B2 vs final optimizer | Overall improvement relative to conventional execution |
+
+Comparisons between C3, C4 and P1 are particularly important for validating the specific proposed contribution.
+
+## 15. Research Hypotheses
+
+### H1 — Operation Fusion
+
+Operation fusion reduces the number of individual MongoDB update operations for compatible sequences compared with sequential execution.
+
+### H2 — Dependency-Preserving Scheduling
+
+Dependency-preserving scheduling exposes additional safe stage consolidation opportunities compared with consolidation that retains original operation order.
+
+### H3 — Execution Performance
+
+Stage consolidation can provide measurable migration execution-time improvements under some supported workload conditions.
+
+### H4 — Scheduling Complexity
+
+A full dependency DAG may provide additional optimization benefits compared with simpler dependency-preserving scheduling.
+
+The experimental evaluation will determine whether those benefits justify the additional planning overhead.
+
+### H5 — Semantic Correctness
+
+For valid supported migrations, optimized execution preserves the defined final-state logical schema and document semantics relative to sequential execution.
+
+These hypotheses are subject to investigation and may be unsupported by the experimental results.
+
+H5 additionally represents a mandatory correctness requirement: an incorrect configuration is not a valid optimization regardless of its runtime performance.
+
+## 16. Experimental Variables
+
+### Independent Variables
+
+- Execution configuration.
+- Collection size.
+- SCO sequence length.
+- Number of targeted collections.
+- Operation-type distribution.
+- Dependency density.
+- Distribution of independent and dependent operation sequences.
+- Document width.
+- Supported data value distributions.
+- Field presence and missing-value distributions where applicable.
+
+### Dependent Variables
+
+- Migration execution time.
+- Optimizer planning time.
+- End-to-end migration time.
+- Individual update-operation count.
+- Database command count.
+- Emitted pipeline stage count.
+- Consolidation effectiveness.
+- Dependency graph size.
+- Correctness outcome.
+- Available server-side execution metrics.
+
+### Controlled Variables
+
+- Database server version.
+- Python and PyMongo versions.
+- Hardware and operating system.
+- Initial document content.
+- Initial logical schema.
+- SCO sequence and parameters.
+- Collection configuration.
+- Index configuration.
+- Write concern and acknowledgement settings.
+- Dataset generation seed.
+- Measurement boundaries.
+- Cache conditioning procedure.
+- Background workload conditions.
+
+## 17. Proposed Workload Design
+
+### Workload A — Independent Operations
+
+A sequence of SCOs affecting distinct fields with limited or no dependencies.
+
+Purpose:
+
+Evaluate maximum practical consolidation opportunities within the selected operation types.
+
+### Workload B — Dependency Chains
+
+Sequences in which later operations require fields created, modified or renamed by earlier operations.
+
+Purpose:
+
+Evaluate dependency preservation and constrained scheduling.
+
+### Workload C — Mixed Dependencies
+
+A combination of independent operations and dependent chains.
+
+Purpose:
+
+Evaluate realistic opportunities and limitations of alternative scheduling mechanisms.
+
+### Workload D — Multiple Independent Collections
+
+Interleaved SCOs targeting different independent collections.
+
+Purpose:
+
+Evaluate stable grouping, execution fragmentation and the incremental value of dependency-aware scheduling.
+
+### Workload E — Consolidation-Friendly Original Order
+
+Compatible operations already appear adjacent in the original sequence.
+
+Purpose:
+
+Determine whether scheduling provides any additional benefit when the input is already favorable.
+
+### Workload F — Limited Consolidation Opportunities
+
+Sequences containing numerous dependencies or conservative RENAME boundaries.
+
+Purpose:
+
+Evaluate cases in which optimization opportunities are limited.
+
+### Workload G — Small Migration Workloads
+
+Short scripts and small collections.
+
+Purpose:
+
+Investigate whether optimizer planning overhead exceeds potential execution benefits.
+
+### Workload H — Scalability Workloads
+
+Increasing collection sizes and migration script lengths.
+
+Purpose:
+
+Evaluate the relationship between data volume, dependency structure, planner overhead and migration execution performance.
+
+Workload construction must not selectively favor the proposed algorithm.
+
+## 18. Preliminary Experimental Parameter Candidates
+
+The following settings are proposed for pilot evaluation only.
+
+| Parameter | Candidate Values |
+|---|---|
+| Documents per collection | 1,000; 10,000; 100,000 |
+| SCO sequence length | 10; 25; 50 |
+| Number of collections | 1; 3; 5 |
+| Dependency structure | Low; medium; high |
+| Document width | Narrow; wider |
+| Warm-up repetitions | Initially 2 |
+| Measured repetitions | Initially 10–20 |
+
+The final parameter settings will be determined after pilot testing.
+
+A full Cartesian combination of every parameter is not automatically required.
+
+The experimental design should use focused workload families to isolate important effects while maintaining a feasible total execution time.
+
+Dependency density should be calculated from a documented dependency representation rather than assigned solely through subjective labels.
+
+## 19. Dataset Generation
+
+Experimental datasets will be generated programmatically using deterministic random seeds.
+
+Dataset generation requirements include:
+
+- Reproducible document identifiers.
+- Supported BSON types.
+- Valid conversion-compatible data.
+- Configurable document counts.
+- Configurable document structures.
+- Configurable missing and null values.
+- Independently specified initial logical schemas.
+- Valid migration scripts.
+
+Each execution configuration must receive equivalent initial data and the same migration script.
+
+Dataset generation, data insertion and collection reset must be measured separately from migration execution.
+
+Public or realistic supplementary datasets may be considered if they fit the supported semantics and can be used reproducibly.
+
+## 20. Correctness Validation
+
+### 20.1 Sequential Reference
+
+B1 provides the primary executable reference for successful migration semantics.
+
+### 20.2 Independent Expected Outcomes
+
+Selected test cases must include independently defined expected results.
+
+Comparing two implementations alone is insufficient because both may contain the same conceptual mistake.
+
+### 20.3 Validation Requirements
+
+For successful execution, the following must be compared:
+
+- Target collection identities.
+- Document counts.
+- Document identifiers.
+- Field presence and absence.
+- Field values.
+- BSON data types.
+- Final logical schemas.
+
+Logical schema validation must also establish that the reordered SCO sequence satisfies the required preconditions.
+
+### 20.4 Edge Cases
+
+Correctness tests should include:
+
+- Explicit null values.
+- Missing attributes.
+- Literal strings beginning with dollar signs.
+- Supported numeric conversions.
+- Multiple independent assignments.
+- Multiple independent removals.
+- Operations targeting the same field.
+- ADD followed by CAST.
+- DELETE followed by ADD.
+- RENAME chains.
+- Temporary-field rename sequences.
+- Mixed operation sequences.
+- Independent multiple collections.
+- Sequences with no useful scheduling opportunity.
+
+### 20.5 Unsupported Cases
+
+Failure behavior, invalid conversions, unsupported operators, unsupported configurations and excluded semantics must be tested for appropriate rejection or documented limitations.
+
+A rejected or incorrect execution must not be silently removed from the experimental correctness record.
+
+### 20.6 Correctness Justification
+
+The research should provide a formal or structured semantic justification explaining why transformations are safe under the defined assumptions.
+
+Empirical test results provide evidence of correctness for evaluated scenarios but do not constitute exhaustive formal proof.
+
+## 21. Performance Metrics
+
+### 21.1 Primary Metrics
+
+**Optimizer Planning Time**
+
+Time required to validate, analyze, schedule and generate an execution plan under explicitly defined measurement boundaries.
+
+**Migration Execution Time**
+
+Elapsed client-side time from the start of execution of an already generated plan until all relevant acknowledged database operations complete.
+
+**End-to-End Migration Time**
+
+Total elapsed time covering the complete planning and migration execution process.
+
+Shared preprocessing and validation costs must be measured consistently to avoid double counting.
+
+### 21.2 Structural Metrics
+
+- Number of input SCOs.
+- Number of emitted individual update operations.
+- Number of client database API calls where measurable.
+- Number of actual database commands where measurable.
+- Number of emitted aggregation update-pipeline stages.
+- Number of consolidated stages.
+- Number of targeted collections.
+- Fusion-group sizes.
+
+These measurements describe plan structure and database interactions.
+
+They must not automatically be interpreted as physical collection scans, network round trips or disk writes.
+
+### 21.3 Algorithmic Metrics
+
+- Dependency graph node count.
+- Dependency graph edge count.
+- Graph construction time.
+- Scheduling time.
+- Consolidation time.
+- Total optimizer overhead.
+- Generated plan size.
+
+### 21.4 Server-Side Diagnostics
+
+Where supported and reliable, additional diagnostics may include:
+
+- Documents examined.
+- Documents matched.
+- Documents modified.
+- Relevant command execution statistics.
+- Server-side profiling information.
+- Available execution-plan information.
+
+Diagnostic availability and interpretation must be verified for MongoDB update operations.
+
+Ordinary aggregation-query explain results must not be treated as direct measurements of aggregation update-pipeline execution.
+
+Profiling should be performed separately from primary timing runs if it introduces additional overhead.
+
+### 21.5 Correctness Metrics
+
+- Number of evaluated migrations.
+- Number of successful migrations.
+- Number of equivalent final states.
+- Number of semantic mismatches.
+- Number of rejected unsupported cases.
+
+Any semantic mismatch in a configuration must be investigated before performance conclusions are drawn.
+
+## 22. Performance Calculations
+
+### Speedup
+
+Speedup = Baseline Time / Optimized Time
+
+A value greater than one indicates improvement relative to the selected baseline.
+
+### Execution-Time Reduction
+
+Execution-Time Reduction (%) = ((Baseline Time − Optimized Time) / Baseline Time) × 100
+
+Negative values indicate slower optimized execution.
+
+### Update-Operation Reduction
+
+Update-Operation Reduction (%) = ((Baseline Update Count − Optimized Update Count) / Baseline Update Count) × 100
+
+### Pipeline Stage Reduction
+
+Pipeline Stage Reduction (%) = ((Baseline Stage Count − Optimized Stage Count) / Baseline Stage Count) × 100
+
+Stage reduction must use a clearly identified pipeline-based comparison configuration.
+
+### Net Optimization Benefit
+
+Net Optimization Benefit = Baseline End-to-End Time − Optimized End-to-End Time
+
+A positive result indicates a net time saving after accounting for planning costs.
+
+### Dependency Density
+
+For a graph containing n nodes and e distinct directed dependency edges:
+
+Dependency Density = 2e / (n(n − 1))
+
+For n of zero or one, density is defined as zero.
+
+The final methodology must specify whether direct conflict edges, a transitive reduction or another graph representation is used when calculating density.
+
+## 23. Experimental Execution Procedure
+
+For each selected workload and repetition:
+
+1. Generate or restore the predefined initial dataset.
+2. Restore the initial logical schema.
+3. Verify initial conditions.
+4. Select the experimental configuration according to the predetermined execution order.
+5. Generate and validate the migration plan.
+6. Record planning time and structural metrics.
+7. Execute the migration using consistent acknowledged write settings.
+8. Record migration execution time.
+9. Verify final document and logical schema correctness.
+10. Store experimental results and configuration metadata.
+11. Restore the original dataset before the next configuration executes.
+12. Repeat according to the defined measurement protocol.
+
+Dataset reset, setup activities and correctness verification should occur outside the primary migration execution timer.
+
+Execution order should be randomized or balanced using a reproducible procedure to reduce systematic ordering effects.
+
+## 24. Statistical Analysis
+
+The experimental analysis should include:
+
+- Median execution time.
+- Mean execution time where useful.
+- Standard deviation.
+- Interquartile range.
+- Minimum and maximum values where relevant.
+- Speedup.
+- Percentage reduction.
+- Paired differences between comparable workloads and repetitions.
+- Confidence intervals where supported by the experimental design.
+
+The pilot experiments will determine an appropriate number of repetitions and whether additional statistical testing is justified.
+
+Raw observations must be retained.
+
+Outliers must not be removed without a documented, consistently applied justification.
+
+Statistical significance alone must not be interpreted as practical performance importance.
+
+Structural improvements and runtime improvements must be reported independently.
+
+## 25. Experimental Fairness
+
+All configurations must share:
+
+- Equivalent initial data.
+- Identical requested migration semantics.
+- Equivalent logical schema definitions.
+- Consistent supported operation restrictions.
+- Identical database connection and write acknowledgement policies.
+- Consistent measurement procedures.
+- Equivalent error-exclusion criteria.
+- Shared operation translation where appropriate.
+- Shared consolidation rules for scheduling comparisons.
+
+The full DAG scheduler must not benefit from a different or more capable consolidation engine than the simple scheduler.
+
+Simple baselines must not be deliberately weakened.
+
+The adapted Orion-style baseline must be described accurately and distinguished from the original Orion system.
+
+## 26. MongoDB Internal Optimization Considerations
+
+MongoDB may apply optimization and internal execution transformations to database operations.
+
+P13 demonstrates that aggregation-query execution behavior may depend on database version, operator ordering, execution mechanisms and data characteristics.
+
+However, aggregation-query behavior does not necessarily establish the behavior of aggregation update pipelines.
+
+The research must investigate the actual execution path available on MongoDB 8.0.38.
+
+A reduction in externally emitted pipeline stages may produce:
+
+- Reduced execution time.
+- Negligible execution-time differences.
+- Increased execution time due to expression complexity or other overhead.
+
+These outcomes are empirical questions.
+
+If MongoDB already performs equivalent internal consolidation, the externally implemented transformation may provide little additional benefit.
+
+## 27. Threats to Validity
+
+### Internal Validity
+
+Potential threats include:
+
+- Database cache state.
+- Dataset reset effects.
+- Background operating system activity.
+- CPU frequency and temperature variation.
+- Measurement overhead.
+- Storage behavior.
+- Execution-order effects.
+- Driver batching behavior.
+- Different write modification rates.
+
+Mitigation includes consistent initialization, repeated measurements, balanced execution order and recording experimental conditions.
+
+### External Validity
+
+The experiments focus on a local MongoDB deployment, a restricted SCO set and predominantly controlled datasets.
+
+Findings may not generalize to sharded environments, concurrent applications, nested schemas or unsupported operations.
+
+### Construct Validity
+
+Pipeline stage count and update-operation count are structural optimization measures.
+
+They are not direct substitutes for execution time, physical database scans, storage writes or comprehensive migration cost.
+
+### Conclusion Validity
+
+Small sample sizes, noisy measurements and workload-specific outcomes may produce misleading conclusions.
+
+The research should report variability and uncertainty and limit conclusions to the evaluated conditions.
+
+### Baseline Validity
+
+The adapted Orion baseline may differ from the original system in implementation details and overhead.
+
+The research must disclose these differences and avoid claiming direct reproduction or guaranteed superiority over the original Orion system.
+
+## 28. Preliminary Feasibility Evidence
+
+### Phase 2.1
+
+Development environment established and MongoDB connectivity verified.
+
+### Phase 2.2
+
+Basic supported SCO implementation completed.
+
+Reported test results: 31 passing tests.
+
+### Phase 2.3
+
+Order-preserving operation fusion feasibility completed.
+
+Reported test results: 49 passing tests.
+
+Established successful final-state logical equivalence across the evaluated combinations, with documented limitations concerning BSON field ordering and failed conversions.
+
+### Phase 2.4
+
+Stable grouping, dependency-aware reordering and stage consolidation feasibility investigated.
+
+Reported test results: 63 passing tests and 15 deterministic feasibility scenarios.
+
+Preliminary demonstration:
+
+- Sequential execution: 11 individual updates.
+- Original-order fusion: 9 individual updates.
+- Stable grouping and fusion: 2 individual updates.
+- DAG scheduling and consolidation: 2 individual updates.
+- Stable grouping and fusion: 13 emitted pipeline stages.
+- Adjacent consolidation: 12 emitted pipeline stages.
+- DAG scheduling and consolidation: 9 emitted pipeline stages.
+
+These results support further investigation but do not establish formal performance improvements.
+
+## 29. Algorithm Selection Criteria
+
+The final optimization approach will be selected based on:
+
+1. Semantic correctness.
+2. Supported operation coverage.
+3. Structural optimization effectiveness.
+4. Migration execution performance.
+5. Optimizer planning overhead.
+6. End-to-end performance.
+7. Scalability.
+8. Implementation and algorithmic complexity.
+
+### Mandatory Correctness Condition
+
+An execution strategy that violates the defined migration semantics is not an acceptable optimizer.
+
+### Complexity Justification
+
+If the full DAG scheduler provides no meaningful advantage over the simpler scheduler, the simpler scheduler should be preferred.
+
+### Negative Result Handling
+
+If stage consolidation reduces structural metrics without improving runtime, the research must report and analyze that outcome.
+
+If planning overhead exceeds migration savings, the research should identify the relevant workload conditions.
+
+Practical importance thresholds will be established after pilot measurements and before formal comparative evaluation.
+
+The final algorithm must not be selected solely because it produces favorable results on individually chosen demonstrations.
+
+## 30. Reproducibility Requirements
+
+The prototype and experimental records should retain:
+
+- Implementation source code.
+- Dependency version specifications.
+- Dataset generation scripts.
+- Random seeds.
+- Migration scripts.
+- Experimental configuration definitions.
+- Benchmark execution scripts.
+- Raw benchmark results.
+- Correctness verification results.
+- Environment information.
+- Algorithm version information.
+- Documented experiment parameters.
+
+The README should remain the primary technical implementation record.
+
+Historical feasibility results must be preserved separately from formal benchmark results.
+
+Where original Orion source code is referenced, repository provenance and available licensing information must be documented.
+
+The prototype should not redistribute unlicensed original implementation code.
+
+## 31. Literature Support for Methodology
+
+The methodology is informed by the established literature:
+
+- P01: SCO representation, migration generation and research motivation.
+- P02–P04: Data migration architectures and strategy evaluation.
+- P05: Coordinated execution optimization.
+- P06: Graph-based correctness methodology.
+- P07: Semantic constraints on operation reordering.
+- P08–P09: Fusion and shared processing concepts.
+- P10: Equivalence reasoning.
+- P11: Migration cost and scheduling trade-offs.
+- P12: Logical schema extraction and automated refactoring.
+- P13: Controlled MongoDB performance evaluation and version-specific behavior.
+- P14: Dataflow scheduling and optimization complexity.
+- P15: Schema evolution classification and prior-art validation.
+
+P16–P20 remain pending and will provide further methodological support.
+
+## 32. Next Technical Phase
+
+### Phase 2.5 — Formal Algorithm Specification
+
+The next technical phase must define:
+
+- Supported SCO semantics.
+- Read and write sets.
+- Schema preconditions and postconditions.
+- Dependency detection rules.
+- Stable grouping behavior.
+- Full DAG construction.
+- Deterministic scheduling rules.
+- Simple greedy scheduling rules.
+- Operation fusion rules.
+- Stage consolidation rules.
+- Conservative RENAME handling.
+- Correctness conditions.
+- Algorithm complexity.
+- Unsupported-case handling.
+- Fair baseline definitions.
+
+Phase 2.5 must establish the algorithmic foundation before the full research prototype and formal benchmarking infrastructure are finalized.
+
+## 33. Remaining Research Documentation
+
+The existing research documentation structure will be retained:
+
+- Documents 01–05: Initial technical investigation and feasibility records.
+- Document 06: Literature Review Matrix.
+- Document 07: Research Gap and Novelty.
+- Document 08: Research Methodology Foundation.
+- README: Technical implementation record.
+
+Document 09 and Document 10 should only be created when the finalized experimental design and algorithm specification are sufficiently established.
+
+No additional redundant documentation is necessary at the current stage.
+
+## 34. Conclusion
+
+The research methodology establishes a controlled framework for investigating MongoDB schema migration optimization.
+
+The experimental design explicitly separates operation fusion, collection grouping, adjacent consolidation, simple scheduling and full dependency-aware scheduling.
+
+This separation enables the research to determine the actual contribution of each optimization mechanism.
+
+The final methodology prioritizes semantic correctness, fair baseline comparison, reproducible experiments, transparent reporting and evidence-based algorithm selection.
