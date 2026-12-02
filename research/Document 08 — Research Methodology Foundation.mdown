@@ -8,9 +8,9 @@ Dependency-Aware Reordering and Fusion of Schema Change Operations in MongoDB
 
 **Research Methodology:** Design and Implementation of an Experimental Database Optimization Prototype with Controlled Comparative Evaluation
 
-**Document Version:** 3.0
+**Document Version:** 3.11
 
-**Status:** Revised following Literature Review Batch 3 and Phase 2.4.
+**Status:** Consolidated Methodology Revision (Literature P01–P20, Document 10 v1.13, Phases 3.1/3.1R/3.2A–3.2C/3.2R Approved by Independent Codex Release Check, Phase 3.3 Correctness Verified [`0` unexpected failures], Phase 3.4A + Phase 3.4B Measurement Infrastructure Completed, and **Phase 3.4R Targeted Benchmark Infrastructure Remediation [`F1–F7` + `Minor A–C`] Completed — Awaiting Targeted Independent Codex Recheck**; `Document 09` and Phase 4 Pilots Pending).
 
 ## 2. Research Methodology Overview
 
@@ -36,50 +36,37 @@ The methodology does not assume that the proposed scheduler will outperform simp
 
 ### Phase 1 — Academic Research
 
-- Analyze the base paper.
-- Investigate related academic literature.
-- Analyze the original Orion implementation.
+- Analyze the base paper (`P01`).
+- Investigate core and direct prior-art academic literature (`P01–P20`, `F01`).
+- Analyze the inspected original Orion snapshot (`Documents 01–04`).
 - Identify existing optimization mechanisms.
-- Establish research scope.
-- Identify potential research gaps.
-- Investigate direct prior art.
+- Establish research scope and boundary safeguards (`Document 07`).
 
-### Phase 2 — Technical Feasibility
+### Phase 2 — Technical Feasibility and Formal Specification
 
 - Phase 2.1: Environment Setup.
 - Phase 2.2: Basic SCO Implementation.
 - Phase 2.3: Operation Fusion Feasibility.
 - Phase 2.4: Dependency-Aware Reordering Feasibility.
-- Phase 2.5: Formal Algorithm Specification.
+- Phase 2.5: Formal Algorithm Specification (`Document 10`) & Independent Codex Audit.
 
-### Phase 3 — Full Research Prototype
+### Phase 3 — Staged Prototype Implementation, Verification, and Instrumentation
 
-- Finalize supported SCO representations.
-- Implement and validate experimental baselines.
-- Implement alternative scheduling strategies.
-- Implement safe pipeline consolidation.
-- Develop benchmark infrastructure.
-- Develop reproducible workload generation.
-- Establish correctness verification mechanisms.
+- **Phase 3.1 (`Completed`) & Phase 3.1R (`Completed`):** Resolved audited specification defects (`RENAME` read set `{src, dst}`, occurrence indexing `0..n-1`, strict `V_adm` & ordered-list validation, unified scope validation), implemented the recursive BSON oracle, and completed `F1–F7` remediation (raw provenance vs resolved execution separation, independent scheduler/execution verification, complete-state & untouched-field domain coverage, authoritative raw BSON decoding preserving `$ref`/`$id` dicts and rejecting `0x06`/`0x0e`, immutable wrapper snapshots, unified declared-type validation, and paired/materialized schema comparison contracts).
+- **Phase 3.2A–3.2C & Phase 3.2R (+ Final Release Patch) (`Completed — Independently Release-Approved`):** Delivered immutable wire-BSON reusable execution plans and `B2` (`bulk_write(..., ordered=True)`), incremental mutable-buffer stage consolidation (`Audit A6`), rolling-barrier greedy `C4`, graph-free `prefix-ready P1`, exact 8-level `P1` representation equivalence, unified seven-configuration orchestration (`B1..P1`), verified `C4`/`P1` -> `C2` pre-write fallback with requested/actual metadata separation, trust-boundary enforcement (`F1–F4`), mandatory graph-free independent exact-policy gate (`src/policy_check.py`), and `ContextVar`-scoped `PlanningAttemptContext` binding (`127` pytest tests passed in `release.py`).
+- **Phase 3.3 (`Completed`):** Executed comprehensive non-benchmarking correctness verification (`scripts/verify_phase_3_3_correctness.py`, `tests/phase3_3_correctness_suite.py`) over the unmodified Phase 3.2 production core (`src/*.py`) across all seven active configurations (`B1, B2, C1, C2, C3, C4, P1`, with `explicit_dag` vs `prefix_ready` `P1` verified equivalent across all `46/46` valid workloads): `26` deterministic matrix workloads (`D01–D26`) + `20` deterministic seeded workloads (`S01–S20`, seeds `3301–3320`) = `322/322` complete-state independent + `B1` passes (`0` differential-only), plus `49` negative/boundary checks (`33` expected pre-write invalid-input rejections with `0` MongoDB writes, `13` runtime/server-limit failure checks, and `3` successful fault-injected `C2` fallback controls on authentic request-bound post-reorder schema rejection) with `0` unexpected failures (`178` total pytest tests passed; pytest wall-clock durations reflect test orchestration/resets/oracle checks, not optimizer performance).
+- **Phase 3.4A (`Completed`):** Implemented clean single-build planning timing (`measure_plan_build` / `PlannedBuildMeasurement` via `time.perf_counter_ns` covering validation/freezing through integrity verification & admission without mutating frozen plans), removed redundant second DAG construction on `P1(explicit_dag)`, eliminated execution-time replanning/re-derivation on live admitted plans (`execute_execution_plan` / `execute_accepted_plan_measured`), isolated once-per-run `preflight_read_time_ms` and acknowledged `write_concern` checks from client-observed migration latency (`execution_time_ms`), and exposed `MeasuredMigrationResult` (`src/execution_plans.py` and `src/__init__.py` modified).
+- **Phase 3.4B (`Deferred`):** Reproducible benchmark workload-generation infrastructure and full 13-metric `CommandListener` wire telemetry.
 
 ### Phase 4 — Experimental Evaluation
 
-- Execute preliminary pilot benchmarks.
-- Finalize experimental parameter settings.
-- Conduct controlled correctness experiments.
-- Conduct controlled performance experiments.
-- Collect planning and execution metrics.
-- Analyze scalability and performance trade-offs.
-- Investigate unexpected or negative results.
+- Execute preliminary pilot benchmarks (`after Phase 3.4`), finalize `Document 09 — Experimental Design`, and run controlled performance experiments.
+- Collect planning, wire-command, execution, and diagnostic metrics.
+- Analyze scalability, overhead, and workload-dependent trade-offs, reporting negative or neutral outcomes transparently.
 
 ### Phase 5 — Academic Paper Development
 
-- Finalize related work.
-- Present the research problem and methodology.
-- Describe the implemented algorithms.
-- Present experimental results.
-- Discuss limitations and threats to validity.
-- Establish evidence-supported conclusions.
+- Finalize related work (`P01–P20`, retrieval of remaining publisher PDFs / rubric confirmations) and write the conference paper covering problem framing, formal model, methodology, empirical findings, and limitations. *(A GUI remains optional outside core milestones; additional SCO types remain excluded from research scope.)*
 
 ## 4. Experimental Environment
 
@@ -116,11 +103,11 @@ Software versions should remain fixed throughout comparative experiments unless 
 
 ### Scope Restrictions
 
-The research is restricted to valid and successfully executable migrations involving supported top-level fields and independent nonempty collections.
+The research is restricted to migrations involving supported top-level SCOs and independent nonempty collections within an explicitly defined admissible deterministic BSON value domain (see Document 10).
 
-Unsupported operations, nested paths, schema variations, wildcard selectors, immutable identifier changes, concurrent writes, cross-collection dependencies, unsupported collection configurations, secondary unique constraints and server-side schema validators are excluded.
+Logical schema field names ($\Sigma$) and physical document keys (including untouched fields, extra schemaless physical fields, and fixed document identifiers) are modeled separately. Unsupported operations, nested SCO paths, schema variations, wildcard selectors, immutable identifier (`_id`) changes, concurrent writes, cross-collection dependencies, secondary unique constraints, and arbitrary server-side schema validators are excluded from baseline assumptions.
 
-Top-level BSON field ordering, failure-state equivalence, rollback behavior, transaction semantics and intermediate persisted states are not included in the equivalence definition.
+Logical schema validity does not guarantee concrete MongoDB execution success (which remains conditional on server limits, encoding constraints, validators, and conversion data validity). Top-level document BSON field ordering (where justified by re-additions/reordering), failure-state equivalence, rollback behavior, transaction semantics, and intermediate persisted states are excluded from the equivalence contract, while embedded-document key order, array element order, BSON type tags, and all untouched physical fields MUST be preserved.
 
 ## 6. Prototype Architecture
 
@@ -170,8 +157,7 @@ Automated generation of workloads, execution of experimental configurations, col
 
 Each SCO should be represented using the following information:
 
-- Unique operation identifier.
-- Original operation position.
+- Unique occurrence index (`0..n-1`, independent of Python object identity).
 - Target collection.
 - Operation type.
 - Field read set.
@@ -183,18 +169,16 @@ Each SCO should be represented using the following information:
 - Supported MongoDB translation.
 - Consolidation compatibility.
 
-### Preliminary Dependency Representation
+### Dependency Footprint Representation (Revised per Phase 2.5 Audit)
 
 | Operation | Read Set | Write Set | Schema Effect |
 |---|---|---|---|
 | ADD a | Empty for deterministic literal assignment | a | Create a |
 | DELETE a | Empty for document-value dependency modeling | a | Remove a |
-| RENAME a to b | a and conservatively b | a, b | Remove a and create b |
+| RENAME a to b | {a, b} (physically reads `a` and fallback `b`) | {a, b} | Remove a and create b |
 | CAST a | a | a | Change declared type of a |
 
-Multi-field operations use the corresponding union of affected fields.
-
-This representation is preliminary and must be formally reviewed during Phase 2.5.
+Multi-field operations use the corresponding union of affected fields. Notice that for all four current SCOs, $R(op) \subseteq W(op) = Touch(op)$. This representation is formalized in Document 10.
 
 ## 8. Dependency Model
 
@@ -222,50 +206,39 @@ Operations targeting different independent collections may be grouped without ch
 
 Where conservative conflict rules cannot establish independence, the original relative ordering should be retained.
 
-## 9. Dependency Graph
+## 9. Dependency Model and `P1` Scheduling Representations
 
-The full dependency-based scheduling candidate will represent the SCO sequence as a directed acyclic graph.
+For the current four-SCO model, an intra-collection dependency edge exists between earlier occurrence `i < j` iff `Touch(i) ∩ Touch(j) != ∅`. Consequently, scheduling policy `P1` can be realized identically via:
+- an explicit full dependency DAG (`adjacency` / `in_degrees`), or
+- an equivalent graph-free **prefix-ready `P1`** representation (checking disjointness from ALL earlier remaining touched fields in the collection, including blocked operations), or
+- a sparse consecutive-per-field graph (retained as **theoretical supporting analysis only**; not added as a production configuration unless later evidence warrants).
 
 ### Nodes
 
-Each node represents one supported schema change operation.
+Each node represents one indexed schema change operation occurrence (`0..n-1`) bound to its immutable original operation snapshot (`Document 10` §4.1 & §10).
 
 ### Edges
 
-A directed edge represents a requirement that one operation must execute before another.
-
-Edges should preserve the original relative order of conflicting operations.
+A directed edge requires that one operation occurrence execute before another, preserving original relative order across all shared-field conflicts conservatively.
 
 ### Scheduling
 
-A deterministic dependency-preserving topological scheduling strategy will select executable operations according to explicitly defined priorities.
+The deterministic `P1` scheduling policy selects executable operations according to collection locality, stage-family affinity, and smallest original occurrence index (`Document 10` §11). Explicit-DAG `P1` and prefix-ready `P1` represent the **same database execution configuration `P1`** and are evaluated only in planner-only comparisons (executing the identical emitted database plan once after confirming exact plan equivalence). No claim of global stage optimality is made.
 
-Scheduling priorities may consider stage consolidation opportunities.
+## 10. Simple Scheduling Alternative (`C4`)
 
-The exact scheduling algorithm, edge construction rules, tie-breaking behavior and complexity must be finalized during Phase 2.5.
-
-No claim of globally optimal scheduling should be made unless established by an appropriate proof or exhaustive comparison within a defined search space.
-
-## 10. Simple Scheduling Alternative
-
-A simpler dependency-preserving scheduler will be implemented as a comparison against the full dependency DAG.
-
-The proposed candidate is a greedy scheduling mechanism that attempts to move compatible operations together while preserving all required dependencies and logical schema constraints.
+A simpler dependency-preserving greedy scheduler (`C4`, rolling-barrier greedy scheduling and shared stage consolidation) will be implemented in Phase 3.2 as a primary comparison against `P1` (`Document 10` §12).
 
 The simpler scheduler must:
 
-- Use the same SCO semantics.
-- Use the same conflict and safety definitions.
-- Respect original ordering where dependencies exist.
-- Use the same pipeline translation rules.
-- Use the same stage consolidation rules.
+- Use the same SCO semantics and immutable occurrence-indexed inputs.
+- Use the same conservative conflict and safety definitions.
+- Respect original relative ordering across blocked dependencies.
+- Use the same pipeline translation rules and shared `consolidate_pipeline_stages` engine.
+- Execute explicit pre-write fallback to validated `C2` only upon expected verification rejection (`Document 10` §14).
 - Produce deterministic results.
 
-The precise greedy algorithm will be specified during Phase 2.5.
-
-The purpose of this baseline is to determine whether constructing and maintaining a full dependency graph produces sufficient additional value.
-
-It must not be deliberately restricted in a manner that unfairly favors the DAG scheduler.
+The purpose of this baseline (`C4`) is to determine whether constructing and traversing a full dependency DAG (`P1`) yields sufficient structural or runtime value to justify its added algorithmic complexity (`P20` Occam's-razor discipline). It must never be restricted artificially to favor `P1`.
 
 ## 11. Operation Fusion
 
@@ -275,10 +248,10 @@ The preliminary translation rules are:
 
 | SCO | Pipeline Translation |
 |---|---|
-| ADD | Assignment using $addFields or equivalent $set with literal handling |
-| DELETE | Aggregation $unset |
+| ADD | Assignment using `$addFields` or equivalent `$set` with `$literal` handling |
+| DELETE | Aggregation `$unset` |
 | RENAME | Conditional assignment followed by source-field removal |
-| CAST | Assignment using $convert |
+| CAST | Assignment using `$convert` |
 
 Fusion must preserve the required operation ordering.
 
@@ -306,13 +279,13 @@ RENAME transformations require conservative handling because they can involve mu
 
 Until a justified transformation rule is established, the scheduler must not split RENAME operations or merge across unsafe translation boundaries.
 
-### Feasibility Constraints
+### Feasibility Constraints and Partitioning Policy
 
-Generated pipelines must satisfy applicable MongoDB stage-count, command-size and document-size restrictions.
+Primary paired experimental workloads must be naturally executable within applicable MongoDB stage-count, command-size and document-size restrictions across all seven compared configurations (`B1–P1`).
 
-If a workload exceeds these limits, the prototype must reject or safely partition it using documented rules.
+Workloads that exceed server limits or fail validators must be recorded separately as boundary/unexecutable cases rather than silently omitted.
 
-Arbitrary pipeline limits must not be introduced solely to create an advantage for the proposed scheduler.
+Arbitrary pipeline stage caps below server limits must not be introduced, and no single configuration may receive a special partitioning advantage. If workload partitioning is ever studied separately for oversized scripts, it must apply one common, order-preserving policy at whole-SCO boundaries across all pipeline configurations and account for every extra client call, wire command, update entry, and pipeline stage.
 
 ## 13. Experimental Configurations
 
@@ -373,36 +346,43 @@ Purpose:
 - Isolate the effects of local stage consolidation.
 - Establish a strong baseline without dependency-based reordering.
 
-### C4 — Simple Dependency-Preserving Scheduling and Consolidation
+### C4 — Rolling-Barrier Greedy Dependency-Preserving Scheduling and Consolidation
 
-Apply stable grouping and a simple greedy scheduling mechanism before fusion and stage consolidation.
-
-Purpose:
-
-- Evaluate whether simpler dependency-preserving reordering exposes sufficient consolidation opportunities.
-- Establish a complexity comparison against the full DAG.
-
-### P1 — Full Dependency DAG Scheduling and Consolidation
-
-Apply stable collection grouping, field-level and schema-aware dependency analysis, full DAG construction, dependency-preserving scheduling, fusion and stage consolidation.
+Apply stable collection grouping and the rolling-barrier greedy dependency-preserving scheduler (`Document 10` §12), followed by fusion and the shared stage consolidation engine.
 
 Purpose:
 
-- Evaluate the proposed dependency-aware approach.
-- Determine its incremental structural and runtime benefits.
-- Measure whether the additional planning complexity is justified.
+- Evaluate whether a simple greedy dependency-preserving scheduler exposes sufficient consolidation opportunities.
+- Provide an unbiased policy baseline against `P1` without explicit DAG construction.
 
-### Core Configuration Matrix
+### P1 — Deterministic Dependency-Preserving Priority Scheduling and Consolidation
 
-| Configuration | Ordered Batch | Fusion | Stable Grouping | Consolidation | Scheduling |
+Apply deterministic dependency-preserving priority scheduling (`P1` policy: collection locality, stage-family affinity, smallest original occurrence index), followed by fusion and the shared stage consolidation engine.
+
+`P1` has two algorithmic representations:
+
+- **Explicit full dependency DAG (`explicit-DAG P1`)**
+- **Graph-free prefix-ready scheduling (`prefix-ready P1`)**
+
+These are implementations of the **same scheduling policy**, not separate database execution configurations. Compare them strictly in **planner-only experiments**, confirm exact plan equivalence, and execute the identical database plan only once. The sparse per-field graph remains theoretical supporting analysis only (`Document 10` §§10–11, §19).
+
+Purpose:
+
+- Evaluate the deterministic dependency-preserving priority scheduling policy (`P1`).
+- Measure `explicit-DAG` vs. `prefix-ready` planning time and memory overhead without duplicating database executions.
+- Measure whether `P1` provides incremental structural or runtime advantages over `C4` sufficient to justify its complexity.
+
+### Core Configuration Matrix (Strictly Seven Database Execution Configurations)
+
+| Configuration | Ordered Batch | Fusion | Stable Grouping | Consolidation | Scheduling Policy |
 |---|---|---|---|---|---|
 | B1 | No | No | No | No | Original |
 | B2 | Yes | No | No | No | Original |
 | C1 | No | Yes | No | No | Original |
 | C2 | No | Yes | Yes | No | Original per collection |
-| C3 | No | Yes | Yes | Adjacent | Original per collection |
-| C4 | No | Yes | Yes | Yes | Simple greedy |
-| P1 | No | Yes | Yes | Yes | Full DAG |
+| C3 | No | Yes | Yes | Adjacent (shared) | Original per collection |
+| C4 | No | Yes | Yes | Yes (shared) | Rolling-barrier greedy (`C4`) |
+| P1 | No | Yes | Yes (implicit) | Yes (shared) | Deterministic priority (`P1`: `explicit-DAG` / `prefix-ready`) |
 
 Residual execution and driver batching policies must be documented and applied consistently wherever applicable.
 
@@ -424,7 +404,8 @@ Historical configuration identifiers must not be confused with the revised label
 | C2 vs C3 | Effect of adjacent consolidation without reordering |
 | C3 vs C4 | Incremental benefit of simple dependency-preserving scheduling |
 | C3 vs P1 | Incremental benefit of full dependency-aware scheduling |
-| C4 vs P1 | Whether full DAG scheduling is justified |
+| C4 vs P1 | Whether `P1` scheduling policy outperforms `C4` greedy clustering |
+| Explicit-DAG P1 vs Prefix-Ready P1 (planner-only) | Compare planning time/overhead of two equivalent representations of `P1` (execute DB plan once) |
 | B1 and B2 vs final optimizer | Overall improvement relative to conventional execution |
 
 Comparisons between C3, C4 and P1 are particularly important for validating the specific proposed contribution.
@@ -624,38 +605,33 @@ Selected test cases must include independently defined expected results.
 
 Comparing two implementations alone is insufficient because both may contain the same conceptual mistake.
 
-### 20.3 Validation Requirements
+In **Phase 3.3**, `tests/phase3_3_correctness_suite.py` (`compute_independent_expected_state`) implements a first-principles SCO/BSON reference interpreter that avoids importing `src.scheduler`, `src.generator`, `src.fusion_feasibility`, `src.stage_consolidation`, and `src.execution_plans`, verifying all `26` deterministic matrix workloads (`D01–D26`) and `20` seeded workloads (`S01–S20`, seeds `3301–3320`) across all seven active configurations (`322/322` complete-state independent + `B1` differential passes). Its independent `$convert` model is explicitly bounded to documented MongoDB `8.0.38` scalar conversions (`Int32`, `Int64`, finite `Double` with `-0.0` sign preservation, `Bool`, bounded `String`, `ObjectId`, plus `None`/missing -> `None`), raising `IndependentOracleUnsupportedError` rather than guessing outside that subset.
 
-For successful execution, the following must be compared:
+### 20.3 Validation Requirements (Recursive BSON Equivalence Oracle)
 
-- Target collection identities.
-- Document counts.
-- Document identifiers.
-- Field presence and absence.
-- Field values.
-- BSON data types.
-- Final logical schemas.
+For complete migration equivalence verification, differential testing MUST compare **actual final database states and paired final logical schemas** produced from identical initial states using an authoritative raw-BSON recursive equivalence oracle (`src/bson_equivalence.py` reading `RawBSONDocument` wire bytes directly—never standard Python `==` and never Extended JSON stringification alone, `Document 10` §§3.2–3.3):
 
-Logical schema validation must also establish that the reordered SCO sequence satisfies the required preconditions.
+- Authoritative wire BSON preservation: embedded `{"$ref": ..., "$id": ...}` documents remain ordered `dict` values (preventing `bson.DBRef` distortion), and excluded wire types (`0x06` Undefined, `0x0e` Symbol, etc.) plus recursive duplicate keys are rejected before decoding. (Comparisons passed only pre-decoded Python dicts are explicitly weaker.)
+- Initial-vs-final collection domains and exact document counts (`initial_docs_by_coll` vs left and right final states—catching symmetric collection drops or unexpected additions).
+- Fixed document `_id` values and exact `_id` BSON types (`array` `_id` and server-invalid `_id` types rejected; valid scalar and nested-doc `_id` preserved in exact key order).
+- Full physical field presence and absence across both logical schema fields and unmodeled extra physical fields, with NUL-free, non-duplicate key guarantees.
+- Collection-specific untouched-field preservation against `initial_docs_by_coll` (an absent entry in `touched_fields_by_coll` defaults strictly to the empty set `()`—never skipping verification for any collection; touching `A.x` never exempts `B.x`).
+- Exact scalar BSON type tags and encoded payloads within the admissible finite deterministic domain (`Null`, `Bool`, `Int32`, `Int64`, finite IEEE-754 `Double` distinguishing `+0.0` vs `-0.0`, UTF-8 `String`, `ObjectId`, and for untouched/ID slots full signed 64-bit UTC ms `Datetime` [`datetime` + `bson.datetime_ms.DatetimeMS` via exact integer ms arithmetic], `Timestamp`, `Decimal128`, and `Binary` subtype + payload including validated subtype `2` inner-length decoding).
+- Ordered BSON array element equality (`list` index order strictly preserved).
+- Exact nested embedded-document key order (`list(keys)` strictly preserved at nesting depths `>= 1`; **only top-level root key ordering is excluded**).
+- Unified initial/final/schema/`target_collections` collection domains and paired full logical schemas ($\Sigma$, blocking partial projection bypasses in strict complete verification while explicitly flagging weaker/scoped comparisons as `complete_migration_verified=False`), verified alongside occurrence-index bijection `0..n-1` **paired with separated raw operation provenance (`OperationSnapshot`) vs derived execution data** (`K10` / `F1`, `F3`/`F7`).
+
+`explain()` outputs, planned/emitted stage counts, client call counts, and `nModified` / `nWouldModify` diagnostics MUST NOT be substituted for differential correctness verification.
 
 ### 20.4 Edge Cases
 
-Correctness tests should include:
+Correctness tests should cover all configurations (`B1, B2, C1–C4, P1`) and include:
 
-- Explicit null values.
-- Missing attributes.
-- Literal strings beginning with dollar signs.
-- Supported numeric conversions.
-- Multiple independent assignments.
-- Multiple independent removals.
-- Operations targeting the same field.
-- ADD followed by CAST.
-- DELETE followed by ADD.
-- RENAME chains.
-- Temporary-field rename sequences.
-- Mixed operation sequences.
-- Independent multiple collections.
-- Sequences with no useful scheduling opportunity.
+- Explicit null values (including explicit `None` for declared `Timestamp`, distinguishing forbidden non-null `Timestamp` defaults and forbidden `OMITTED` implicit `Timestamp` defaults).
+- Signed zero (`+0.0` vs `-0.0`), `Int32` vs `Int64` boundaries (e.g., top-level `bson.Int64` rejection on `Integer` `ADD` vs nested `2**40` allowed and `2**63` rejected), and untyped container deep-copy isolation.
+- Missing attributes (`RENAME` with missing source and existing physical target, `K6`) and empty-collection rejection/fallback boundaries (`K3`).
+- Nested objects, nested arrays, untouched `Decimal128`/`Binary`/`Timestamp`/`Datetime` fields, and literal strings beginning with `"$"`.
+- Supported numeric conversions, non-commutative casts (`K4`), duplicate/reused Python operation instances (`K10`), `ADD -> CAST`, `DELETE -> ADD`, `RENAME` chains, multi-collection interleaved scripts, `K1`/`K2` structural reversals, fallback pre-write triggers, and concrete server validator/size/stage rejections (`K7, K8, K11`).
 
 ### 20.5 Unsupported Cases
 
@@ -663,71 +639,75 @@ Failure behavior, invalid conversions, unsupported operators, unsupported config
 
 A rejected or incorrect execution must not be silently removed from the experimental correctness record.
 
-### 20.6 Correctness Justification
+### 20.6 Correctness Justification (Theorem vs. Conditional Execution Corollary)
 
-The research should provide a formal or structured semantic justification explaining why transformations are safe under the defined assumptions.
+The research separates two distinct guarantees (detailed in Document 10 Section 15):
 
-Empirical test results provide evidence of correctness for evaluated scenarios but do not constitute exhaustive formal proof.
+1. **Abstract Semantic Equivalence Theorem:** For identified valid SCO occurrences in the supported abstract model, dependency-preserving scheduling and valid translation/consolidation rules preserve final logical schema and abstract documents under $\equiv_{\text{final}}$.
+2. **Conditional Concrete MongoDB Execution Corollary:** Provided concrete plans are server-legal, encode cleanly, satisfy collection validators/index/size constraints, and both complete successfully without runtime write errors from the same admissible initial database state, final states match under the recursive BSON oracle. Logical validity alone does not guarantee concrete MongoDB execution success, and failure-state, rollback, or transactional equivalence is excluded.
 
-## 21. Performance Metrics
+Empirical test results provide evidence for evaluated scenarios and do not constitute exhaustive formal proof.
 
-### 21.1 Primary Metrics
+## 21. Performance Metrics and Clean Timing Boundaries
+
+### 21.1 Primary Metrics and Timing Boundaries
 
 **Optimizer Planning Time**
 
-Time required to validate, analyze, schedule and generate an execution plan under explicitly defined measurement boundaries.
+Measured time for one configuration to execute **only its own required planning path once**, **strictly INCLUDING**:
+
+- Required input validation (`type`, NUL-free, legal top-level field & `_id` domain guards).
+- Required logical schema validation (`preconditions` & `postconditions`).
+- Required explicit default validation and immutable container snapshotting (`deep copy`).
+- Required collection grouping (`C2`, `C3`, `C4`, or implicit collection tracking).
+- Required dependency construction or prefix/barrier analysis (`P1` explicit-DAG or `P1` prefix-ready or `C4` rolling-barrier; **never** executed for `B1`, `B2`, `C1`, `C2`, or `C3`).
+- Scheduling (`C4` or `P1`).
+- Required pipeline or native modifier translation.
+- Required stage consolidation (`C3`, `C4`, `P1` only).
+- Execution plan construction.
+
+Mandatory planner validation **MUST NOT** be excluded from measured planning time simply because validation also serves correctness. Conversely, the following are **strictly EXCLUDED** from primary planning and execution timers: independent correctness-oracle verification (`post-hoc full DAG checks on B1–C4`, independent outcome fixtures, recursive exact-BSON DB checks), diagnostic-only full graph construction, dataset generation/resets, and post-run state comparison. `P1` builds its representation only once per measured planner invocation, and `prefix-ready P1` never calls full-DAG construction inside its timed path.
+
+**Preflight Collection-State Read Placement**
+
+Because non-empty collection preconditions (`require_non_empty_collections=True`) query database state prior to migration writes, **preflight collection-state reads** are measured in an explicit `preflight_read_time_ms` sub-counter and accounted for **once** in reproducible end-to-end execution totals—kept cleanly separated from pure CPU `planning_time_ms` and write-dispatch `execution_time_ms` rather than duplicated per configuration or silently hidden inside setup.
 
 **Migration Execution Time**
 
-Elapsed client-side time from the start of execution of an already generated plan until all relevant acknowledged database operations complete.
+Elapsed client-observed latency dispatching and awaiting MongoDB acknowledged completion (`w >= 1`; `w=0` disallowed) for the already-built accepted plan (`execution_time_ms`, including per-run admission lookup, request correspondence verification, detached driver payload materialization, PyMongo calls, acknowledged waits, and result/error handling, strictly distinct from server-side diagnostic `explain`/profiler timings), without re-planning, re-validating schema scripts, re-running schedulers/DAGs, or re-generating commands inside the execution timer. Where explicit-DAG `P1` and prefix-ready `P1` confirm identical emitted plans in planner-only tests, the database plan executes only once (`exec_time` shared identically for policy `P1`).
 
 **End-to-End Migration Time**
 
-Total elapsed time covering the complete planning and migration execution process.
+Exact sum `planning_time_ms + preflight_read_time_ms + execution_time_ms` when all three phases complete (`None` for failed or unreached phases rather than masking unavailable measurements as `0.0`), free of double-counted validation or oracle/reset noise.
 
-Shared preprocessing and validation costs must be measured consistently to avoid double counting.
+### 21.2 Separated Telemetry and Structural Quantities (13 Tracked Metrics)
 
-### 21.2 Structural Metrics
+Experiments must track and separate all 13 quantities cleanly rather than collapsing planned vs. wire counts or modifiers vs. pipeline stages:
 
-- Number of input SCOs.
-- Number of emitted individual update operations.
-- Number of client database API calls where measurable.
-- Number of actual database commands where measurable.
-- Number of emitted aggregation update-pipeline stages.
-- Number of consolidated stages.
-- Number of targeted collections.
-- Fusion-group sizes.
-
-These measurements describe plan structure and database interactions.
-
-They must not automatically be interpreted as physical collection scans, network round trips or disk writes.
+1. **Input SCO occurrences (`logical_sco_count`):** Original indexed input operations `n`.
+2. **Planned client calls (`planned_client_call_count`):** Pre-execution PyMongo calls expected by the built plan.
+3. **Actual client API calls (`actual_client_api_call_count`):** Observed runtime PyMongo calls (`update_many` / `bulk_write`) dispatched by the executor.
+4. **Native modifier entries (`native_modifier_entry_count`):** Planned/emitted dict modifier specs (`$unset`, `$rename` in `B1`/`B2`; never counted as pipeline stages).
+5. **Pipeline-valued update entries (`pipeline_update_entry_count`):** Pipeline-list update specs (`ADD`/`CAST` in `B1`/`B2`; pipeline runs in `C1–P1`).
+6. **Emitted aggregation stages (`aggregation_stage_count`):** Sum of pipeline stage lengths across **pipeline-valued update entries only** (`0` contributed by native `$unset`/`$rename` modifiers; purely structural, **never** evidence of collection scans or execution speedup).
+7. **Planned update entries (`planned_update_entry_count`):** Total individual update operations constructed by the planner across client calls (`native + pipeline`).
+8. **Actual wire update entries (`actual_wire_update_entry_count`):** Total update objects actually transmitted inside MongoDB wire `update` command `updates` arrays (observed via `CommandListener`, capturing automatic driver batch splitting).
+9. **Actual wire command attempts (`wire_update_command_attempts`):** Total `update` commands sent over the wire observed via `CommandListener` (filtering out connection setup, `ping`, `hello`, and `explain`). Do **not** assume ordered `bulk_write` emits one wire command regardless of batch count or 48 MB message limits.
+10. **Successful and failed wire commands (`wire_update_command_succeeded`, `wire_update_command_failed`):** Command-level `CommandListener` counts of wire `update` commands succeeding vs. failing at the server (`Phase 3.4`). Note: a command-level `ok: 1` reply (`CommandSucceededEvent`) is distinct from individual write success—an `ok: 1` reply may still contain `writeErrors` or singular server `writeConcernError` (or client-side plural `writeConcernErrors`), and under `ordered: True` errors leave subsequent entries unattempted, so instrumentation MUST inspect reply error payloads directly without double-counting singular vs. plural `writeConcernError`. Similarly, wire reply `"n"` sums matched and upserted counts, so `wire_reply_docs_matched = max(0, n - len(upserted))` MUST separate matched documents from `wire_reply_docs_upserted`.
+11. **Fallback occurrences (`fallback_used`, `fallback_reason`, `actual_emitted_occurrence_indices`):** Explicit record whenever a scheduler verification guard (`C4`/`P1`) rejects a proposed schedule before dispatch and falls back cleanly to validated `C2` (`fallback` runs excluded from ordinary optimizer speedup attribution).
+12. **Documents matched and modified (`docs_matched`, `docs_modified`):** Sum of actual `matchedCount`/`modifiedCount` returned by MongoDB write execution.
+13. **Explain diagnostic values (`explain_total_docs_examined`, `explain_execution_stages`, `explain_n_would_modify`):** Collected strictly in separate dry-run runs (outside primary timing) **per individual `FrozenUpdateEntry` (`size 1`) against the unmutated initial dataset** (`explain_scope="per_entry_initial_state_dry_run"`). Explicitly treat `explain` `nWouldModify` and `totalDocsExamined` as **per-entry initial-state dry-run estimators only**—never as persisted modification counts, multi-step live execution scan totals, or proof of equivalence/runtime.
 
 ### 21.3 Algorithmic Metrics
 
-- Dependency graph node count.
-- Dependency graph edge count.
-- Graph construction time.
-- Scheduling time.
-- Consolidation time.
-- Total optimizer overhead.
-- Generated plan size.
+- `P1` planner representation (`explicit-DAG` vs. `prefix-ready`).
+- Dependency graph / analysis node and edge counts (for explicit-DAG `P1` and post-hoc diagnostic oracle analysis).
+- Graph / prefix-ready analysis time, scheduling time, consolidation time, and plan serialization size.
+- Targeted collection count, fusion-group sizes, and operator occurrence displacement counts (`pos != orig_idx`).
 
 ### 21.4 Server-Side Diagnostics
 
-Where supported and reliable, additional diagnostics may include:
-
-- Documents examined.
-- Documents matched.
-- Documents modified.
-- Relevant command execution statistics.
-- Server-side profiling information.
-- Available execution-plan information.
-
-Diagnostic availability and interpretation must be verified for MongoDB update operations.
-
-Ordinary aggregation-query explain results must not be treated as direct measurements of aggregation update-pipeline execution.
-
-Profiling should be performed separately from primary timing runs if it introduces additional overhead.
+Diagnostic `explain("executionStats")` and database profiler captures (when enabled) run strictly **outside** primary benchmark timing passes. Read-only aggregation explain behavior (`P13`) must not be extrapolated to MongoDB update pipelines (`Section 26`).
 
 ### 21.5 Correctness Metrics
 
@@ -781,38 +761,27 @@ The final methodology must specify whether direct conflict edges, a transitive r
 
 ## 23. Experimental Execution Procedure
 
-For each selected workload and repetition:
+For each selected workload, balanced configuration ordering, warm-up phase, and measured repetition:
 
-1. Generate or restore the predefined initial dataset.
-2. Restore the initial logical schema.
-3. Verify initial conditions.
-4. Select the experimental configuration according to the predetermined execution order.
-5. Generate and validate the migration plan.
-6. Record planning time and structural metrics.
-7. Execute the migration using consistent acknowledged write settings.
-8. Record migration execution time.
-9. Verify final document and logical schema correctness.
-10. Store experimental results and configuration metadata.
-11. Restore the original dataset before the next configuration executes.
-12. Repeat according to the defined measurement protocol.
+1. Generate or restore the predefined identical initial dataset (`seeded`) and initial logical schema.
+2. Record initial pre-run conditions; execute required **preflight collection-state reads** once per run in a separate recorded `preflight_read_time_ms` sub-counter before migration dispatch without duplicating validation across timers.
+3. Select the next experimental configuration from a balanced/randomized order (`deterministic seed`).
+4. Execute that configuration's planner **once** (including its own mandatory input/schema/default validation and snapshot creation cleanly inside `planning_time_ms`, while excluding post-hoc shared oracle DAG checks); emit fallback metadata explicitly (`fallback_used`, `fallback_reason`, `actual_emitted_occurrence_indices`) if pre-write validation rejects a reordered schedule.
+5. For `P1` representation comparison (`explicit-DAG` vs. `prefix-ready`), time both planners independently in planner-only passes, assert exact plan equivalence, and dispatch the database plan **only once**.
+6. Execute the already-built plan cleanly under `CommandListener` telemetry and identical write acknowledgement settings without re-planning inside `execution_time_ms`.
+7. Record all 13 planned/wire/outcome metrics, run independent post-execution recursive BSON and final-schema differential oracle verification against `B1` (`outside timing`), inspect separate diagnostic `explain` runs only in non-timed passes, and reset database state cleanly before the next configuration.
 
-Dataset reset, setup activities and correctness verification should occur outside the primary migration execution timer.
-
-Execution order should be randomized or balanced using a reproducible procedure to reduce systematic ordering effects.
+Setup, dataset resets, diagnostic explains/profiling, and final oracle comparisons always occur outside primary planning and execution timers.
 
 ## 24. Statistical Analysis
 
 The experimental analysis should include:
 
-- Median execution time.
-- Mean execution time where useful.
-- Standard deviation.
-- Interquartile range.
+- Median execution time (primary robust location estimator following `P13`).
+- Mean execution time and confidence intervals where supported by the experimental design.
+- Standard deviation and interquartile range (dispersion across repetitions after warm-up).
 - Minimum and maximum values where relevant.
-- Speedup.
-- Percentage reduction.
-- Paired differences between comparable workloads and repetitions.
-- Confidence intervals where supported by the experimental design.
+- Paired differences between comparable workloads and repetitions, speedup, percentage reduction, and net optimization benefit.
 
 The pilot experiments will determine an appropriate number of repetitions and whether additional statistical testing is justified.
 
@@ -826,43 +795,31 @@ Structural improvements and runtime improvements must be reported independently.
 
 ## 25. Experimental Fairness
 
-All configurations must share:
+All configurations (`B1, B2, C1, C2, C3, C4, P1`) must share:
 
-- Equivalent initial data.
-- Identical requested migration semantics.
-- Equivalent logical schema definitions.
-- Consistent supported operation restrictions.
-- Identical database connection and write acknowledgement policies.
-- Consistent measurement procedures.
-- Equivalent error-exclusion criteria.
-- Shared operation translation where appropriate.
-- Shared consolidation rules for scheduling comparisons.
+- Identical initial dataset contents and logical schemas (`deterministic workload seeds`).
+- Identical requested SCO sequences and supported operation restrictions.
+- Controlled experimental environment (`pinned MongoDB 8.0.38`, Python/PyMongo versions, local hardware).
+- Identical database connection, write acknowledgement policies, and error-exclusion criteria.
+- Reproducible warm-up runs before measured repetitions and balanced/randomized execution ordering across configurations per repetition.
+- Paired comparisons across repeated measurements with uncertainty/dispersion reporting and transparent negative-result disclosure.
+- Shared pipeline translation and shared `consolidate_pipeline_stages` consolidation rules across compared pipeline optimizers (`C3, C4, P1`).
 
-The full DAG scheduler must not benefit from a different or more capable consolidation engine than the simple scheduler.
-
-Simple baselines must not be deliberately weakened.
-
-The adapted Orion-style baseline must be described accurately and distinguished from the original Orion system.
+The `P1` scheduler must not receive a more capable consolidation engine or asymmetric partitioning than `C4`, simple baselines (`B1–C3`) must not be weakened artificially, and adapted `B2` must always be distinguished cleanly from the original Orion JVM system.
 
 ## 26. MongoDB Internal Optimization Considerations
 
-MongoDB may apply optimization and internal execution transformations to database operations.
+MongoDB's internal consolidation and execution behavior inside `update_many` aggregation pipelines remains an **unresolved empirical research question**.
 
-P13 demonstrates that aggregation-query execution behavior may depend on database version, operator ordering, execution mechanisms and data characteristics.
+`P13` demonstrates that MongoDB read-aggregation query plans vary noticeably by engine version (`6.0.3` vs. `8.2.5`) and pipeline pattern (`Sect. 3.1`, `Table 12`), **but read-aggregation optimizer behavior MUST NOT be used to infer how MongoDB `8.0.38` executes or optimizes update pipelines**.
 
-However, aggregation-query behavior does not necessarily establish the behavior of aggregation update pipelines.
+Accordingly, the methodology preserves three scientifically meaningful potential outcomes on MongoDB `8.0.38`:
 
-The research must investigate the actual execution path available on MongoDB 8.0.38.
+1. **External consolidation provides measurable benefits:** Emitting fewer external `$set`/`$unset` stages reduces server execution or end-to-end migration time relative to simpler configurations (`C2`, `C3`, `B1`, `B2`).
+2. **MongoDB partially neutralizes external consolidation:** Internal update-pipeline normalization/execution offsets parts of external stage reduction except on specific expression shapes or workload scales.
+3. **External consolidation provides no useful benefit or introduces overhead:** Internal engine execution renders stage differences negligible, or expression width / planner overhead (`P09`) degrades end-to-end runtime.
 
-A reduction in externally emitted pipeline stages may produce:
-
-- Reduced execution time.
-- Negligible execution-time differences.
-- Increased execution time due to expression complexity or other overhead.
-
-These outcomes are empirical questions.
-
-If MongoDB already performs equivalent internal consolidation, the externally implemented transformation may provide little additional benefit.
+All three outcomes are scientifically informative and will be reported without bias.
 
 ## 27. Threats to Validity
 
@@ -946,34 +903,27 @@ These results support further investigation but do not establish formal performa
 
 ## 29. Algorithm Selection Criteria
 
-The final optimization approach will be selected based on:
+The final recommendation compares **all correct and feasible configurations (`B1, B2, C1, C2, C3, C4, P1`)** using:
 
-1. Semantic correctness.
-2. Supported operation coverage.
-3. Structural optimization effectiveness.
-4. Migration execution performance.
-5. Optimizer planning overhead.
-6. End-to-end performance.
-7. Scalability.
-8. Implementation and algorithmic complexity.
+1. Semantic correctness (`mandatory non-negotiable gate`; expected pre-write fallback reported separately, unexpected defects disqualified).
+2. Supported operation feasibility across workloads.
+3. Structural optimization effectiveness (`modifiers`, `pipeline stages`, `wire entries`, `wire commands`).
+4. Migration execution performance (`execution_time_ms`, paired comparisons).
+5. Optimizer planning overhead (`planning_time_ms` and representation memory).
+6. End-to-end performance, scalability, and measurement uncertainty.
+7. Implementation and algorithmic complexity (`explicit-DAG` vs. `prefix-ready` `P1` vs. greedy `C4`).
 
 ### Mandatory Correctness Condition
 
-An execution strategy that violates the defined migration semantics is not an acceptable optimizer.
+An execution strategy that violates the defined recursive BSON and schema migration semantics (`Document 10` §15) is not an acceptable optimizer regardless of runtime speed.
 
-### Complexity Justification
+### Complexity Justification and No-Forced-Winner Policy
 
-If the full DAG scheduler provides no meaningful advantage over the simpler scheduler, the simpler scheduler should be preferred.
-
-### Negative Result Handling
-
-If stage consolidation reduces structural metrics without improving runtime, the research must report and analyze that outcome.
-
-If planning overhead exceeds migration savings, the research should identify the relevant workload conditions.
-
-Practical importance thresholds will be established after pilot measurements and before formal comparative evaluation.
-
-The final algorithm must not be selected solely because it produces favorable results on individually chosen demonstrations.
+- Neither `P1`, `C4`, nor any other configuration is expected or required to win across all workloads.
+- Practical significance thresholds (`minimum meaningful end-to-end gain`) are established after **Phase 4 pilot experiments** and before formal confirmatory benchmarking (`Decision Rule` in `Document 07` §21, `Document 10` §20).
+- If simpler rolling-barrier greedy `C4` (or `C2`/`C3`/`B2`/`B1`) matches or outperforms `P1` end-to-end on a workload regime with lower complexity, the simpler configuration will be recommended for that workload regime.
+- Explicit-DAG `P1` vs. prefix-ready `P1` selection follows planner overhead and software simplicity while preserving exact `P1` output equivalence.
+- Negative or neutral results and workload crossover points (`P04`, `P09`, `P20`) will be reported transparently without post-hoc restriction edits.
 
 ## 30. Reproducibility Requirements
 
@@ -1002,67 +952,54 @@ The prototype should not redistribute unlicensed original implementation code.
 
 ## 31. Literature Support for Methodology
 
-The methodology is informed by the established literature:
+The methodology is informed by all 20 verified literature candidates (`Document 06` v4.0):
 
-- P01: SCO representation, migration generation and research motivation.
-- P02–P04: Data migration architectures and strategy evaluation.
-- P05: Coordinated execution optimization.
-- P06: Graph-based correctness methodology.
-- P07: Semantic constraints on operation reordering.
-- P08–P09: Fusion and shared processing concepts.
-- P10: Equivalence reasoning.
-- P11: Migration cost and scheduling trade-offs.
-- P12: Logical schema extraction and automated refactoring.
-- P13: Controlled MongoDB performance evaluation and version-specific behavior.
-- P14: Dataflow scheduling and optimization complexity.
-- P15: Schema evolution classification and prior-art validation.
+- `P01`: SCO representation, adapted `B2` Orion `bulkWrite` baseline, and research motivation.
+- `P02–P04`: Data migration architectures, static feasibility gating (`MoDEvo`), and strategy cost-trade-off analysis.
+- `P05`: Coordinated multi-query batching precedent and explicit equivalence framing.
+- `P06`: Statement-level graph dependency representation (`SDG(H)`) and randomized topological correctness checking (`TxCheck`).
+- `P07`: Precondition-guarded operation commutativity and null-handling constraints (`CJR`).
+- `P08–P09`: Operation fusion and empirical warnings where planning/cache overhead negates or reverses runtime gains (`SSE+MVR`).
+- `P10`: Formal bag-semantics equivalence specification separating abstract proof from concrete assumptions (`SPES`).
+- `P11`: Incremental NoSQL migration cost/lattice scheduling (`HEU` vs. `EXH` speed-vs-optimality precedent).
+- `P12`: Code-driven `U-Schema` refactoring extraction contrasting front-end refactoring choice vs. SCO script optimization.
+- `P13`: Controlled MongoDB benchmarking rigor (`warm-up`, repeated runs, medians, CV dispersion, strict version pinning; read-query scope vs. unresolved update pipelines).
+- `P14`: DAG scheduling overhead evaluation and pruning baselines (`Pasta`).
+- `P15`: Broad schema-evolution classification and historical sequence-reduction lineage (`CoDEX`, `ROfEL`, etc.).
+- `P16`: Established schema conflict and formal 6-reason dependency ordering (`EvolveDB` relational SQL DDL contrast).
+- `P17`: Schema-independence, model-driven MongoDB aggregation retrieval queries (`excluding updates/migration`), and JSON equality contrast.
+- `P18`: Differential execution correctness testing over mutating `UPDATE`/`DELETE` states rather than metadata or `SELECT`-only proxies (`DQE`).
+- `P19`: Formal nested JSON transformation and equality reasoning (`JSON algebra`), contrasted with strict BSON array/embedded key preservation.
+- `P20`: Cross-plan differential equivalence testing (`DQP`) and Occam's-razor fairness comparing simple heuristics against complex planners.
 
-P16–P20 remain pending and will provide further methodological support.
+All external query/SQL/relational studies provide **methodological inspiration** rather than direct proof of MongoDB update-pipeline runtime behavior or semantic correctness.
 
-## 32. Next Technical Phase
+## 32. Staged Phase 3–5 Roadmap (`Post-Phase 3.4A/3.4B/3.4R Timing, Workload Infrastructure & Remediation`)
 
-### Phase 2.5 — Formal Algorithm Specification
+Phase 2.5 (**`Document 10 — Formal Algorithm Specification` v1.13**), Phase 3.1 (foundation hardening & BSON oracle), Phase 3.1R (`F1–F7` targeted remediation), Phases 3.2A–3.2C & Phase 3.2R + Final Release Patch (independently release-approved via `C:\DBMS\audit32r-e934\release.py`, `127` pytest tests passed), **Phase 3.3 (`Comprehensive Correctness Verification`)**, **Phase 3.4A (`Clean Single-Build Timing Architecture & Direct Accepted-Plan Execution`)**, **Phase 3.4B (`Reproducible Workload Generation, 13-Metric Wire Telemetry & Seven-Configuration Benchmark Runner`)**, and **Phase 3.4R (`Targeted Benchmark Infrastructure Remediation F1–F7 + Minor A–C` — *Awaiting Targeted Independent Codex Recheck*)** are complete:
 
-The next technical phase must define:
-
-- Supported SCO semantics.
-- Read and write sets.
-- Schema preconditions and postconditions.
-- Dependency detection rules.
-- Stable grouping behavior.
-- Full DAG construction.
-- Deterministic scheduling rules.
-- Simple greedy scheduling rules.
-- Operation fusion rules.
-- Stage consolidation rules.
-- Conservative RENAME handling.
-- Correctness conditions.
-- Algorithm complexity.
-- Unsupported-case handling.
-- Fair baseline definitions.
-
-Phase 2.5 must establish the algorithmic foundation before the full research prototype and formal benchmarking infrastructure are finalized.
+1. **Completed (`Phase 3.1`–`Phase 3.2R Final Release Patch`, *Independently Release-Approved*):** Occurrence indexing (`0..n-1`) separating raw `OperationSnapshot` provenance from derived resolved execution data (`F1`), independent scheduler/batch verification (`F2`), symmetric `RENAME` physical read set `{src, dst}` (`Audit A1`), declared-type validation upfront (`F6`) + recursive $\mathcal{V}_{\text{adm}}$ default hardening (`Audit A5`), immutable `_Frozen*`/nested/dataclass snapshot guards (`F5`), authoritative raw-BSON oracle covering DBRef-shaped maps, validated `Binary` subtype `2`, full signed 64-bit `DatetimeMS` range, excluded wire tag rejection (`F4`), unified complete initial/final/schema/`target_collections` domain coverage (`F3`), strict non-projected paired schema contracts (`F7`), immutable BSON-backed `ReusableExecutionPlan` & `B2` ordered `bulk_write` (`Phase 3.2A`), `Audit A6` incremental `_StageAccumulator` consolidation, graph-free `C4`, graph-free `prefix-ready P1`, 8-level `P1` equivalence (`Phase 3.2B`), unified `B1..P1` orchestration + verified authentic request-bound post-reorder `C2` fallback (`Phase 3.2C`), weakref-bound exact-identity `_ACCEPTED_PLAN_RECORDS` admission, `_GenuineFallbackEvidence` provenance verification across both dispatch and diagnostic checks, boundary-sealed `_revalidate_reordered_candidate` fallback origin + strict `P1(explicit_dag)` `fell_back_to_original` abort, `@_guard_frozen_dataclass_reinit` hardening (`Phase 3.2R`), and independent graph-free exact-policy gate (`src/policy_check.py`) + `ContextVar`-scoped `PlanningAttemptContext` binding and `finally` token purging (`Phase 3.2R Final Release Patch`). *(Archived as `checkpoints/phase_3_2_approved_checkpoint.zip`.)*
+2. **Completed (`Phase 3.3` — Comprehensive Correctness Verification):** Verified all seven active configurations (`B1..P1`, with `46/46` `P1` 8-level representation equivalence checks and `0` DAG calls under `B1..C4` and `prefix-ready P1`) on the unmodified Phase 3.2 production core against both first-principles independent expected states (within the explicitly modeled MongoDB `8.0.38` domain, raising `IndependentOracleUnsupportedError` outside it) and `B1` reference states across `26` deterministic matrix workloads (`D01–D26`) and `20` deterministic seeded workloads (`S01–S20`, seeds `3301–3320`) (`322/322` independent + `B1` passes, `0` differential-only), alongside `49` boundary checks (`33` expected pre-write rejections with `0` writes, `13` runtime/server-limit failure checks, and `3` successful fault-injected `C2` fallback controls; `0` unexpected failures; `178/178` pytest tests passed as test-suite correctness runs rather than optimizer runtime evidence). *(Archived as `checkpoints/phase_3_3_verified_checkpoint.zip`.)*
+3. **Completed (`Phase 3.4A` — Clean Single-Build Timing & Direct Accepted-Plan Execution):** Eliminated the duplicate second DAG build inside `P1(explicit_dag)` (`build_execution_plan` builds 1 DAG for `explicit_dag`, `0` for `B1..C4` and `prefix-ready P1`), added `measure_plan_build` / `PlannedBuildMeasurement` (`time.perf_counter_ns` covering the complete single-build path without mutating frozen accepted plans), removed execution-time replanning/re-validation/command re-derivation on live admitted dispatch (`execute_execution_plan` / `execute_accepted_plan_measured`), isolated once-per-run `preflight_read_time_ms` and acknowledged `write_concern` checks (`w >= 1`) from client-observed `execution_time_ms` and exact `end_to_end_time_ms`, and prepared `MeasuredMigrationResult` (`src/execution_plans.py` and `src/__init__.py` modified). *(Archived as `checkpoints/phase_3_4a_verified_checkpoint.zip`.)*
+4. **Completed (`Phase 3.4B` — Reproducible Workload Generation, 13-Metric Wire Telemetry & Seven-Configuration Benchmark Runner):** Implemented deterministic workload generator (`benchmarks/workload_generator.py`, families A–H + K1/K2, orthogonal `dataset_seed`/`workload_seed`, explicit `per_collection`/`total` modes recording both actual counts, full conflict-DAG `2e/(n(n-1))` dependency density outside timers, type-preserving `.bson` bundles decoded via `decode_raw_bson_document`), lightweight scoped `CommandListener` wire telemetry (`benchmarks/telemetry.py`), non-breaking partial failure retention on `MeasuredMigrationResult` / `_dispatch_accepted_plan_calls` (`src/execution_plans.py`), and unified `BenchmarkRunner` / `scripts/run_benchmarks.py`.
+5. **Completed (`Phase 3.4R` — Targeted Benchmark Infrastructure Remediation — *Awaiting Targeted Independent Codex Recheck*):** Fixed prefix-collision sentinel preservation & pre-run output reservation (`F1`), SCO-footprint `touched_fields_by_coll` & strict matched-rep `B1` reference failure enforcement (`F2`), direct measured-pair `P1` verification via `compare_measured_p1_plans` without substitute replanning (`F3`), singular server `writeConcernError` capture + `wire_reply_docs_matched`/`_upserted` separation (`F4`), per-configuration feasibility separating `partial_config_feasible` (`B1`/`B2` vs fused `16 MiB`/`1,000`-stage limits) and >16 MiB multi-doc `.bson` round-trips (`F5`), canonical BSON-backed immutable `GeneratedWorkload` & strict `.bson` bundle integrity validation (`F6`), incremental JSONL journals (`observations_journal.jsonl`), `pending_b1` crash labeling, strict CLI boundary/exit code validation (`F7`), weakref GC key assertion stability (`Minor A`), explicit `explain_scope="per_entry_initial_state_dry_run"` dry-run labeling (`Minor B`), and Document 10 §10 live vs. diagnostic dispatch alignment (`Minor C`).
+6. **Deferred to `Phase 4` & `Phase 5`:** Independent Codex recheck of Phase 3.4A+3.4B+3.4R, preliminary pilot calibration (assessing residual telemetry overhead and formal repetition/parameter levels), **`Document 09 — Experimental Design`**, formal benchmarking (`Phase 4`), and conference paper writing (`Phase 5`). *(GUI optional; additional SCO types out of scope.)*
 
 ## 33. Remaining Research Documentation
 
-The existing research documentation structure will be retained:
+The consolidated research documentation set comprises:
 
-- Documents 01–05: Initial technical investigation and feasibility records.
-- Document 06: Literature Review Matrix.
-- Document 07: Research Gap and Novelty.
-- Document 08: Research Methodology Foundation.
-- README: Technical implementation record.
+- Documents 01–05: Frozen historical repository investigation and early feasibility records.
+- Document 06 (`v4.0`): Literature Review Matrix (`P01–P20`, `F01–F03`, Verification Register).
+- Document 07 (`v4.0`): Research Gap, Prior-Art Positioning, and Novelty Assessment.
+- Document 08 (`v3.11`): Research Methodology Foundation.
+- Document 10 (`v1.13`): Formal Algorithm Specification.
+- `mongodb-optimizer/README.md`: Technical implementation record.
 
-Document 09 and Document 10 should only be created when the finalized experimental design and algorithm specification are sufficiently established.
-
-No additional redundant documentation is necessary at the current stage.
+**`Document 09 — Experimental Design`** remains **pending** independent verification of Phase 3.4 and Phase 4 pilot calibration to establish empirical workload and runtime parameters.
 
 ## 34. Conclusion
 
-The research methodology establishes a controlled framework for investigating MongoDB schema migration optimization.
-
-The experimental design explicitly separates operation fusion, collection grouping, adjacent consolidation, simple scheduling and full dependency-aware scheduling.
-
-This separation enables the research to determine the actual contribution of each optimization mechanism.
+The research methodology establishes a clean, unbiased experimental framework separating sequential native (`B1`), adapted Orion `bulk_write` (`B2`), original-order fusion (`C1`), stable grouping (`C2`), adjacent consolidation (`C3`), rolling-barrier greedy scheduling (`C4`), and deterministic priority scheduling (`P1` via `explicit-DAG` and `prefix-ready`), verified against recursive exact-BSON equivalence and instrumented at both client and wire-protocol boundaries.
 
 The final methodology prioritizes semantic correctness, fair baseline comparison, reproducible experiments, transparent reporting and evidence-based algorithm selection.

@@ -9,6 +9,7 @@ from pymongo.database import Database
 from pymongo.errors import PyMongoError
 
 from .generator import MongoDBCommandSpec, generate_mongodb_operation
+from .occurrences import IndexedOccurrence
 from .operations import SchemaChangeOperation
 from .schema import LogicalSchema, LogicalSchemaValidator, SchemaValidationError
 
@@ -85,22 +86,25 @@ class SequentialExecutor:
     def execute(
         self,
         initial_schema: LogicalSchema,
-        operations: Sequence[SchemaChangeOperation],
+        operations: Sequence[SchemaChangeOperation | IndexedOccurrence],
     ) -> ExecutionResult:
         """Validate the logical schema sequence and execute SCOs sequentially."""
-        # 1. Pre-execution logical schema validation (atomic in-memory check)
-        planned_final_schema = self._validator.validate_and_apply_sequence(
-            initial_schema, operations
+        # 1. Pre-execution logical schema validation + immutable snapshotting
+        validated_occurrences, planned_final_schema = (
+            self._validator.validate_and_snapshot_sequence(initial_schema, operations)
         )
 
         # 2. Verify target collections in MongoDB before mutating data
-        if self._require_non_empty_collections and operations:
-            self._verify_target_collections_non_empty(operations)
+        detached_ops = tuple(occ.to_operation() for occ in validated_occurrences)
+        if self._require_non_empty_collections and detached_ops:
+            self._verify_target_collections_non_empty(detached_ops)
 
         # 3. Sequential database execution (one update_many per SCO, no batching/fusion)
         records: list[ExecutionRecord] = []
-        for idx, op in enumerate(operations):
-            cmd = generate_mongodb_operation(op)
+        for occ in validated_occurrences:
+            idx = occ.original_index
+            op = occ.to_operation()
+            cmd = generate_mongodb_operation(occ.to_execution_operation())
             try:
                 res = self._db[cmd.collection].update_many(
                     cmd.filter_doc,

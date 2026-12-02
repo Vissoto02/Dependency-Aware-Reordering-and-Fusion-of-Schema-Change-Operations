@@ -7,13 +7,22 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import Any, Sequence
 
+from bson import BSON
 from pymongo.database import Database
 
-from .dependency import DependencyGraph, build_dependency_graph
+from .dependency import (
+    DependencyAnalysisError,
+    DependencyGraph,
+    build_dependency_graph,
+    verify_dependency_order_graph_free,
+    verify_dependency_order_preserved,
+    verify_occurrence_sequence,
+)
 from .executor import SequentialExecutor
 from .fusion_feasibility import FusionPlan, build_fused_pipeline
 from .generator import generate_mongodb_operation
-from .grouping import stable_group_by_collection
+from .grouping import count_occurrence_displacements, stable_group_by_collection
+from .occurrences import IndexedOccurrence
 from .operations import SchemaChangeOperation
 from .scheduler import schedule_operations
 from .schema import LogicalSchema, LogicalSchemaValidator, SchemaValidationError
@@ -63,6 +72,8 @@ class PlannedConfiguration:
     stages_eliminated: int
     planning_time_ms: float
     graph: DependencyGraph | None = None
+    original_occurrences: tuple[IndexedOccurrence, ...] = ()
+    planned_occurrences: tuple[IndexedOccurrence, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -76,32 +87,34 @@ class ExecutedConfiguration:
 
 
 def _split_contiguous_runs(
-    operations: Sequence[SchemaChangeOperation],
-) -> list[list[SchemaChangeOperation]]:
-    runs: list[list[SchemaChangeOperation]] = []
-    for op in operations:
-        if not runs or runs[-1][0].collection != op.collection:
-            runs.append([op])
+    occurrences: Sequence[IndexedOccurrence],
+) -> list[list[IndexedOccurrence]]:
+    runs: list[list[IndexedOccurrence]] = []
+    for occ in occurrences:
+        if not runs or runs[-1][0].collection != occ.collection:
+            runs.append([occ])
         else:
-            runs[-1].append(op)
+            runs[-1].append(occ)
     return runs
 
 
 def _build_batches_from_sequence(
-    ordered_ops: Sequence[SchemaChangeOperation],
+    ordered_occurrences: Sequence[IndexedOccurrence],
     initial_schema: LogicalSchema,
     validator: LogicalSchemaValidator,
     *,
     consolidate: bool,
 ) -> tuple[list[CollectionUpdateBatch], LogicalSchema]:
     """Fuse contiguous same-collection runs, optionally consolidating stages."""
-    runs = _split_contiguous_runs(ordered_ops)
+    runs = _split_contiguous_runs(ordered_occurrences)
     working_schema = initial_schema.copy()
     batches: list[CollectionUpdateBatch] = []
 
     for run in runs:
         fusion_plan, next_schema = build_fused_pipeline(
-            run, initial_schema=working_schema, validator=validator
+            [occ.to_operation() for occ in run],
+            initial_schema=working_schema,
+            validator=validator,
         )
         assert next_schema is not None
         working_schema = next_schema
@@ -135,9 +148,55 @@ def _build_batches_from_sequence(
     return batches, working_schema
 
 
+def _verify_exact_schema_match(
+    actual: LogicalSchema,
+    expected: LogicalSchema,
+    *,
+    context: str,
+) -> None:
+    """Ensure candidate final logical schema matches expected schema on collections/types."""
+    if sorted(actual.collections.keys()) != sorted(expected.collections.keys()):
+        raise SchemaValidationError(
+            f"{context}: final schema collection set mismatch "
+            f"({sorted(actual.collections)} != {sorted(expected.collections)})."
+        )
+    for cname, ecoll in expected.collections.items():
+        acoll = actual.collections[cname]
+        if sorted(acoll.fields.keys()) != sorted(ecoll.fields.keys()):
+            raise SchemaValidationError(
+                f"{context}: final schema field mismatch on {cname!r} "
+                f"({sorted(acoll.fields)} != {sorted(ecoll.fields)})."
+            )
+        for fname, efield in ecoll.fields.items():
+            if acoll.fields[fname].data_type is not efield.data_type:
+                raise SchemaValidationError(
+                    f"{context}: final schema type mismatch on {cname}.{fname} "
+                    f"({acoll.fields[fname].data_type!r} != {efield.data_type!r})."
+                )
+
+
+def _batches_wire_signature(batches: Sequence[CollectionUpdateBatch]) -> bytes:
+    """Canonical BSON byte serialization of planned update commands for tamper checks."""
+    return bytes(
+        BSON.encode(
+            {
+                "batches": [
+                    {
+                        "c": b.collection,
+                        "u": b.update_spec,
+                        "ups": b.upsert,
+                        "ops": b.logical_op_count,
+                    }
+                    for b in batches
+                ]
+            }
+        )
+    )
+
+
 def plan_configuration(
     config: FeasibilityConfig,
-    operations: Sequence[SchemaChangeOperation],
+    operations: Sequence[SchemaChangeOperation | IndexedOccurrence],
     initial_schema: LogicalSchema,
     *,
     validator: LogicalSchemaValidator | None = None,
@@ -146,19 +205,24 @@ def plan_configuration(
     schema_validator = validator or LogicalSchemaValidator()
     t0 = time.perf_counter()
 
-    # Always compute DAG stats on the validated original sequence for consistent reporting
-    graph = build_dependency_graph(
-        operations, initial_schema, validator=schema_validator
+    trusted_occurrences, expected_final_schema = (
+        schema_validator.validate_and_snapshot_sequence(initial_schema, operations)
     )
-    target_colls = {op.collection for op in operations}
+    original_ops = tuple(occ.to_operation() for occ in trusted_occurrences)
+
+    # Retain authoritative dependency graph over trusted original occurrences.
+    trusted_graph = build_dependency_graph(
+        trusted_occurrences, initial_schema, validator=schema_validator
+    )
+    target_colls = {occ.collection for occ in trusted_occurrences}
 
     if config == FeasibilityConfig.A_B1_SEQUENTIAL:
         final_schema = schema_validator.validate_and_apply_sequence(
-            initial_schema, operations
+            initial_schema, trusted_occurrences
         )
         batches: list[CollectionUpdateBatch] = []
-        for op in operations:
-            cmd = generate_mongodb_operation(op)
+        for occ in trusted_occurrences:
+            cmd = generate_mongodb_operation(occ.to_execution_operation())
             stage_count = len(cmd.update_spec) if isinstance(cmd.update_spec, list) else 1
             batches.append(
                 CollectionUpdateBatch(
@@ -170,14 +234,16 @@ def plan_configuration(
                     stages_after_consolidation=stage_count,
                 )
             )
-        planned_ops = tuple(operations)
+        planned_occurrences = trusted_occurrences
+        planned_ops = original_ops
         reordered_count = 0
 
     elif config == FeasibilityConfig.B_ORIG_ORDER_FUSION:
         batches, final_schema = _build_batches_from_sequence(
-            operations, initial_schema, schema_validator, consolidate=False
+            trusted_occurrences, initial_schema, schema_validator, consolidate=False
         )
-        planned_ops = tuple(operations)
+        planned_occurrences = trusted_occurrences
+        planned_ops = original_ops
         reordered_count = 0
 
     elif config in (
@@ -185,34 +251,56 @@ def plan_configuration(
         FeasibilityConfig.D_G2_ADJACENT_CONSOLIDATION,
     ):
         grouped = stable_group_by_collection(
-            operations, initial_schema, validator=schema_validator
+            trusted_occurrences, initial_schema, validator=schema_validator
+        )
+        verify_occurrence_sequence(trusted_occurrences, grouped.grouped_occurrences)
+        verify_dependency_order_preserved(trusted_graph, grouped.grouped_occurrences)
+        verify_dependency_order_graph_free(
+            trusted_occurrences, grouped.grouped_occurrences
         )
         consolidate = config == FeasibilityConfig.D_G2_ADJACENT_CONSOLIDATION
         batches, final_schema = _build_batches_from_sequence(
-            grouped.grouped_operations,
+            grouped.grouped_occurrences,
             initial_schema,
             schema_validator,
             consolidate=consolidate,
         )
-        planned_ops = grouped.grouped_operations
-        reordered_count = grouped.reordered_op_count
+        planned_occurrences = grouped.grouped_occurrences
+        planned_ops = tuple(occ.to_operation() for occ in planned_occurrences)
+        reordered_count = count_occurrence_displacements(planned_occurrences)
 
     elif config == FeasibilityConfig.E_DAG_REORDER_CONSOLIDATION:
         sched = schedule_operations(
-            operations, initial_schema, validator=schema_validator
+            trusted_occurrences, initial_schema, validator=schema_validator
         )
+        # Never trust scheduler-returned graph/metadata over trusted original occurrences.
+        verify_occurrence_sequence(trusted_occurrences, sched.scheduled_occurrences)
+        verify_dependency_order_preserved(trusted_graph, sched.scheduled_occurrences)
+        verify_dependency_order_graph_free(
+            trusted_occurrences, sched.scheduled_occurrences
+        )
+        if sched.original_occurrences:
+            verify_occurrence_sequence(trusted_occurrences, sched.original_occurrences)
+
         batches, final_schema = _build_batches_from_sequence(
-            sched.scheduled_operations,
+            sched.scheduled_occurrences,
             initial_schema,
             schema_validator,
             consolidate=True,
         )
-        planned_ops = sched.scheduled_operations
-        reordered_count = sched.reordered_op_count
-        graph = sched.graph
+        planned_occurrences = sched.scheduled_occurrences
+        planned_ops = tuple(occ.to_operation() for occ in planned_occurrences)
+        reordered_count = count_occurrence_displacements(planned_occurrences)
 
     else:  # pragma: no cover
         raise ValueError(f"Unsupported configuration: {config!r}")
+
+    verify_occurrence_sequence(trusted_occurrences, planned_occurrences)
+    verify_dependency_order_preserved(trusted_graph, planned_occurrences)
+    verify_dependency_order_graph_free(trusted_occurrences, planned_occurrences)
+    _verify_exact_schema_match(
+        final_schema, expected_final_schema, context=f"plan_configuration({config.value})"
+    )
 
     planning_ms = (time.perf_counter() - t0) * 1000.0
     stages_before = sum(b.stages_before_consolidation for b in batches)
@@ -220,28 +308,30 @@ def plan_configuration(
 
     return PlannedConfiguration(
         config=config,
-        original_operations=tuple(operations),
+        original_operations=original_ops,
         planned_operations=planned_ops,
         batches=tuple(batches),
         final_schema=final_schema,
-        logical_sco_count=len(operations),
+        logical_sco_count=len(trusted_occurrences),
         target_collection_count=len(target_colls),
-        dag_node_count=graph.node_count,
-        dag_edge_count=graph.edge_count,
+        dag_node_count=trusted_graph.node_count,
+        dag_edge_count=trusted_graph.edge_count,
         reordered_op_count=reordered_count,
         update_operation_count=len(batches),
         stages_before_consolidation=stages_before,
         stages_after_consolidation=stages_after,
         stages_eliminated=stages_before - stages_after,
         planning_time_ms=planning_ms,
-        graph=graph,
+        graph=trusted_graph,
+        original_occurrences=trusted_occurrences,
+        planned_occurrences=planned_occurrences,
     )
 
 
 def execute_configuration(
     db: Database[Any],
     config: FeasibilityConfig,
-    operations: Sequence[SchemaChangeOperation],
+    operations: Sequence[SchemaChangeOperation | IndexedOccurrence],
     initial_schema: LogicalSchema,
     *,
     validator: LogicalSchemaValidator | None = None,
@@ -249,8 +339,24 @@ def execute_configuration(
 ) -> ExecutedConfiguration:
     """Plan and execute a Phase 2.4 configuration against MongoDB."""
     schema_validator = validator or LogicalSchemaValidator()
+    trusted_occurrences, expected_final_schema = (
+        schema_validator.validate_and_snapshot_sequence(initial_schema, operations)
+    )
     plan = plan_configuration(
-        config, operations, initial_schema, validator=schema_validator
+        config, trusted_occurrences, initial_schema, validator=schema_validator
+    )
+
+    # Mandatory pre-dispatch verification against freshly captured trusted inputs
+    verify_occurrence_sequence(trusted_occurrences, plan.original_occurrences)
+    verify_occurrence_sequence(trusted_occurrences, plan.planned_occurrences)
+    verify_dependency_order_graph_free(trusted_occurrences, plan.planned_occurrences)
+    if plan.graph is not None:
+        verify_occurrence_sequence(trusted_occurrences, plan.graph.occurrences)
+        verify_dependency_order_preserved(plan.graph, plan.planned_occurrences)
+    _verify_exact_schema_match(
+        plan.final_schema,
+        expected_final_schema,
+        context=f"execute_configuration({config.value})",
     )
 
     if config == FeasibilityConfig.A_B1_SEQUENTIAL:
@@ -258,7 +364,7 @@ def execute_configuration(
             db,
             validator=schema_validator,
             require_non_empty_collections=require_non_empty_collections,
-        ).execute(initial_schema, operations)
+        ).execute(initial_schema, trusted_occurrences)
         return ExecutedConfiguration(
             plan=plan,
             matched_counts=tuple(r.matched_count for r in b1_res.records),
@@ -266,9 +372,31 @@ def execute_configuration(
             upserted_counts=tuple(r.upserted_count for r in b1_res.records),
         )
 
-    if require_non_empty_collections and operations:
+    # Derive executable batches directly from verified planned_occurrences so
+    # an unverified or tampered batch payload can never be dispatched.
+    consolidate = config in (
+        FeasibilityConfig.D_G2_ADJACENT_CONSOLIDATION,
+        FeasibilityConfig.E_DAG_REORDER_CONSOLIDATION,
+    )
+    verified_batches, verified_schema = _build_batches_from_sequence(
+        plan.planned_occurrences,
+        initial_schema,
+        schema_validator,
+        consolidate=consolidate,
+    )
+    _verify_exact_schema_match(
+        verified_schema,
+        expected_final_schema,
+        context=f"execute_configuration_rebuild({config.value})",
+    )
+    if _batches_wire_signature(verified_batches) != _batches_wire_signature(plan.batches):
+        raise DependencyAnalysisError(
+            "Planned command batches do not match verified planned occurrences."
+        )
+
+    if require_non_empty_collections and trusted_occurrences:
         existing = set(db.list_collection_names())
-        for cname in dict.fromkeys(op.collection for op in operations):
+        for cname in dict.fromkeys(occ.collection for occ in trusted_occurrences):
             if cname not in existing:
                 raise SchemaValidationError(
                     f"Target collection {cname!r} does not exist in MongoDB "
@@ -283,7 +411,7 @@ def execute_configuration(
     matched: list[int] = []
     modified: list[int] = []
     upserted: list[int] = []
-    for batch in plan.batches:
+    for batch in verified_batches:
         res = db[batch.collection].update_many(
             {}, batch.update_spec, upsert=batch.upsert
         )

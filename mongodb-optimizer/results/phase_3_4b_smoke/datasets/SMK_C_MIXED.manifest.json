@@ -1,0 +1,71 @@
+{
+  "spec": {
+    "workload_id": "SMK_C_MIXED",
+    "family": "workload_c_mixed",
+    "dataset_seed": 34102,
+    "workload_seed": 34202,
+    "doc_count_mode": "total",
+    "requested_doc_count": 24,
+    "requested_collection_count": 2,
+    "requested_sco_count": 12,
+    "requested_op_mix": {
+      "add": 0.3,
+      "delete": 0.2,
+      "rename": 0.25,
+      "cast": 0.25
+    },
+    "requested_dependency_density": 0.5,
+    "requested_multi_attr_width": 2,
+    "requested_initial_field_count": 8,
+    "requested_extra_payload_fields": 2,
+    "requested_payload_string_bytes": 16,
+    "missing_field_proportion": 0.1,
+    "null_field_proportion": 0.1,
+    "include_untouched_collection": false,
+    "database_name": "sco_research_dev",
+    "boundary_mode": null,
+    "description": "Small mixed dependency workload (smoke verification only)."
+  },
+  "database_name": "sco_research_dev",
+  "actual_metrics": {
+    "actual_collection_count": 2,
+    "actual_target_collection_count": 2,
+    "actual_doc_count_total": 24,
+    "actual_doc_counts_by_coll": {
+      "coll_0": 12,
+      "coll_1": 12
+    },
+    "actual_sco_count": 12,
+    "actual_op_family_counts": {
+      "ADD": 5,
+      "DELETE": 1,
+      "RENAME": 4,
+      "CAST": 2
+    },
+    "actual_multi_attr_op_count": 0,
+    "actual_max_multi_attr_width": 1,
+    "actual_initial_field_counts": {
+      "coll_0": 8,
+      "coll_1": 8
+    },
+    "actual_avg_doc_field_count": 10.1667,
+    "actual_missing_proportion": 0.1042,
+    "actual_null_proportion": 0.1094,
+    "actual_dag_node_count": 12,
+    "actual_dag_edge_count": 4,
+    "actual_dependency_denominator": 66,
+    "actual_dependency_density": 0.060606,
+    "intra_collection_dependency_denominator": 31,
+    "intra_collection_dependency_density": 0.129032,
+    "dependency_density_definition": "full_direct_conflict_dag_2e_over_n_n_minus_1",
+    "independent_oracle_supported": true,
+    "feasibility_status": "feasible",
+    "feasibility_notes": "Valid top-level 4-SCO workload within documented MongoDB limits."
+  },
+  "fingerprints": {
+    "script_fingerprint": "b052513c411983428a7c6a1ddfb310900b3a58b07ff826e2c9b40247b70c9b9f",
+    "dataset_fingerprint": "f329650d6603ffd901b67e56490e43f9a37af78d9c303f95d27caf7c1ad7f8d2",
+    "workload_fingerprint": "68a17ee72374d58bbf4bc047b7f1ded74caa4463dd514ade7ea4479a3ff805ed"
+  },
+  "bson_artifact": "SMK_C_MIXED.bson"
+}

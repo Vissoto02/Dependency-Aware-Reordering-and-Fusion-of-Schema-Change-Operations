@@ -12,10 +12,12 @@ from .operations import (
     RenameFeatureOp,
     SchemaChangeOperation,
 )
+from .schema import validate_sco_scope
 from .types import (
     ORION_BSON_TYPE_CODES,
     get_cast_bson_type_code,
     resolve_add_default,
+    validate_cast_target_type,
 )
 
 
@@ -45,6 +47,11 @@ def generate_mongodb_operation(
     - CAST ATTR preserves `$convert` without `onError` or `onNull`, so invalid
       conversions fail loudly and missing fields materialize as BSON `null`.
     """
+    if isinstance(op, (AddAttrOp, DeleteFeatureOp, RenameFeatureOp, CastAttrOp)):
+        validate_sco_scope(op)
+    else:
+        raise TypeError(f"Unsupported operation type: {type(op).__name__}")
+
     if isinstance(op, AddAttrOp):
         default_val = resolve_add_default(op.data_type, op.default_value)
         return MongoDBCommandSpec(
@@ -79,9 +86,10 @@ def generate_mongodb_operation(
         if not op.attributes:
             raise ValueError("CastAttrOp requires at least one attribute.")
         if allow_unverified_bson_codes:
-            if op.target_type not in ORION_BSON_TYPE_CODES:
+            target_dt = validate_cast_target_type(op.target_type)
+            if target_dt not in ORION_BSON_TYPE_CODES:
                 raise ValueError(f"No Orion BSON code defined for {op.target_type!r}")
-            bson_code = ORION_BSON_TYPE_CODES[op.target_type]
+            bson_code = ORION_BSON_TYPE_CODES[target_dt]
         else:
             bson_code = get_cast_bson_type_code(op.target_type)
 

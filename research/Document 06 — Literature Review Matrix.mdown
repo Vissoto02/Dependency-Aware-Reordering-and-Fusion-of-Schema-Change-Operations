@@ -6,11 +6,11 @@
 
 **Research Area:** Database Systems, NoSQL Schema Evolution, Data Migration and Database Optimization
 
-**Base Paper:** A Generic Schema Evolution Approach for NoSQL and Relational Databases (2024)
+**Base Paper:** A Generic Schema Evolution Approach for NoSQL and Relational Databases (*IEEE TKDE*, 2024)
 
-**Document Version:** 3.0
+**Document Version:** 4.0
 
-**Status:** Literature Review Batch 3 Completed — Provisional Selection
+**Status:** Pre-Implementation Literature Consolidation Completed (20/20 Candidates Located and Inspected; Eligibility/Copy Caveats Recorded in Section 13)
 
 ## 2. Purpose
 
@@ -22,680 +22,624 @@ The literature review aims to:
 - Investigate existing schema evolution and data migration approaches.
 - Identify relevant database optimization techniques.
 - Examine dependency analysis, operation scheduling and semantic equivalence.
-- Identify existing approaches that overlap with the proposed research.
+- Identify existing approaches that overlap with the proposed research, including relational conflict-and-dependency ordering systems and incremental NoSQL refactoring planners.
 - Establish a defensible and appropriately scoped research gap.
-- Support the development of a reproducible experimental methodology.
+- Support the development of a reproducible experimental and correctness methodology.
 
 ## 3. Literature Selection Criteria
 
 ### Inclusion Criteria
 
-- Academic publications relevant to database systems, schema evolution, data migration or optimization.
+- Academic publications relevant to database systems, schema evolution, data migration, scheduling, algebraic equivalence or optimization.
 - Peer-reviewed journal articles or conference papers.
-- Publications within the assessment's permitted publication period.
-- Research providing technical, theoretical or methodological support.
+- Recent publications aligning with the assessment preference ("preferably published within the last five years", avoiding unsupported artificial hard date cutoffs where local SEG2102 assessment documents are absent).
+- Research providing technical, theoretical, prior-art or methodological support.
 - Publications with identifiable authors, venues and verifiable bibliographic records.
-- Research that supports or challenges the proposed contribution.
+- Research that supports, contextualizes or challenges the proposed contribution.
 
 ### Exclusion Criteria
 
 - Non-academic articles used as primary research evidence.
 - Publications with unverifiable bibliographic information.
 - Research unrelated to the proposed research objectives.
-- Duplicate publications of substantially identical research.
-- Publications outside the permitted timeframe, except separately classified foundational references.
+- Duplicate publications of substantially identical research (for example, `P19` uses the 2025 *Information Systems* journal article rather than counting its earlier workshop paper separately).
+- Works outside reasonable recency expectations, except separately maintained foundational references (`F01–F03`).
 
-Review articles must be confirmed as eligible under the assessment requirements before being counted toward the required 20 papers.
+**Local Assessment-Document Gap Notice:** Files for *SEG2102 Final Assessment May 2026* and the *SEG2102 Final Assessment marking criteria* are not present in `C:\DBMS`. Consequently, candidate eligibility classifications—specifically the peer-reviewed literature review (`P15`), borderline online-first versus issue publication dates (`P04`), preprint local-copy status (`P10`), and open-access journal venue policy (`P13`)—are flagged transparently for supervisor confirmation rather than declared unconditionally closed.
 
 ## 4. Literature Review Progress
 
-| Batch | Research Focus | Target | Provisionally Selected |
-|---|---|---:|---:|
-| Batch 1 | Schema evolution and data migration foundations | 5 | 5 |
-| Batch 2 | Database optimization and semantic correctness | 5 | 5 |
-| Batch 3 | Direct prior art and novelty validation | 5 | 5 |
-| Batch 4 | Experimental methodology and performance evaluation | 5 | 0 |
-| Total | Core academic literature | 20 | 15 |
+| Batch | Research Focus | Target | Candidates Selected | Full Text Locally Inspected | Verified Peer-Reviewed & Currently Eligible | Eligibility Pending / Copy Caveat |
+|---|---|---:|---:|---:|---:|---|
+| Batch 1 | Schema evolution and data migration foundations | 5 | 5 | 5 | 4 clear + 1 pending date note (`P04`) | `P04` (online Apr 2021 vs issue 2022); `P05` (PMC Author MS); `P01` (base-paper approval tracked separately) |
+| Batch 2 | Database optimization and semantic correctness | 5 | 5 | 5 | 5 (subject to `P10` publisher PDF follow-up) | `P10` (`arXiv:2004.00481v2` local preprint matched to ICDE 2022); `P07`, `P08` (author manuscripts matched to ICDE DOIs) |
+| Batch 3 | Direct prior art, MongoDB behavior and novelty validation | 5 | 5 | 5 | 4 clear + 1 pending review eligibility (`P15`) | `P15` (review article; primary refs noted); `P13` (MDPI open-access peer-reviewed) |
+| Batch 4 | Final prior art, document algebra and correctness methodology | 5 | 5 | 5 | 5 | `P16` (OnlineFirst Nov 2025; no print issue yet); `P18` (author ICSE MS matched to DOI) |
+| **Total** | **Core academic shortlist** | **20** | **20** | **20** | **18 clear + 2 pending supervisor confirmation** | See **Section 13 (Verification Register)** for item-level details |
 
-Three additional foundational references, F01–F03, are maintained separately.
-
-Selection does not imply that full-text verification, publication eligibility or final citation acceptance has been completed.
+Three additional foundational references (`F01–F03`) are maintained separately in Section 10. Locating or reading a PDF in `C:\DBMS\paper` is distinguished explicitly below from publisher typesetting confirmation and final assessment eligibility.
 
 ## 5. Batch 1 — Research Foundation
 
 ### P01 — Hernández Chillón et al. (2024)
 
-**Title:** A Generic Schema Evolution Approach for NoSQL and Relational Databases
-
-**Publication:** IEEE Transactions on Knowledge and Data Engineering, 36(7), 2774–2789.
-
-**DOI:** https://doi.org/10.1109/TKDE.2024.3362273
-
-**Relevance:** Critical — Base Paper
+**Complete Reference:** Alberto Hernández Chillón, Meike Klettke, Diego Sevilla Ruiz, and Jesús García Molina (2024). "A Generic Schema Evolution Approach for NoSQL and Relational Databases." *IEEE Transactions on Knowledge and Data Engineering (TKDE)*, Vol. 36, No. 7, July 2024 (online 5 February 2024; current version 10 June 2024), pp. 2774–2789. DOI: `https://doi.org/10.1109/TKDE.2024.3362273`. Peer-reviewed journal. Local PDF: `p01_Generic_Schema_Evolution_2024.pdf` (16 pp., publisher PDF).
 
 **Main Contribution:**
 
-Introduces a generic schema evolution approach based on the U-Schema unified data model, Athena schema representation and Orion schema evolution language.
-
-The approach supports schema evolution across multiple database models through schema change operations and database-specific migration generation.
+Introduces a generic schema evolution approach unifying the U-Schema logical data model, Athena schema representation language, and Orion schema evolution language across relational (`MySQL`, `PostgreSQL`) and NoSQL (`MongoDB`, `Cassandra`, `Neo4j`) stores via `Schema Updater` and `Data Updater` components (`Sects. II–V`, pp. 2775–2782), validated with an Alloy specification (`Sect. IV`, pp. 2778–2779). Supports a six-category SCO taxonomy (`Table I`, p. 2777).
 
 **Research Relevance:**
 
-Section IX identifies dependency analysis, safe reordering of schema change operations and combining related operations as potential directions for further performance improvement.
+Section V-B (`Fig. 8`, pp. 2780–2782) explains Orion's `bulk write` grouping for consecutive MongoDB operations. Section VI (`Table II`, p. 2782) evaluates an `opmod` normalization microbenchmark without bulk grouping in reported timings, and Section VII-B (`Fig. 15`, pp. 2784–2785) illustrates migrating an 860M Reddit comments outlier dataset using `updateMany` with aggregation-pipeline syntax (`[$unset: ...]`). Crucially, Section IX (p. 2788) explicitly proposes studying operation dependencies in Orion scripts to reorder and stack SCOs targeting the same schema type into a single operation.
 
 **Identified Limitation:**
 
-The investigated Orion MongoDB implementation groups consecutive operations targeting the same collection into ordered bulk execution. The inspected repository snapshot did not reveal a general dependency-aware scheduling mechanism or aggregation update-pipeline fusion mechanism.
-
-This observation applies to the investigated snapshot and must not be generalized to all subsequent versions or implementations.
+In the inspected Orion repository snapshot (see Documents 01–04), consecutive operations targeting the same collection may be grouped into ordered `bulkWrite` execution, where individual update entries remain separate rather than collapsed into one multi-stage aggregation update pipeline; no general field-level dependency scheduler or intra-pipeline stage consolidator was identified in that snapshot. Because historical Orion code cannot be executed directly identically to a rebuilt Java/JVM pipeline here, our experimental `B2` baseline is an adapted Python/PyMongo emulation rather than a direct execution of Orion.
 
 **Application to Proposed Research:**
 
-- Primary research foundation.
-- Definition of supported SCOs.
-- Adapted Orion-style experimental baseline.
-- Motivation for dependency analysis and operation fusion.
+- Primary base paper and direct motivation (`Sect. IX`, p. 2788).
+- Supported SCO definitions (`ADD ATTR`, `DELETE`, `RENAME`, `CAST ATTR`).
+- Definition of adapted Orion-style baseline (`B2`).
+- Distinction between consecutive `bulkWrite` grouping (`B2`) and single-pipeline update fusion (`C1–P1`).
 
-**Status:** Selected as base paper; lecturer approval to be recorded separately.
+**Verification & Eligibility Status:** `FULL TEXT VERIFIED` (publisher PDF); `ELIGIBLE` (2024 peer-reviewed journal; base-paper supervisor/lecturer approval tracked separately).
 
 ---
 
 ### P02 — Suárez-Otero et al. (2025)
 
-**Title:** Data Migration for Column Family Database Evolution
-
-**Publication:** Information and Software Technology.
-
-**DOI:** https://doi.org/10.1016/j.infsof.2025.107834
-
-**Relevance:** High — Data Migration
+**Complete Reference:** Pablo Suárez-Otero, Michael J. Mior, María José Suárez-Cabal, and Javier Tuya (2025). "Data migration for column family database evolution." *Information and Software Technology*, Vol. 187, Article `107834` (available online 8 July 2025; issue year 2025), 17 pp. DOI: `https://doi.org/10.1016/j.infsof.2025.107834`. Peer-reviewed journal. Local PDF: `p02_Data Migration for Column Family Database Evolution.pdf` (17 pp., publisher PDF).
 
 **Main Contribution:**
 
-Investigates data migration for schema evolution in column-family databases through the MoDEvo approach.
+Presents `MoDEvo`, a model-driven engineering framework (`Sect. 4`, pp. 3–8) using model-to-model (`Algorithms 1–4`, p. 8) and model-to-text (`Algorithm 5`, p. 9) rules to derive column-family CQL `SELECT`/`INSERT` data migration scripts from logical and physical schema changes. Incorporates static impossibility detection for key migrations (`Sect. 4.5.1`, p. 6; `Sect. 5.2.2`, p. 12: 20 of 22 evolutions executable) and compares migrated Cassandra outputs against a normalized relational oracle across 1 million rows per table (`Sect. 5.3`, pp. 12–14).
 
 **Research Relevance:**
 
-Demonstrates the importance of translating schema evolution requirements into executable data migration operations.
+Demonstrates formal translation from declarative schema changes to executable physical migration commands, explicit static feasibility filtering before execution (`Sect. 4.5.1`), and post-migration equivalence verification against an independent normalized oracle (`Sect. 5.3`).
 
 **Identified Limitation:**
 
-Targets column-family databases rather than MongoDB document databases. Its implementation techniques cannot be assumed to transfer directly.
+Targets column-family (Cassandra) physical tables rather than MongoDB document collections or aggregation update pipelines, and explicitly treats data-type modifications (`Sect. 5.4`, p. 14) and migration execution performance optimization (`Sect. 7`, p. 16) as out of scope.
 
 **Application to Proposed Research:**
 
-- Data migration architecture.
-- Schema transformation methodology.
-- Separation of logical schema changes from physical migration execution.
+- Separation of logical schema validation from physical command generation.
+- Static precondition/feasibility rejection before migration writes (`Document 10` §14).
+- Oracle-based post-migration equivalence methodology.
 
-**Status:** Provisionally accepted; source PDF retained.
+**Verification & Eligibility Status:** `FULL TEXT VERIFIED` (publisher PDF); `ELIGIBLE` (2025 peer-reviewed journal).
 
 ---
 
 ### P03 — Fedushko et al. (2024)
 
-**Title:** NoSQL Document Data Migration Strategy in the Context of Schema Evolution
-
-**Publication:** Data & Knowledge Engineering.
-
-**DOI:** https://doi.org/10.1016/j.datak.2024.102369
-
-**Relevance:** High — Document Database Migration
+**Complete Reference:** Solomiia Fedushko, Roman Malyi, Yuriy Syerov, and Pavlo Serdyuk (2024). "NoSQL document data migration strategy in the context of schema evolution." *Data & Knowledge Engineering*, Vol. 154, Article `102369` (available online 22 October 2024; issue year 2024), 11 pp. DOI: `https://doi.org/10.1016/j.datak.2024.102369`. Peer-reviewed journal. Local PDF: `p03-NoSQL Document Data Migration Strategy 2024.pdf` (11 pp., publisher PDF).
 
 **Main Contribution:**
 
-Investigates migration strategies for document-oriented NoSQL databases undergoing schema evolution.
+Proposes a decision tree (`Fig. 3`, p. 5) and weighted linear scoring model, `StrategyScore = 0.57 * (1 - N) + 0.43 * L` (`Eq. 5`, pp. 6–7), selecting among `Postpone` (0), `Lazy` (0.2), `Predictive` (0.3), `Self-adaptive` (0.4), and `Eager` (1) migration policies. Applies the scoring model analytically to five sequential changes in the C# `monai-deploy-workflow-manager` repository (`Sect. 3.12`, pp. 8–9).
 
 **Research Relevance:**
 
-Provides domain-specific discussion of schema modification operations and migration cost considerations.
+Contextualizes eager versus lazy/adaptive document-database migration trade-offs (`Sects. 1–2`) and distinguishes strategy-level migration timing decisions from eager script optimization.
 
 **Identified Limitation:**
 
-The reported cost improvements must be distinguished from directly measured execution-time improvements. Numerical examples require verification before citation.
+Strictly analytical/conceptual rather than a live MongoDB benchmark: the `Data availability` statement (p. 10) explicitly states `"No data was used for the research described in the article"`, and the `Section 3.12` example (`Fig. 6`, p. 9, illustrating `"approximately 40 %"` cumulative migrated-data reduction under an illustrative `N = 0.5*` parameterization) is an analytical illustration, not measured MongoDB migration execution latency. Does not perform intra-script SCO dependency reordering or update-pipeline fusion.
 
 **Application to Proposed Research:**
 
-- Document database migration background.
-- Schema change operation classification.
-- Migration cost discussion.
+- Document-database schema migration taxonomy and eager-vs-lazy positioning.
+- Avoiding misinterpretation of analytical cost formulas as live MongoDB update-pipeline timings.
 
-**Status:** Provisionally accepted; source PDF retained.
+**Verification & Eligibility Status:** `FULL TEXT VERIFIED` (publisher PDF); `ELIGIBLE` (2024 peer-reviewed journal).
 
 ---
 
-### P04 — Hillenbrand et al. (2022)
+### P04 — Hillenbrand et al. (2022 / Online 2021)
 
-**Title:** Self-Adapting Data Migration in the Context of Schema Evolution in NoSQL Databases
-
-**Publication:** Distributed and Parallel Databases.
-
-**Relevance:** High — Adaptive Migration
+**Complete Reference:** Andrea Hillenbrand, Uta Störl, Shamil Nabiyev, and Meike Klettke (2022; online 30 April 2021). "Self-adapting data migration in the context of schema evolution in NoSQL databases." *Distributed and Parallel Databases*, Vol. 40, Issue 1, pp. 5–25 (accepted 15 March 2021; published online 30 April 2021; issue year 2022). DOI: `https://doi.org/10.1007/s10619-021-07334-1`. Peer-reviewed journal. Local PDF: `P04 — Self-Adapting Data Migration (2022).pdf` (21 pp., publisher PDF).
 
 **Main Contribution:**
 
-Investigates adaptive data migration strategies for evolving NoSQL database schemas, including the Darwin research framework.
+Presents `Darwin` and the `MigCast` cost/latency/debt advisor (`Sect. 3`, pp. 11–14, modeling cloud I/O costs at USD 0.2 per 1M I/O across `MongoDB`, `Couchbase`, `Cassandra`, and `ArangoDB`) alongside four self-adaptive migration strategies (`Sect. 4`, pp. 15–22) handling single-type (`add`, `delete`, `rename`) and multi-type (`copy`, `move`) schema operations (`Sect. 3`, p. 13).
 
 **Research Relevance:**
 
-Establishes that migration strategies can involve different performance and execution trade-offs depending on the workload and migration requirements.
+Establishes that migration strategy performance exhibits workload-dependent crossover trade-offs and provides prior MongoDB schema migration framing alongside the U-Schema/Klettke research lineage (`P01`, `F01`).
 
 **Identified Limitation:**
 
-The research addresses broader migration strategy decisions rather than the specific consolidation of MongoDB update-pipeline stages.
+Optimizes strategy-level timing (eager, lazy, incremental, predictive) rather than static compile-time dependency reordering and aggregation update-pipeline stage consolidation within an eager Orion-style migration script. Additionally, its online-first date (30 April 2021) precedes its journal issue year (2022).
 
 **Application to Proposed Research:**
 
-- Migration strategy classification.
-- Performance trade-off analysis.
-- Comparison between alternative migration execution approaches.
+- Eager vs. adaptive migration strategy trade-off framing.
+- SCO terminology alignment (`add`, `delete`, `rename`).
+- Motivation for cost/workload-sensitive rather than fixed-winner conclusions.
 
-**Status:** Provisionally accepted; source PDF retained.
+**Verification & Eligibility Status:** `FULL TEXT VERIFIED` (publisher PDF); `PUBLICATION ELIGIBILITY PENDING` (borderline recency check: journal issue `2022` falls within a 5-year window from late 2026 whereas online-first `30 April 2021` is ~5 years 7 months prior; known SEG2102 wording uses *"preferably"* rather than a strict cutoff—flag for supervisor confirmation).
 
 ---
 
 ### P05 — Tu et al. (2022)
 
-**Title:** Multi-Query Optimization Revisited
-
-**Publication:** IEEE International Conference on Big Data.
-
-**Source:** https://pmc.ncbi.nlm.nih.gov/articles/PMC10460125/
-
-**Relevance:** Medium–High — Optimization Foundation
+**Complete Reference:** Yicheng Tu, Mehrad Eslami, Zichen Xu, and Hadi Charkhgard (2022). "Multi-Query Optimization Revisited: A Full-Query Algebraic Method." In *Proceedings of the 2022 IEEE International Conference on Big Data (Big Data)* (December 2022), pp. 252–261. DOI: `https://doi.org/10.1109/bigdata55660.2022.10020338`. Peer-reviewed conference. Local PDF: `P05 — Multi-Query Optimization Revisited (2022).pdf` (28 pp., HHS Author Manuscript `PMC10460125`, released 26 August 2023, matched to published IEEE Big Data 2022 record).
 
 **Main Contribution:**
 
-Investigates multi-query optimization and the potential benefits of coordinating query execution.
+Introduces `PsiDB`, an algebraic multi-query optimization framework combining concurrent relational select-project-join (SPJ) queries via `psi`-operators / outerjoins (`Def. 4`, pp. 4–5), a *weak equivalence* relation (`Def. 12`, p. 7), and five algebraic equivalence rules (`Rules 1–5`, pp. 8–11), achieving up to 36x speedup on TPC-H (SF1/10/100) Level-I evaluations in SQL Server (`Sect. V`, pp. 14–17).
 
 **Research Relevance:**
 
-Provides conceptual support for reducing redundant database processing through coordinated execution.
+Provides conceptual precedent for external batching and algebraic operator combination (`MQO`) together with an explicit equivalence relation justifying fused plan transformations.
 
 **Identified Limitation:**
 
-Query optimization is not equivalent to schema migration optimization. Read-query results cannot directly establish write-operation performance improvements.
+Addresses concurrent relational read queries (`SPJ`) over SQL tables, not mutating MongoDB schema migration scripts where write-order hazards, BSON types, and document-level `$set`/`$unset`/`$convert` pipelines govern semantics. Local copy is the PMC author manuscript rather than final IEEE proceedings typesetting.
 
 **Application to Proposed Research:**
 
-- Optimization motivation.
-- Shared processing opportunities.
-- External optimizer architecture.
+- Conceptual inspiration for multi-operation batching vs. individual execution.
+- Need for an explicit semantic equivalence definition before claiming valid fusion.
 
-**Status:** Provisionally accepted; source PDF retained.
+**Verification & Eligibility Status:** `FULL TEXT VERIFIED (PMC Author Manuscript matched to published IEEE Big Data 2022 DOI)`; `ELIGIBLE` (2022 peer-reviewed conference).
 
 ## 6. Batch 2 — Database Optimization and Semantic Correctness
 
 ### P06 — Jiang et al. (2023)
 
-**Title:** Detecting Transactional Bugs in Database Engines via Graph-Based Oracle Construction
-
-**Publication:** USENIX Symposium on Operating Systems Design and Implementation (OSDI).
-
-**Relevance:** High — Dependency Analysis and Correctness
+**Complete Reference:** Zu-Ming Jiang, Si Liu, Manuel Rigger, and Zhendong Su (2023). "Detecting Transactional Bugs in Database Engines via Graph-Based Oracle Construction." In *Proceedings of the 17th USENIX Symposium on Operating Systems Design and Implementation (OSDI '23)*, July 10–12, 2023, pp. 397–418 (paper pp. 397–413, appendices pp. 414–418; ISBN `978-1-939133-34-2`; no paper DOI; canonical URL: `https://www.usenix.org/conference/osdi23/presentation/jiang`; artifact DOI: `https://doi.org/10.5281/zenodo.7859034`). Peer-reviewed conference. Local PDF: `P06 — Detecting Transactional Bugs in Database Engines via Graph-Based Oracle Construction.pdf` (22 pp. incl. cover, publisher PDF).
 
 **Main Contribution:**
 
-Introduces a graph-based approach for constructing correctness oracles to detect transactional database bugs.
+Introduces `TxCheck`, constructing a fine-grained *Statement-Dependency Graph* (`SDG(H)`, `Sect. 3.1`, `Def. 1`, p. 400) across seven statement-level dependency relations (`Defs. 2–8`, `Appendix A`, p. 414), proving equivalence under topological schedules (`Theorem 1`, `Sect. 3.3`, p. 403; `Appendix C`, pp. 416–417), and demonstrating experimentally that statement-level graphs avoid spurious cycles common in transaction-level graphs (`Sect. 5.3`, `Table 4`, p. 409: saving 6 of 19 bug-triggering cases) alongside randomized topological sort evaluation (`Table 5`).
 
 **Research Relevance:**
 
-Provides methodological support for representing dependencies and reasoning about valid execution ordering.
+Directly informs fine-grained operation/statement-level dependency modeling (`SDG(H)` vs. coarse grouping) and graph-based test-oracle construction ensuring dependency-preserving topological permutations preserve observable outcome equivalence.
 
 **Identified Limitation:**
 
-Focuses on transaction testing rather than schema migration optimization.
+Addresses transactional SQL bug detection under concurrent database isolation rather than deterministic MongoDB schema-change ordering, logical schema preconditions, or pipeline stage consolidation.
 
 **Application to Proposed Research:**
 
-- Dependency graph design.
-- Dependency-preserving ordering.
-- Independent correctness testing.
-- Identification of conflicting operations.
+- Fine-grained operation-level `RAW/WAR/WAW` dependency graph design.
+- Dependency-preserving topological execution invariant (`Theorem 1` methodology analog).
+- Randomized topological test-oracle verification (`Document 08` §20; `Document 10` §10).
 
-**Status:** Provisionally accepted; source PDF retained.
+**Verification & Eligibility Status:** `FULL TEXT VERIFIED` (official USENIX OSDI '23 PDF); `ELIGIBLE` (2023 peer-reviewed conference).
 
 ---
 
 ### P07 — Wang et al. (2023)
 
-**Title:** Complete Join Reordering for Null-Intolerant Joins
-
-**Publication:** IEEE International Conference on Data Engineering (ICDE).
-
-**Relevance:** Medium–High — Semantic Reordering
+**Complete Reference:** TaiNing Wang, Yunpeng Niu, and Chee-Yong Chan (2023). "Complete Join Reordering for Null-Intolerant Joins." In *Proceedings of the 2023 IEEE 39th International Conference on Data Engineering (ICDE)*, pp. 1734–1746. DOI: `https://doi.org/10.1109/ICDE55515.2023.00136`. Peer-reviewed conference. Local PDF: `P07 — Complete Join Reordering for Null-Intolerant Joins.pdf` (13 pp., author camera-ready manuscript matched to IEEE ICDE 2023 publication record).
 
 **Main Contribution:**
 
-Investigates valid reordering of join operations under semantic constraints.
+Presents `CJR`, defining compensation operators (`beta`, `lambda`, `tau`) together with 19 join-reordering rules (`Table I`, p. 4) and 24 pulling-up rules (`Table II`, p. 5) for null-intolerant relational outerjoins (`Sects. III–IV`), yielding up to 12.32x speedup on PostgreSQL over JOB and TPC-H queries (`Sect. V`).
 
 **Research Relevance:**
 
-Demonstrates the importance of semantic correctness when changing the execution order of database operations.
+Illustrates that operation reordering requires explicit semantic preconditions and null-handling guarantees (analogous to missing-field preservation in MongoDB `RENAME` and implicit defaults in `ADD`) rather than ad-hoc syntactic permutations.
 
 **Identified Limitation:**
 
-Relational join transformations do not directly define valid MongoDB SCO transformations.
+Applies strictly to relational outerjoin read plans rather than non-commutative NoSQL document updates or MongoDB schema-precondition preservation. Local file is an IEEE-formatted manuscript rather than proceedings-stamped publisher proof.
 
 **Application to Proposed Research:**
 
-- Preconditions for reordering.
-- Semantic preservation.
-- Conservative transformation rules.
+- Explicit precondition-guarded commutativity rules (`Document 10` §7).
+- Conservative boundary modeling where compensation rules are omitted.
 
-**Status:** Provisionally accepted; source PDF retained.
+**Verification & Eligibility Status:** `FULL TEXT VERIFIED (Author manuscript matched to IEEE ICDE 2023 DOI)`; `ELIGIBLE` (2023 peer-reviewed conference).
 
 ---
 
 ### P08 — Wagner et al. (2024)
 
-**Title:** Incremental Fusion: Unifying Compiled and Vectorized Query Execution
-
-**Publication:** IEEE International Conference on Data Engineering (ICDE).
-
-**Relevance:** Medium–High — Fusion Techniques
+**Complete Reference:** Benjamin Wagner, André Kohn, Peter Boncz, and Viktor Leis (2024). "Incremental Fusion: Unifying Compiled and Vectorized Query Execution." In *Proceedings of the 2024 IEEE 40th International Conference on Data Engineering (ICDE)* (May 2024), pp. 462–474. DOI: `https://doi.org/10.1109/ICDE60146.2024.00042`. Peer-reviewed conference. Local PDF: `P08—Incremental Fusion  Unifying Compiled and Vectorized Query Execution.pdf` (13 pp., author camera-ready manuscript matched to IEEE ICDE 2024 publication record).
 
 **Main Contribution:**
 
-Investigates fusion techniques within database query execution architectures.
+Introduces `InkFuse`, a suboperator IR with an Enumeration Invariant (`Sect. IV`, p. 5) uniting LLVM-compiled JIT operator fusion and pre-compiled vectorized execution with dynamic runtime switching (`Sect. V-B`, pp. 9–10) evaluated on TPC-H (`Sect. VII`, pp. 11–12).
 
 **Research Relevance:**
 
-Supports the general motivation for combining compatible processing operations and reducing intermediate processing overhead.
+Clarifies the trade-off between operator fusion compilation/planning overhead and steady-state execution gains, reinforcing our research hypothesis that optimization benefits can vary by workload scale and compilation cost.
 
 **Identified Limitation:**
 
-Addresses query execution internals rather than MongoDB schema migration or aggregation update pipelines.
+Targets internal physical query-engine JIT/vectorized execution rather than external PyMongo update-pipeline generation or MongoDB server-side document mutation semantics. Local file is an IEEE-formatted manuscript without proceedings header stamps.
 
 **Application to Proposed Research:**
 
-- Conceptual foundation of operation fusion.
-- Intermediate processing reduction.
-- Performance evaluation of fused execution.
+- Operator fusion design concepts vs. optimization overhead trade-offs.
+- Motivation for measuring planning cost separately from server execution cost (`RQ5`).
 
-**Status:** Provisionally accepted; source PDF retained.
+**Verification & Eligibility Status:** `FULL TEXT VERIFIED (Author manuscript matched to IEEE ICDE 2024 DOI)`; `ELIGIBLE` (2024 peer-reviewed conference).
 
 ---
 
-### P09 — Gurumurthy et al. (2026; online publication reported in 2024)
+### P09 — Gurumurthy et al. (2026; Online 2024)
 
-**Title:** Exploiting Shared Sub-Expression and Materialized View Reuse for Multi-Query Optimization
-
-**Publication:** Information Systems Frontiers.
-
-**Relevance:** Medium — Shared Execution Optimization
+**Complete Reference:** Bala Gurumurthy, Vasudev Raghavendra Bidarkar, David Broneske, Thilo Pionteck, and Gunter Saake (2026; published online 25 June 2024). "Exploiting Shared Sub-Expression and Materialized View Reuse for Multi-Query Optimization." *Information Systems Frontiers*, Vol. 28, pp. 941–956 (accepted 10 June 2024; online 25 June 2024; issue 2026). DOI: `https://doi.org/10.1007/s10796-024-10506-w`. Peer-reviewed journal. Local PDF: `P09 — Exploiting Shared Sub-Expression and Materialized View Reuse for Multi-Query Optimization.pdf` (16 pp., publisher PDF).
 
 **Main Contribution:**
 
-Investigates reuse of shared computation and materialized views to improve multi-query execution.
+Evaluates hybrid shared sub-expression (`SSE`) and materialized view reuse (`MVR`) in Apache Calcite and PostgreSQL across 320 TPC-H SF5 queries (`Sects. 4–7`, pp. 944–954). Finds up to 2x speedup at high query derivability and large cache budgets (>=256 MB), but a ~25% slowdown at low derivability (`Sect. 7.2.2`, p. 952) due to planning and cache-management overhead.
 
 **Research Relevance:**
 
-Provides conceptual support for identifying common processing opportunities.
+Empirical proof-point in database optimization showing that structural reuse optimization can degrade end-to-end runtime when reuse opportunities are sparse relative to planning overhead—directly supporting `RQ5` / `RQ6` and negative-result reporting in `Document 08`.
 
 **Identified Limitation:**
 
-Materialized view reuse and query sub-expression sharing are different from SCO fusion.
+Focuses on multi-query relational analytics rather than schema evolution updates in MongoDB. Resolves earlier Doc 06 date ambiguity: both `2024` online-first and `2026` issue dates fall well inside a 5-year recency window.
 
 **Application to Proposed Research:**
 
-- Redundant processing analysis.
-- Comparative optimization methodology.
-- Evaluation of shared execution benefits.
+- Justification for explicit planning-overhead vs. benefit crossover evaluation (`RQ5–RQ6`).
+- Requirement to test both optimization-favorable and adversarial low-consolidation workloads.
 
-**Status:** Provisionally accepted; source PDF retained. Publication-date eligibility requires confirmation.
+**Verification & Eligibility Status:** `FULL TEXT VERIFIED` (publisher PDF); `ELIGIBLE` (2024 online / 2026 issue peer-reviewed journal).
 
 ---
 
 ### P10 — Zhou et al. (2022)
 
-**Title:** SPES: A Symbolic Approach to Proving Query Equivalence Under Bag Semantics
-
-**Publication:** IEEE International Conference on Data Engineering (ICDE).
-
-**Relevance:** High — Semantic Equivalence
+**Complete Reference:** Qi Zhou, Joy Arulraj, Shamkant B. Navathe, William Harris, and Jinpeng Wu (2022). "SPES: A Symbolic Approach to Proving Query Equivalence Under Bag Semantics." In *Proceedings of the 2022 IEEE 38th International Conference on Data Engineering (ICDE)*, pp. 2735–2748. DOI: `https://doi.org/10.1109/ICDE53745.2022.00250`. Peer-reviewed conference. Local PDF: `P10 — SPES A Symbolic Approach to Proving Query Equivalence Under Bag Semantics.pdf` (16 pp., **`arXiv:2004.00481v2 [cs.DB]`, 1 January 2021 preprint**, using a PVLDB placeholder template and shorter title `"A Symbolic Approach to Proving Query Equivalence Under Bag Semantics"`, matched to the published IEEE ICDE 2022 publication record).
 
 **Main Contribution:**
 
-Investigates symbolic reasoning techniques for establishing equivalence between database queries under bag semantics.
+Develops `SPES`, establishing two-step symbolic SQL query equivalence under bag semantics via Cardinal Equivalence (`Def. 1`, p. 6) and a QPSR bijective tuple-identity mapping verified via the Z3 SMT solver (`Defs. 2–3`, `Sect. 5`, `Theorem 1`, pp. 6–10, 16), proving 95 of 232 Apache Calcite benchmark pairs (versus 67 for set-semantics EQUITAS) with ~3x faster verification (`Sect. 7`, p. 11).
 
 **Research Relevance:**
 
-Provides methodological motivation for defining explicit equivalence conditions between original and optimized execution plans.
+Reinforces precision when specifying equivalence relations (distinguishing exact bag/multiset semantics from weaker set equality) and motivates separating abstract algebraic equivalence arguments from concrete runtime conditions (`Document 10` §15).
 
 **Identified Limitation:**
 
-SQL query equivalence does not directly establish the equivalence of MongoDB write operations.
+Verifies SQL read queries rather than stateful MongoDB BSON document updates, and relies on SMT encoding of algebraic query trees rather than PyMongo command equivalence. Crucially, the local PDF is the `1 January 2021` `arXiv` preprint rather than the final IEEE ICDE 2022 proceedings PDF; publisher copy retrieval is flagged before final thesis submission.
 
 **Application to Proposed Research:**
 
-- Explicit semantic equivalence definitions.
-- Correctness justification.
-- Distinction between empirical testing and formal proof.
+- Explicit formalization of ignored vs. preserved document properties (ignoring root key order only, preserving array/nested-doc order and exact BSON scalar types).
+- Separating abstract semantic equivalence (`Theorem 1` level) from concrete MongoDB execution corollaries.
 
-**Status:** Provisionally accepted; source PDF retained.
+**Verification & Eligibility Status:** `FULL TEXT VERIFIED (PREPRINT COPY MATCHED TO ICDE 2022 PUBLICATION)` — retrieve IEEE ICDE 2022 final PDF before final paper submission; `ELIGIBLE` (2022 peer-reviewed conference).
 
 ## 7. Batch 3 — Direct Prior Art and Novelty Validation
 
 ### P11 — Gallinucci et al. (2026)
 
-**Title:** Impact Study of Incremental NoSQL Refactoring in SkyServer Database
-
-**Publication:** Information Systems, Volume 140, Article 102743.
-
-**DOI:** https://doi.org/10.1016/j.is.2026.102743
-
-**Relevance:** Very High — NoSQL Refactoring and Migration Scheduling
+**Complete Reference:** Enrico Gallinucci, Matteo Golfarelli, Wafaa Radwan, Gabriel Zarate, and Alberto Abelló (2026). "Impact study of incremental NoSQL refactoring in SkyServer database." *Information Systems*, Vol. 140, Article `102743` (available online 22 April 2026; issue year 2026; Special Issue DOLAP 2025), 16 pp. DOI: `https://doi.org/10.1016/j.is.2026.102743`. Peer-reviewed journal. Local PDF: `P11 — Gallinucci et al. (2026).pdf` (16 pp., publisher PDF).
 
 **Main Contribution:**
 
-Investigates the changing effectiveness of NoSQL schema designs as application domains and workloads evolve. Uses SkyServer database evolution to evaluate the relationship between schema redesign benefits and migration costs.
+Evaluates 20 years of continuous NoSQL schema refactoring across SkyServer releases R1, R8, and R18 (pp. 3–9) and introduces in **Section 8 (`pp. 9–14`)** a **Migration Lattice `L = [N, E]` (`Def. 8.1`)** scheduling coarse table/collection-population migration queries (`m_i -> m_j`) interleaved with analytical workload queries (`m_i -> q_k`) via a Weighted Shortest Processing Time heuristic (`HEU`, `Algorithms 1–2`, p. 12). Evaluates `HEU` vs. exact search (`EXH`) over 12 real and 24 synthetic DAGs (`pp. 12–14`), cutting scheduling time from hours (`EXH`) to milliseconds (`HEU`).
 
 **Research Relevance:**
 
-Establishes the importance of considering migration cost when performing database refactoring and identifies migration task scheduling as a relevant optimization problem.
+Closest recent NoSQL scheduling prior art verified in full: establishes DAG/lattice-based migration scheduling, cost-vs-benefit prioritization, and fast greedy/linear heuristics (`HEU`) versus expensive optimal planners (`EXH`).
 
 **Identified Limitation Relative to Proposed Research:**
 
-The reviewed abstract and preliminary research evidence do not establish whether the approach implements the same field-level dependency analysis and MongoDB update-pipeline stage consolidation proposed in this research.
-
-A direct algorithm-level comparison requires examination of the full paper.
+Operates at a **coarse collection/migration-query level** (ordering when materialized collections are built so analytical queries gain early speedups or support partial migration), NOT at the **intra-script fine-grained MongoDB SCO level** (`ADD`/`DELETE`/`RENAME`/`CAST` read-write/schema hazards) and performs **no** aggregation update-pipeline fusion or `$set`/`$unset` stage consolidation.
 
 **Application to Proposed Research:**
 
-- Migration cost analysis.
-- Optimization overhead.
-- Migration task scheduling.
-- Practical justification of optimization complexity.
-- Direct prior-art comparison.
+- Direct prior-art differentiation (`Document 07` §17 & Prior-Art Comparison).
+- Methodological support for comparing complex optimal/DAG scheduling (`P1`) against lightweight greedy policies (`C4`, analogous to `HEU` vs `EXH`).
 
-**Status:** Provisionally selected; publication metadata verified. Full-text verification and publication-date eligibility pending.
-
-**Source:** https://upcommons.upc.edu/entities/publication/f6916e63-ef88-4146-b776-be70229f0c99
+**Verification & Eligibility Status:** `FULL TEXT VERIFIED` (publisher PDF); `ELIGIBLE` (2026 peer-reviewed journal).
 
 ---
 
 ### P12 — Fernández-Candel, Cleve and García-Molina (2026)
 
-**Title:** Towards the Automated Extraction and Refactoring of NoSQL Schemas from Application Code
-
-**Publication:** Journal of Systems and Software, Volume 236, Article 112787.
-
-**DOI:** https://doi.org/10.1016/j.jss.2026.112787
-
-**Relevance:** Very High — U-Schema and Automated Refactoring
+**Complete Reference:** Carlos J. Fernandez-Candel (Fernández-Candel), Anthony Cleve, and Jesus J. Garcia-Molina (Jesús J. García-Molina) (2026). "Towards the automated extraction and refactoring of NoSQL schemas from application code." *The Journal of Systems and Software*, Vol. 236, Article `112787` (available online 23 January 2026; issue year 2026), 19 pp. DOI: `https://doi.org/10.1016/j.jss.2026.112787`. Peer-reviewed journal. Local PDF: `P12 — Fernández-Candel et al. (2026).pdf` (19 pp., publisher PDF). *(Note: PDF front-page author line omits Spanish accents while body references use accented spelling.)*
 
 **Main Contribution:**
 
-Presents a model-driven static code analysis approach for extracting logical NoSQL schemas and identifying database refactoring opportunities.
-
-The extracted schema conforms to the U-Schema unified metamodel. The approach demonstrates automated refactoring through field duplication intended to eliminate expensive join-like access patterns.
+Presents a model-driven static JavaScript analysis pipeline converting source code into a Code Model (`Sect. 3.1`), Control-Flow Graph (`Sect. 3.2`), Data Operation Sequence (DOS) Model (`Sect. 4`, `Algorithm 1`, pp. 6–10), and `U-Schema` model (`Sect. 5`, pp. 11–12), automatically identifying join-elimination and field-duplication refactorings (`Sect. 6`, `Algorithm 2`, pp. 12–13) executed via Orion's `COPY` operation (`p. 13`), evaluated across real Node.js/MongoDB repositories (`Sect. 7`, `Tables 3–4`, pp. 13–17).
 
 **Research Relevance:**
 
-Provides a recent development within the same broader U-Schema research ecosystem as the base paper.
-
-Reinforces the distinction between logical schema representation, refactoring decisions and executable database transformations.
+Confirms ongoing research vitality in the same `U-Schema` / `Orion` ecosystem (`P01`, Murcia research group lineage) and demonstrates end-to-end MongoDB code-to-schema-to-Orion refactoring pipelines.
 
 **Identified Limitation Relative to Proposed Research:**
 
-Its primary focus is schema extraction and refactoring identification rather than execution-stage consolidation of an existing ordered SCO sequence.
-
-The exact overlap between its refactoring execution mechanism and the proposed optimizer requires full-text verification.
+Operates as an **application-driven refactoring detector and `COPY` script generator**, not as an optimizer that analyzes an ordered MongoDB SCO script for field-level `RAW/WAR/WAW` and schema hazards, reorders operations while preserving exact state equivalence, or consolidates `$set`/`$unset`/`$convert` aggregation update-pipeline stages.
 
 **Application to Proposed Research:**
 
-- Related U-Schema developments.
-- Model-driven refactoring.
-- Logical schema representation.
-- Positioning against recent related research.
+- Contemporary U-Schema / Orion ecosystem baseline and boundary positioning (`Document 07`).
+- Clear distinction between *choosing refactorings* (`P12`) and *optimizing execution of an ordered SCO script* (`Document 10`).
 
-**Status:** Provisionally selected; source PDF retained and publication metadata verified. Detailed algorithm comparison and publication eligibility pending.
-
-**Source:** https://www.sciencedirect.com/science/article/pii/S016412122600021X
+**Verification & Eligibility Status:** `FULL TEXT VERIFIED` (publisher PDF); `ELIGIBLE` (2026 peer-reviewed journal).
 
 ---
 
 ### P13 — Ivanov (2026)
 
-**Title:** MongoDB Aggregation Pipeline Performance: Analysis of Query Plan Selection and Optimizer Behavior Across Versions and Collection Scales
-
-**Publication:** Information, Volume 17, Article 488.
-
-**DOI:** https://doi.org/10.3390/info17050488
-
-**Relevance:** High — MongoDB Pipeline Optimization and Benchmarking
+**Complete Reference:** Rosen Ivanov (2026). "MongoDB Aggregation Pipeline Performance: Analysis of Query Plan Selection and Optimizer Behavior Across Versions and Collection Scales." *Information* (MDPI), 2026, Vol. 17, Issue 5, Article `488` (published 15 May 2026), 28 pp. DOI: `https://doi.org/10.3390/info17050488`. Peer-reviewed open-access journal. Local PDF: `P13 — Ivanov (2026).pdf` (28 pp., publisher PDF).
 
 **Main Contribution:**
 
-Investigates MongoDB aggregation-query optimization, physical execution plan selection and pipeline rewriting behavior across MongoDB versions 6.0.3 and 8.2.5.
-
-The evaluation considers nine aggregation query patterns and collection sizes of 50,000, 150,000 and 250,000 documents. The methodology includes repeated measurements, warm-up runs, median reporting and execution-plan diagnostics.
+Empirically benchmarks nine MongoDB read-aggregation pipeline patterns across MongoDB `6.0.3` and `8.2.5` (plus Cloud Atlas `8.0.20`, `Sect. 3.5.2`) at 50K, 150K, and 250K documents (`20` measured runs after `2` warm-ups, `planCacheClear`, medians and coefficients of variation, `explain("queryPlanner")` + `explain("allPlansExecution")`). Formalizes the Pipeline Optimizer rewrite step `R: P -> P'` prior to First-Plan-to-Finish (`FPTP`) (`Sect. 3.1`, `Fig. 1`, pp. 5–6), documenting `IXSCAN` low-selectivity pathologies (`T7`, `0.0001` ratio, `80 ms vs 699 ms` abstract / `133.5 ms` T7 50K, `48,895/50K` scanned), SBE engine changes (`Works=0` in 6.0.3 vs `Works=101` in 8.2.5 on `T3/T8`), and `+23%/+3%/+14%` `$match + $project` regressions in `8.2.5` (`Table 12`, p. 19). *(Minor typo noted in original Table 6, p. 13, repeating an `FPTP active` label.)*
 
 **Research Relevance:**
 
-Demonstrates the importance of distinguishing user-defined pipeline structure from MongoDB's internal optimization and physical execution behavior.
-
-Supports careful investigation of version-specific database performance.
+Proves empirically that MongoDB's internal pipeline behavior can produce version-specific rewrites and counter-intuitive slowdowns; directly reinforces `Document 08` experimental hygiene (warm-up runs, repeated runs, medians + variance, strict version pinning to `MongoDB 8.0.38`, non-extrapolation from read queries to update pipelines).
 
 **Identified Limitation Relative to Proposed Research:**
 
-The paper primarily investigates read aggregation queries, not aggregation pipelines used within update_many operations.
-
-Its results cannot be used as direct evidence that SCO pipeline stage consolidation improves migration execution performance.
-
-Some reported descriptions of optimizer activation are inconsistent between sections and should not be cited without verification.
+Evaluates **read-only** `aggregate()` query pipelines (`$match`, `$group`, `$unwind`, `$project`), NOT aggregation pipelines inside `updateMany`/`bulkWrite` schema-migration writes; internal optimization behavior of update pipelines remains unresolved (`Document 08` §26).
 
 **Application to Proposed Research:**
 
-- Repeated performance measurements.
-- Collection scalability experiments.
-- Median-based statistical reporting.
-- Database version control.
-- Investigation of internal optimization behavior.
-- Distinction between structural optimization and actual execution performance.
+- Experimental protocol design (warm-up iterations, repeated runs, medians, dispersion reporting).
+- Version pinning and explicit separation of external stage count from internal engine behavior.
 
-**Status:** Provisionally selected; original PDF retained and reviewed. Publication-date eligibility remains pending.
-
-**Source:** https://www.mdpi.com/2078-2489/17/5/488
+**Verification & Eligibility Status:** `FULL TEXT VERIFIED` (publisher PDF); `ELIGIBLE` (2026 MDPI peer-reviewed open-access journal; confirm supervisor acceptance alongside traditional venues if required by missing local rubric).
 
 ---
 
 ### P14 — Liu et al. (2024)
 
-**Title:** Pasta: A Cost-Based Optimizer for Generating Pipelining Schedules for Dataflow DAGs
-
-**Publication:** Proceedings of the ACM on Management of Data, Volume 2, Issue 6.
-
-**DOI:** https://doi.org/10.1145/3698832
-
-**Relevance:** High — Dependency-Aware Scheduling
+**Complete Reference:** Xiaozhen Liu, Yicong Huang, Xinyuan Lin, Avinash Kumar, Sadeem Alsudais, and Chen Li (2024). "Pasta: A Cost-Based Optimizer for Generating Pipelining Schedules for Dataflow DAGs." *Proceedings of the ACM on Management of Data (`PACMMOD` / SIGMOD)*, Vol. 2, No. 6, Article `248` (December 2024), 26 pp. DOI: `https://doi.org/10.1145/3698832`. Peer-reviewed journal/conference (`PACMMOD`). Local PDF: `P14 — Liu et al. (2024).pdf` (26 pp., publisher PDF).
 
 **Main Contribution:**
 
-Investigates scheduling of dataflow DAGs for pipelined execution, considering operator constraints and the costs associated with execution scheduling.
+Develops `Pasta`, a cost-based optimizer scheduling DAG workflows containing blocking vs. pipelining operator ports via region plans, acyclic schedulability verification, and top-down/bottom-up search with `CHN`, `CLE`, and `ESP` pruning (`Sects. 2–5`, pp. 4–16). Evaluates across 6,148 KNIME workflows and Texera `WF1/WF2` (`Sect. 6`, pp. 16–24: best plan on 847/849 workflows, >99% materialization reduction vs. baseline, `GTD` pruning 4x faster than baseline finishing 90.3% within 2 s and averaging `64–166 ms` on Clock-Time workloads).
 
 **Research Relevance:**
 
-Demonstrates that dependency-aware scheduling and pipelined execution are established research techniques.
-
-Provides conceptual support for comparing alternative scheduling approaches while considering optimizer overhead.
+Demonstrates DAG-based pipelining vs. blocking-stage boundary modeling, exact schedulability preservation, and empirical measurement of optimizer planning time vs. greedy heuristics.
 
 **Identified Limitation Relative to Proposed Research:**
 
-General dataflow DAG scheduling addresses a different execution model from MongoDB SCO migration.
-
-The paper does not, based on the preliminary evidence reviewed, establish the equivalence of MongoDB schema changes or define SCO-specific consolidation rules.
+Targets general analytical dataflow engines (KNIME/Texera) with producer-consumer port constraints rather than in-place MongoDB BSON document update semantics (`ADD`/`DELETE`/`RENAME`/`CAST`), logical schema preconditions, or MongoDB update-pipeline syntax.
 
 **Application to Proposed Research:**
 
-- DAG scheduling methodology.
-- Scheduling complexity.
-- Comparison of alternative execution plans.
-- Evaluation of optimization overhead.
-- Justification for comparing full DAG scheduling against simpler approaches.
+- Methodological motivation for comparing DAG-level planning (`P1`) against lightweight greedy (`C4`) and prefix-ready scheduling.
+- Explicit planner latency tracking (`Document 08` §21.1).
 
-**Status:** Provisionally selected; bibliographic metadata located. Primary publication and full-text verification pending.
-
-**Source:** https://dl.acm.org/doi/10.1145/3698832
+**Verification & Eligibility Status:** `FULL TEXT VERIFIED` (publisher ACM PDF); `ELIGIBLE` (2024 peer-reviewed `PACMMOD`).
 
 ---
 
 ### P15 — Brahmia, Grandi and Oliboni (2024)
 
-**Title:** A Literature Review on Schema Evolution in Databases
-
-**Publication:** Computing Open.
-
-**DOI:** https://doi.org/10.1142/S2972370124300012
-
-**Relevance:** Very High — Prior Art and Novelty Validation
+**Complete Reference:** Zouhaier Brahmia, Fabio Grandi, and Barbara Oliboni (2024). "A Literature Review on Schema Evolution in Databases." *Computing Open* (World Scientific), Vol. 2, Article `2430001` (published 12 July 2024), 54 pp. DOI: `https://doi.org/10.1142/S2972370124300012`. Peer-reviewed open-access survey journal. Local PDF: `P15 — Brahmia et al. (2024).pdf` (54 pp., publisher PDF).
 
 **Main Contribution:**
 
-Reviews database schema evolution research across relational, object-oriented, XML, NoSQL and multimodel database environments.
-
-Organizes existing approaches using comparison criteria concerning schema-change semantics, implementation, propagation, integrity constraints and software evolution.
+Surveys database schema evolution across relational, object-oriented, XML, relational-XML, NoSQL, and multi-model systems against six analytical criteria (`Sect. 2`, pp. 5–6). Specifically documents prior **operation-sequence reduction and composition work**: Claypool et al. (`2000`, `[74]`, p. 17) OO sequence reduction; Klettke (`2007`, CoDEX `[98]`, pp. 21–22), Cavalieri et al. (`2011`, `[97]`, p. 21), and Nösinger et al. (`2014`, ROfEL `[101]`, pp. 21–22) for XML/XSD/ELaX rule-based merging/deletion; Desanti et al. (`2013`, `[42]`, p. 12) relational DDL redundancy-free delta merging; Klettke et al. (`2016`, `[156]`, p. 31, our `F01`) MongoDB lazy composite migration chains; and Chillón et al. (`2024`, `[222]`, pp. 35–36, our `P01`).
 
 **Research Relevance:**
 
-Provides a broad overview of existing schema evolution approaches and helps identify previous research that may overlap with the proposed contribution.
+Crucial prior-art safeguard confirming that syntactic/algebraic **schema-operation sequence reduction** existed earlier in OO, XML, and relational DDL settings (`CoDEX`, `ROfEL`, `Cavalieri`, `Claypool`, `Desanti`), compelling our research to scope its contribution strictly to **MongoDB SCO dependency-preserving scheduling paired with aggregation update-pipeline stage consolidation and empirical overhead evaluation**.
 
 **Identified Limitation Relative to Proposed Research:**
 
-As a review article, it provides secondary evidence. Claims regarding existing schema-operation composition techniques must be verified against the original cited research.
+Provides **secondary survey evidence** only (and *Computing Open* later ceased publication after Vol. 4, 2026); earlier composition works cited (`[42]`, `[74]`, `[97]`, `[98]`, `[101]`) have not yet been individually retrieved in full text, and `P15` itself contains no MongoDB update-pipeline algorithm or empirical benchmarks.
 
 **Application to Proposed Research:**
 
-- Novelty validation.
-- Existing schema evolution technique classification.
-- Identification of earlier operation composition research.
-- Prior-art comparison.
-- Research scope definition.
+- Bounding academic novelty claims (`Document 07` §16).
+- Tracing historical evolution-composition lineage without confusing XML/OO/DDL composition with MongoDB aggregation update pipelines.
 
-**Status:** Provisionally selected; publication metadata and accessible research content verified. Detailed primary-reference investigation and assessment eligibility pending.
+**Verification & Eligibility Status:** `FULL TEXT VERIFIED` (publisher PDF); `PUBLICATION ELIGIBILITY PENDING` (peer-reviewed literature review article—known instructions do not exclude reviews, pending supervisor / absent SEG2102 rubric confirmation; secondary evidence only, primary cited composition papers noted for follow-up).
 
-**Source:** https://doi.org/10.1142/S2972370124300012
+## 8. Batch 4 — Final Prior Art, Document Algebra and Correctness Methodology
 
-## 8. Consolidated Literature Review Matrix
+### P16 — Eckwert, Guckert and Taentzer (2025)
 
-| ID | Primary Research Area | Relevance | Application |
-|---|---|---|---|
-| P01 | Generic schema evolution | Critical | Base paper and SCO semantics |
-| P02 | Column-family migration | High | Migration architecture |
-| P03 | Document data migration | High | SCO classification and migration cost |
-| P04 | Adaptive migration | High | Migration strategy trade-offs |
-| P05 | Multi-query optimization | Medium–High | Coordinated execution |
-| P06 | Graph-based correctness | High | Dependencies and validation |
-| P07 | Join reordering | Medium–High | Semantic reordering constraints |
-| P08 | Execution fusion | Medium–High | Fusion concepts |
-| P09 | Shared computation | Medium | Redundant processing |
-| P10 | Query equivalence | High | Correctness reasoning |
-| P11 | Incremental NoSQL refactoring | Very High | Migration cost and scheduling |
-| P12 | Automated NoSQL refactoring | Very High | U-Schema and recent related work |
-| P13 | MongoDB pipeline performance | High | Benchmarking and internal optimizer behavior |
-| P14 | Dataflow DAG scheduling | High | Scheduling comparison |
-| P15 | Schema evolution literature | Very High | Prior-art and novelty validation |
+1. **Complete Reference:** Torben Eckwert, Michael Guckert, and Gabriele Taentzer (2025). "EvolveDB: evolving relational database schemas in a model-driven way." *Software and Systems Modeling* (OnlineFirst; accepted 25 October 2025; published online 26 November 2025), 26 pp. DOI: `https://doi.org/10.1007/s10270-025-01341-x`. Peer-reviewed journal. Local PDF: `p16-EvolveDB evolving relational database schemas in a model-driven way.pdf` (26 pp., publisher OnlineFirst PDF).
+2. **Research Problem:** Automated model-driven reengineering and dependency-consistent DDL/SQL schema migration script generation between evolved relational schema states (`EvolveDB`).
+3. **Existing Methodology:** Employs EMF Ecore schema models, SiLift edit-difference detection, ATL model-to-model transformations, Henshin graph-transformation conflict and dependency analysis (`Sect. 3.4`, `Table 2`, pp. 12–15), and Xtend SQL code generation (`Sects. 3–4`, pp. 5–18).
+4. **Main Findings:** Identifies **six formal conflict/dependency reason types (`DDCR, CDDR, CDR, DCR, CEDNCR, DEDNDR`, `Sect. 3.4`, `Table 2`, pp. 12–15)** to construct a directed dependency graph and automatically sort schema modification operators (`Sect. 3.4`, p. 14). Evaluated on MediaWiki 1.35 to 1.40 (`Sect. 5`, pp. 18–23), sorting 125 edit operations and generating a 402-LOC MySQL migration script in 15 ms, with 2 breaking changes requiring manual DBA resolution (`p. 22`).
+5. **Limitations:** Targets state-based **relational** SQL/DDL (`ALTER TABLE`, foreign keys, constraints in MySQL) rather than MongoDB BSON document migrations; derives operator ordering purely to satisfy relational structural validity rather than preserving an explicit user-written ordered NoSQL SCO script; performs no single-pass MongoDB aggregation update-pipeline fusion or `$set`/`$unset`/`$convert` stage consolidation; and does not evaluate migration execution speedups across alternative optimization configurations.
+6. **Research Relevance:** Critical competing prior art showing that automatic conflict/dependency analysis and non-user-order sorting already exist in relational schema evolution tools, explicitly contradicting any broad claim that automated dependency reordering of database schema changes is unprecedented.
+7. **Relationship to Our Proposed Optimizer:** **Contrary to earlier inaccurate secondary summaries, `EvolveDB` DOES perform formal conflict and dependency analysis and can determine an execution order that `"is not necessarily the same as the order originally performed by the user"` (`Sect. 3.4`, p. 14).** Our research is cleanly distinct in domain (MongoDB top-level BSON documents and typed defaults vs. relational DDL), input contract (dependency-preserving reordering of an *explicitly ordered SCO script* under `RAW`/`WAR`/`WAW` + schema preconditions vs. model differencing), physical target (fusing updates into MongoDB aggregation pipelines and consolidating `$set`/`$unset` stages vs. sequential SQL DDL statements), and experimental methodology (seven controlled MongoDB configurations measuring planning vs. execution costs).
+8. **Specific Applicable Techniques:** Explicit categorization of schema-level creation/deletion dependency reasons alongside data-flow conflicts; clear distinction between safe dependency-preserving ordering and ambiguous breaking changes requiring explicit rejection (`Document 10` §14).
+9. **Evidence Locations:** System architecture and graph-transformation pipeline (`Sects. 3–4`, pp. 5–18); formal conflict/dependency sorting (`Sect. 3.4`, `Table 2`, pp. 12–15; quoted user-order remark on `p. 14`); MediaWiki empirical evaluation and manual-intervention boundary (`Sect. 5`, pp. 18–23; `p. 22`).
+10. **Verification Status:** `FULL TEXT VERIFIED` (publisher OnlineFirst PDF); `ELIGIBLE` (2025 Springer journal; record final print volume/issue/page metadata if assigned before thesis submission).
 
-## 9. Foundational References
+---
 
-Foundational references are maintained separately from the required recent academic papers.
+### P17 — Cabral et al. (2023)
+
+1. **Complete Reference:** João Vitor Lopes Cabral, Viviana Elizabeth Romero Noguera, Ricardo Rodrigues Ciferri, and Daniel Lucrédio (2023). "Enabling schema-independent data retrieval queries in MongoDB." *Information Systems*, Vol. 114, Article `102165` (available online 1 February 2023; issue year 2023), 17 pp. DOI: `https://doi.org/10.1016/j.is.2023.102165`. Peer-reviewed journal. Local PDF: `p17-Schema-Independent MongoDB Queries — Publisher.pdf` (17 pp., publisher PDF). *(Resolving earlier uncertainty: the local file is the full 17-page publisher PDF, not an abstract-only preview.)*
+2. **Research Problem:** Allowing applications to express conceptual ER-algebra queries independent of whether MongoDB stores entities embedded, referenced, or across evolving document layouts.
+3. **Existing Methodology:** Compiles Entity-Relationship algebra retrieval expressions (`Sect. 2.4`, `Algorithm 1`, pp. 8–9) into native MongoDB JavaScript aggregation queries (`aggregate`, `$lookup`, `$unwind`, `$group`, `$project`) tailored to explicit conceptual-to-physical mappings.
+4. **Main Findings:** Benchmarked over a 150K-product YCSB dataset across 20 queries and 5 structural mappings (68 test cases x 2,000 executions, `Sect. 3`, pp. 9–14), observing up to 5.11x indexed retrieval speedup over naively mapped baselines and validating query output equality via C# `Json.NET` (`Sect. 3.1`, p. 11).
+5. **Limitations:** Explicitly **excludes create, update, and delete (`CUD`) operations and physical data migration (`Sect. 1`, p. 3)**; leaves query command reordering and execution-plan optimization as future work (`Sect. 2.4`, p. 9; `Sect. 5`, p. 16); and uses `Json.NET` structural equality that ignores attribute ordering without preserving full BSON scalar distinctions needed for typed updates.
+6. **Research Relevance:** Situates our **eager write-side physical migration** optimizer cleanly as the complementary counterpart to **read-time query rewriting** over heterogeneous MongoDB schemas, while illuminating JSON vs. strict BSON equivalence criteria.
+7. **Relationship to Our Proposed Optimizer:** Supports MongoDB schema-evolution context and pipeline translation framing, but read-query retrieval timings and YCSB `aggregate()` results **cannot** be treated as evidence of `update_many` schema-migration execution performance.
+8. **Specific Applicable Techniques:** MongoDB aggregation compilation patterns; multi-mapping experimental baselines; explicit contrast between weak JSON comparison (`Json.NET`, `Sect. 3.1`, p. 11) and our recursive BSON-type-exact differential oracle (`Document 10` §3.3).
+9. **Evidence Locations:** `CUD`/migration exclusion scope (`Sect. 1`, p. 3); MongoDB compilation algorithm (`Sect. 2.4`, `Algorithm 1`, pp. 8–9); YCSB benchmark and `Json.NET` verification (`Sect. 3`, `Sect. 3.1`, pp. 9–14); optimization future work (`Sect. 5`, p. 16).
+10. **Verification Status:** `FULL TEXT VERIFIED` (17-page publisher PDF); `ELIGIBLE` (2023 peer-reviewed journal).
+
+---
+
+### P18 — Song et al. (2023)
+
+1. **Complete Reference:** Jiansen Song, Wensheng Dou, Ziyu Cui, Qianwang Dai, Wei Wang, Jun Wei, Hua Zhong, and Tao Huang (2023). "Testing Database Systems via Differential Query Execution." In *Proceedings of the 2023 IEEE/ACM 45th International Conference on Software Engineering (ICSE)*, pp. 2072–2084. DOI: `https://doi.org/10.1109/ICSE48619.2023.00175`. Peer-reviewed conference. Local PDF: `p18-Differential Query Execution.pdf` (13 pp., conference manuscript matched to IEEE/ACM ICSE 2023 publication record; PDF itself omits proceedings header/DOI).
+2. **Research Problem:** Detecting silent logic and state-corruption bugs in `UPDATE` and `DELETE` database statements that escape `SELECT`-only test oracles (`PQS`, `NoREC`, `TLP`).
+3. **Existing Methodology:** Proposes Differential Query Execution (`DQE`, `Sect. III`, pp. 3–6), running matched query triples `<Q_sel, Q_up, Q_del>` sharing predicate `phi` with UUID `rowId` and `updated` instrumentation (`Sects. III-B, III-D`, pp. 4–6) to compare actual mutated database states across SQL engines.
+4. **Main Findings:** Discovered 50 unique bugs across SQL systems (41 confirmed, 20 specifically in `UPDATE` and `DELETE`, `Sect. IV-B`, `Tables III–IV`, pp. 7–8) missed by read-only oracles, and explicitly noted the methodology's applicability to MongoDB `find()`, `update()`, and `remove()` (`Sect. I`, p. 2; `Sect. V`, p. 11).
+5. **Limitations:** Designed for black-box relational DBMS bug finding under a shared predicate rather than validating schema-evolution sequences or `RENAME`/`CAST`/default-type preservation across sequential vs. fused MongoDB update pipelines.
+6. **Research Relevance:** Provides direct methodological justification for comparing **actual persisted database contents** (`Document 08` §20) rather than trusting `explain()` plans, command counts, or `nModified` counters alone.
+7. **Relationship to Our Proposed Optimizer:** Methodological foundation for our post-execution database differential oracle (`B1` vs. `B2/C1–C4/P1`); `DQE` does **not** directly establish semantic correctness of our SCO scheduler or consolidation rules.
+8. **Specific Applicable Techniques:** Mutation-state differential testing (`Q_up` state checks vs. structural metadata); identifier-anchored row/document correlation (`_id` correspondence in `Document 10` §3.3).
+9. **Evidence Locations:** MongoDB extension note (`Sect. I`, p. 2; `Sect. V`, p. 11); `DQE` oracle formulation and instrumentation (`Sect. III`, pp. 3–6); `UPDATE`/`DELETE` empirical bug findings (`Sect. IV-B`, `Tables III–IV`, pp. 7–8).
+10. **Verification Status:** `FULL TEXT VERIFIED (Conference manuscript matched to IEEE/ACM ICSE 2023 DOI)`; `ELIGIBLE` (2023 flagship SE peer-reviewed conference).
+
+---
+
+### P19 — Llano-Rios, Khalefa and Badia (2025)
+
+1. **Complete Reference:** Tomas Llano-Rios, Mohamed Khalefa, and Antonio Badia (2025). "A JSON document algebra for query optimization." *Information Systems*, Vol. 132, Article `102537` (available online 19 March 2025; issue year 2025), 36 pp. DOI: `https://doi.org/10.1016/j.is.2025.102537`. Peer-reviewed journal. Local PDF: `p19-JSON Document Algebra.pdf` (36 pp., publisher PDF). *(Uses the consolidated 2025 journal publication rather than duplicating its earlier workshop paper.)*
+2. **Research Problem:** Establishing a formal closed algebraic foundation and rewrite equivalence identities for nested JSON document query optimization.
+3. **Existing Methodology:** Defines a three-level formal JSON algebra over collections, documents, and embedded structures (`Sect. 4`, pp. 6–13) with 57 equivalence lemmas (`Sect. 5`, `Lemmas 5.2–5.58`, pp. 13–22), plus MongoDB `$lookup`/`$unwind` logical plan rewriting examples (`Sect. 6`, `Fig. 3`, pp. 25–26).
+4. **Main Findings:** Establishes sound algebraic identities under formal weak equality (`Def. 3.8`, pp. 4–5, which ignores JSON array ordering), while explicitly noting (`Sect. 8`, p. 27) that cost models and full implementation remain future work.
+5. **Limitations:** Explicitly models **read queries and multiset JSON collections** without MongoDB `update_many` write semantics, `CAST`/default type validation, or BSON binary scalar rules; its *weak equality* ignores JSON array order, whereas BSON arrays are ordered (`Document 10` §3.3).
+6. **Research Relevance:** Provides rigorous document-algebra vocabulary for structural manipulation of key-value documents and clearly delineates where formal read-algebra assumptions diverge from BSON update contracts.
+7. **Relationship to Our Proposed Optimizer:** Shapes our formal distinction between unordered **top-level document field order** and strictly preserved **nested-document key order / array order / BSON scalar types** (`Document 10` §§3.2–3.3). Algebraic lemmas on JSON read expressions do **not** automatically prove our `$set`/`$unset`/`$convert` write-stage merging rules (`Document 10` §§13, 15).
+8. **Specific Applicable Techniques:** Explicit formal definition of document equivalence modulo structural conventions (`Def. 3.8` contrast); precise separation of logical rewrite validity from physical execution cost (`Sect. 8`, p. 27).
+9. **Evidence Locations:** Weak document equality (`Def. 3.8`, pp. 4–5); three-level algebra (`Sect. 4`, pp. 6–13); 57 algebraic lemmas (`Sect. 5`, `Lemmas 5.2–5.58`, pp. 13–22); MongoDB translation illustrations (`Sect. 6`, `Fig. 3`, pp. 25–26); missing cost model/implementation (`Sect. 8`, p. 27).
+10. **Verification Status:** `FULL TEXT VERIFIED` (publisher PDF); `ELIGIBLE` (2025 peer-reviewed journal).
+
+---
+
+### P20 — Ba and Rigger (2024)
+
+1. **Complete Reference:** Jinsheng Ba and Manuel Rigger (2024). "Keep It Simple: Testing Databases via Differential Query Plans." *Proceedings of the ACM on Management of Data (`PACMMOD` / SIGMOD)*, Vol. 2, No. 3, Article `188` (June 2024), 26 pp. DOI: `https://doi.org/10.1145/3654991`. Peer-reviewed journal/conference (`PACMMOD`). Local PDF: `p20- Differential Query Plans.pdf` (26 pp., publisher ACM PDF).
+2. **Research Problem:** Verifying semantic equivalence across alternative optimizer-generated execution plans and testing whether simple methods rival complex alternatives.
+3. **Existing Methodology:** Introduces Differential Query Plans (`DQP`, `Sects. 3–4`, pp. 7–11), forcing distinct physical plans via query hints and system settings (<100 LOC per DBMS), applying structural plan normalization (`Sect. 5 Q.5`, p. 18), and checking non-deterministic ambiguities (`Algorithm 1`, p. 10).
+4. **Main Findings:** Reproduced 14 of 15 unique `TQS` bugs and uncovered 26 new unique bugs (21 logic bugs, 17 missed by `NoREC`/`TLP`, `Sect. 5`, pp. 11–17). Crucially articulates an explicit Occam's-razor engineering principle (`Sects. 1 & 6`, pp. 1, 20): *"a simple approach with limited novelty can be as effective as a complex, conceptually appealing approach."*
+5. **Limitations:** Validates alternative read-query optimizer plans rather than external schema-evolution migration schedules (`Document 10`), and cannot serve as a migration optimization algorithm itself.
+6. **Research Relevance:** Directly reinforces two pillars of our experimental design: (a) differential plan verification across `B1–P1` under unambiguous deterministic inputs (`Algorithm 1` parallel), and (b) unbiased hypothesis testing between complex `full-DAG P1` and simpler `C4` / `prefix-ready P1`.
+7. **Relationship to Our Proposed Optimizer:** Methodological anchor for testing alternative plan generators (`B1`, `B2`, `C1–C4`, `P1`) cleanly from identical initial states and preserving the empirical selection rule (`Document 07` §21, `Document 08` §29, `Document 10` §20) without forcing `P1` to win.
+8. **Specific Applicable Techniques:** Cross-plan differential equivalence oracle (`Sects. 3–4`); deterministic ambiguity elimination (`Algorithm 1`, p. 10); Occam's-razor baseline evaluation principle (`Sects. 1 & 6`, pp. 1, 20).
+9. **Evidence Locations:** Occam's-razor thesis (`Sect. 1`, p. 1; `Sect. 6`, p. 20); `DQP` methodology and ambiguity check (`Sects. 3–4`, `Algorithm 1`, pp. 7–11); empirical evaluation and plan normalization (`Sect. 5`, `Q.5`, pp. 11–18).
+10. **Verification Status:** `FULL TEXT VERIFIED` (publisher ACM PDF); `ELIGIBLE` (2024 peer-reviewed `PACMMOD`).
+
+## 9. Consolidated Literature Review Matrix (P01–P20)
+
+| ID | Reference | Problem Statement | Algorithm / Methodology | Key Findings | Limitations | Research Application | Verification & Eligibility Status |
+|---|---|---|---|---|---|---|---|
+| `P01` | Hernández Chillón et al. (2024), *IEEE TKDE* 36(7):2774–2789 | Generic multi-model NoSQL & relational schema evolution | `U-Schema` + `Athena` + `Orion` (`bulkWrite` & `updateMany`) + Alloy validation | Validated SCOs across 5 DBMSs; `Sect. IX` proposes SCO dependency reordering/stacking | No field-level SCO dependency DAG or pipeline stage consolidator found in inspected snapshot | Base paper; SCO semantics; adapted `B2` baseline | `FULL TEXT VERIFIED`; `ELIGIBLE` (supervisor base-paper sign-off tracked separately) |
+| `P02` | Suárez-Otero et al. (2025), *Inf. Softw. Technol.* 187:`107834` | Automated data migration for evolving column-family schemas | `MoDEvo`: M2M (`Algs. 1–4`) + M2T (`Alg. 5`) CQL migration & relational oracle | 20/22 evolutions executable; impossible key-migration filtering (`Sect. 4.5.1`) | Cassandra tables only; excludes type casts (`Sect. 5.4`) and runtime optimization (`Sect. 7`) | Static feasibility validation; independent oracle design | `FULL TEXT VERIFIED`; `ELIGIBLE` |
+| `P03` | Fedushko et al. (2024), *Data Knowl. Eng.* 154:`102369` | Selecting NoSQL document data migration timing strategy | Decision tree + linear score `0.57(1-N)+0.43L` across 5 strategies | Analytical C# illustration (`~40%` data reduction claim, `N=0.5*`) | `No data used` (`p. 10`); purely analytical, not live MongoDB benchmarks or fusion | Migration strategy context; avoiding non-empirical speed claims | `FULL TEXT VERIFIED`; `ELIGIBLE` |
+| `P04` | Hillenbrand et al. (2022; online Apr 2021), *Distrib. Parallel Databases* 40(1):5–25 | Workload-adaptive NoSQL migration cost/latency trade-offs | `Darwin` + `MigCast` cost advisor (USD `0.2`/1M I/O) & 4 adaptive policies | Eager/lazy/adaptive crossover points across cloud cost & latency metrics | Optimizes *when* to migrate, not compile-time MongoDB pipeline consolidation | Cost-aware trade-offs (`RQ6`); no universal winner assumption | `FULL TEXT VERIFIED`; `PUBLICATION ELIGIBILITY PENDING` (online Apr 2021 vs issue 2022) |
+| `P05` | Tu et al. (2022), *IEEE BigData*, pp. 252–261 | Batching concurrent SQL queries to cut redundant work | `PsiDB`: `psi`-outerjoin merging + *weak equivalence* + 5 rewrite rules | Up to 36x speedup on TPC-H Level-I SQL Server evaluation (`Sect. V`) | Relational `SPJ` read queries only; PMC Author MS copy locally stored | Conceptual batching precedent; explicit equivalence relation framing | `FULL TEXT VERIFIED (PMC Author MS)`; `ELIGIBLE` |
+| `P06` | Jiang et al. (2023), *USENIX OSDI '23*, pp. 397–418 | Detecting transactional logic bugs across schedules | `TxCheck`: statement-level `SDG(H)` (7 dependency types) + topological oracle (`Thm. 1`) | Avoided ~1/3 spurious cycles (6/19 bugs) via statement vs. tx granularity | Concurrent SQL isolation testing, not deterministic MongoDB updates | Fine-grained dependency graph; randomized topological oracle (`§20`) | `FULL TEXT VERIFIED`; `ELIGIBLE` |
+| `P07` | Wang et al. (2023), *IEEE ICDE*, pp. 1734–1746 | Exhaustive sound reordering of null-intolerant SQL joins | `CJR` compensation (`beta, lambda, tau`), 19 reorder + 24 pull-up rules | Up to 12.32x PostgreSQL speedup over JOB and TPC-H (`Sect. V`) | Relational read outerjoins only; author manuscript copy | Semantic precondition guards & null-handling discipline | `FULL TEXT VERIFIED (Author MS)`; `ELIGIBLE` |
+| `P08` | Wagner et al. (2024), *IEEE ICDE*, pp. 462–474 | Bridging JIT query compilation & vectorized execution | `InkFuse` suboperator IR, Enumeration Invariant & dynamic engine switching | Shows JIT fusion vs. pre-compiled vectorization overhead crossover (`Sect. VII`) | Internal query-engine compilation, not external PyMongo updates | Optimization overhead vs. steady-state fusion benefit (`RQ5–RQ6`) | `FULL TEXT VERIFIED (Author MS)`; `ELIGIBLE` |
+| `P09` | Gurumurthy et al. (2026; online 2024), *Inf. Syst. Front.* 28:941–956 | Shared sub-expression & materialized view reuse in MQO | Hybrid `SSE + MVR` in Apache Calcite + PostgreSQL (320 TPC-H SF5 queries) | Up to 2x gain at high reuse, **~25% slowdown** at low derivability (`Sect. 7.2.2`) | Relational read MQO; not MongoDB write updates | Empirical warning on planner overhead exceeding reuse benefit | `FULL TEXT VERIFIED`; `ELIGIBLE` (2024 online & 2026 issue both recent) |
+| `P10` | Zhou et al. (2022), *IEEE ICDE*, pp. 2735–2748 | Symbolic verification of SQL equivalence under bag semantics | `SPES`: Cardinal equivalence + QPSR bijective Z3 proof (`Theorem 1`) | Proved 95/232 Calcite pairs (~3x faster than EQUITAS) | SQL read queries; local file is `arXiv:2004.00481v2` (1 Jan 2021) preprint | Bag/exact-multiset discipline; abstract vs. concrete proof split | `FULL TEXT VERIFIED (PREPRINT COPY)` — retrieve ICDE PDF; `ELIGIBLE` |
+| `P11` | Gallinucci et al. (2026), *Inf. Syst.* 140:`102743` | Long-term NoSQL schema refactoring cost & scheduling | SkyServer 20-yr study + **Migration Lattice `L=[N,E]` (`Sect. 8`) & WSPT `HEU`** | `HEU` shrinks `EXH` hours to ms on 12 real + 24 synthetic migration DAGs | Schedules coarse population queries for workload timing, not intra-script SCO fusion | Closest NoSQL scheduling contrast (`C4`/`HEU` vs. `P1`/`EXH` design) | `FULL TEXT VERIFIED`; `ELIGIBLE` |
+| `P12` | Fernández-Candel et al. (2026), *J. Syst. Softw.* 236:`112787` | Automated NoSQL schema extraction & code refactoring | JS AST -> CFG -> `DOS` -> `U-Schema` -> Orion `COPY` plan generation | Automates join-removal & duplication discovery across Node.js/MongoDB apps | Front-end refactoring detection (`COPY`), not SCO dependency scheduling/fusion | U-Schema/Orion ecosystem contrast (`Document 07`) | `FULL TEXT VERIFIED`; `ELIGIBLE` |
+| `P13` | Ivanov (2026), *Information* 17(5):`488` | MongoDB aggregation query optimization across versions/scales | Empirical 9 read patterns (`6.0.3` vs `8.2.5`, 50K–250K docs, 20 runs, medians) | `IXSCAN` bias (`T7`), SBE differences, `+23%` `$match+$project` regression (`Table 12`) | **Read queries only**, not `update_many` pipelines; minor `Table 6` label typo | Warm-up/median/CV rigor (`Document 08`); version pinning (`8.0.38`) | `FULL TEXT VERIFIED`; `ELIGIBLE` (MDPI OA journal) |
+| `P14` | Liu et al. (2024), *PACMMOD* 2(6):`248` | Cost-based pipelined scheduling for general dataflow DAGs | `Pasta` DAG region plans + `CHN/CLE/ESP` pruning (6,148 KNIME + Texera) | >99% materialization reduction; `GTD` cuts planning overhead (`64–166 ms` avg) | General analytical DAG operators, not BSON schema changes | DAG scheduling overhead benchmarking (`Document 08` §21.1) | `FULL TEXT VERIFIED`; `ELIGIBLE` |
+| `P15` | Brahmia et al. (2024), *Computing Open* 2:`2430001` | Comprehensive multi-model schema evolution survey | Systematic survey across Rel/OO/XML/NoSQL (`Sects. 1–7`, 6 criteria) | Traces prior sequence reduction (`CoDEX`, `ROfEL`, `Cavalieri`, `Claypool`, `Desanti`, `F01`) | Secondary review evidence; primary cited composition studies not fetched locally | Novelty scoping (`Document 07` §16); primary follow-up roadmap | `FULL TEXT VERIFIED`; `PUBLICATION ELIGIBILITY PENDING` (review article) |
+| `P16` | Eckwert et al. (2025), *SoSyM* OnlineFirst (`26 Nov 2025`) | Model-driven relational SQL schema evolution | EMF/SiLift/ATL + **Henshin 6-reason conflict/dependency sort (`Sect. 3.4`)** + Xtend | Sorts 125 MediaWiki edits into 402 LOC MySQL DDL in 15 ms (reorders user sequence) | **Relational DDL only**; model-diff order vs. script-preserving MongoDB pipeline fusion | Competing prior-art boundary (`C1`, `C4` in `Document 07`) | `FULL TEXT VERIFIED`; `ELIGIBLE` |
+| `P17` | Cabral et al. (2023), *Inf. Syst.* 114:`102165` | Schema-independent MongoDB retrieval across layouts | Compiles ER-algebra queries to JS `aggregate` (`Alg. 1`), 150K YCSB + `Json.NET` | Up to 5.11x indexed read speedup (`Sect. 3`); read-only structural mapping | **Excludes `CUD`/migration (`Sect. 1, p. 3`)**; `Json.NET` ignores field order | Complementary read-side context; strict BSON vs. `Json.NET` oracle | `FULL TEXT VERIFIED`; `ELIGIBLE` |
+| `P18` | Song et al. (2023), *IEEE/ACM ICSE*, pp. 2072–2084 | Testing DBMS `UPDATE`/`DELETE` correctness bugs | `DQE` `<Q_sel, Q_up, Q_del>` differential execution with UUID `rowId` tracking | Found 50 unique bugs (20 in `UPDATE`/`DELETE`) missed by `SELECT`-only oracles | Relational SQL bug hunting, not schema-evolution optimization | Justifies post-execution DB state oracle (`§20`) vs. `explain()` | `FULL TEXT VERIFIED (Conference MS)`; `ELIGIBLE` |
+| `P19` | Llano-Rios et al. (2025), *Inf. Syst.* 132:`102537` | Closed algebraic rewriting for JSON query optimization | 3-level JSON algebra + 57 equivalence lemmas (`Sects. 4–5`), MongoDB `$lookup` | Sound JSON read-algebra rewrites modulo weak array-order equality (`Def. 3.8`) | Read-only multiset semantics; cost model & implementation omitted (`Sect. 8`) | Strict array/nested BSON vs. weak JSON equality (`Document 10` §3.3) | `FULL TEXT VERIFIED`; `ELIGIBLE` |
+| `P20` | Ba & Rigger (2024), *PACMMOD* 2(3):`188` | Testing DBMS optimizer correctness & simple-baseline parity | `DQP`: hints-forced alternative plans (<100 LOC/DBMS), ambiguity filter (`Alg. 1`) | Found 26 new bugs; *"simple approach... can be as effective as complex"* (`Sects. 1, 6`) | Read-plan differential testing, not a migration algorithm itself | Differential cross-plan checking (`B1–P1`); `C4` vs `P1` Occam fairness | `FULL TEXT VERIFIED`; `ELIGIBLE` |
+
+## 10. Foundational References (F01–F03)
+
+Foundational references are maintained strictly separately from the 20-candidate core academic list (`P01–P20`) and are not counted as substitutes for recent papers.
 
 ### F01
 
-Klettke et al. (2016), NoSQL Schema Evolution and Big Data Migration at Scale.
+**Bibliographic Record (Verified via Primary Cross-Citations `P01 [32]`, `P11 [39]`, `P15 [156]`):** Meike Klettke, Uta Störl, Manuel Shenavai, and Stefanie Scherzinger (2016). "NoSQL Schema Evolution and Big Data Migration at Scale." In *Proceedings of the 2016 IEEE International Conference on Big Data (Big Data)*, pp. 2764–2774. DOI: `https://doi.org/10.1109/BigData.2016.7840924`.
 
-Relevant to earlier NoSQL schema evolution and migration-operation composition approaches.
+**Role:** Historical foundation for lazy/eager NoSQL schema evolution, MongoDB migration chains, and earlier lazy migration-operation composition (`P15 [156]`, p. 31). **Local PDF:** Not stored locally in `C:\DBMS\paper`; verified from consistent bibliographic citations in `P01`, `P11`, and `P15`.
 
-### F02 and F03
+### F02 and F03 (Historical Placeholder Records — Unverified Locally)
 
-Retain the bibliographic details and research annotations established in the previous document version.
+No specific earlier version of `Document 06` containing concrete bibliographic entries for `F02` and `F03`, and no *SEG2102* rubric specifying them, exists in the `C:\DBMS` workspace or Git history (`9b4c34b` already holds placeholder text only). In accordance with evidence preservation discipline, unverified authors, titles, or DOIs are **not** fabricated here. If the project supervisor or earlier offline notes designate two additional foundational works for `F02` and `F03`, they should be supplied explicitly from primary sources before final thesis compilation.
 
-These references support historical and theoretical foundations and must not be counted toward the recent-paper requirement unless explicitly permitted.
+## 11. Literature Synthesis (Four Themes)
 
-## 10. Literature Synthesis
+*Preserving internal research identifiers `P01–P20` throughout; numbering reflects shortlist provenance rather than final IEEE bibliography citation order.*
 
-### Batch 1 — Research Foundation
+### Theme 1 — Schema Evolution and Data Migration (`P01, P02, P03, P04, P11, P12, P15, P16, P17`)
 
-Existing research establishes schema evolution languages, migration architectures, logical schema representation and multiple migration execution strategies.
+Together, these nine papers span the evolution architecture, strategy, refactoring, and prior-art landscape:
 
-P01 provides the main research motivation, while P02–P04 establish related data migration approaches.
+- **Base Language & Unification (`P01, P12, F01`):** `Orion` (`P01`) establishes a database-independent SCO language (`ADD`, `DELETE`, `RENAME`, `CAST`, etc.) over `U-Schema`, executes sequential `bulkWrite` batches in MongoDB, and leaves dependency-aware reordering and stacking of same-collection SCOs as explicit open work (`P01` `Sect. IX`, p. 2788). `P12` extends `U-Schema`/`Orion` leftward into automated code analysis and `COPY`-based refactoring detection, while `P17` handles the read-only counterpart (translating conceptual queries across evolving MongoDB layouts while excluding updates and physical migration).
+- **Migration Strategies & Static Feasibility (`P02, P03, P04, P11`):** `P03` and `P04` show that migration policy selection (eager vs. lazy/self-adaptive) incurs workload-dependent trade-offs, whereas `P02` demonstrates static feasibility checks and normalized oracle testing for Cassandra migration scripts. `P11` advances incremental NoSQL refactoring into coarse **migration-query scheduling** (`Migration Lattice` + `HEU` heuristic), proving that simple greedy scheduling slashes DAG solver latency from hours to milliseconds, though at the collection-population query level rather than intra-script field-level SCO fusion.
+- **Compelling Prior-Art Boundaries (`P15, P16`):** Crucially, `P15` surfaces legacy XML/OO/DDL sequence reduction (`CoDEX`, `ROfEL`, `Cavalieri`, `Claypool`, `Desanti`) and `P16` (`EvolveDB`) demonstrates formal **six-reason conflict/dependency DAG reordering** for relational SQL DDL migrations (`Sect. 3.4`, `p. 14`). Consequently, our research must position itself precisely within **eager MongoDB physical migration**: coupling fine-grained intra-collection `RAW`/`WAR`/`WAW` + schema-precondition dependency analysis with `$set`/`$unset`/`$convert` aggregation update-pipeline stage consolidation and empirical overhead evaluation (`Document 07` §9 & §16).
 
-### Batch 2 — Optimization Techniques
+### Theme 2 — Optimization, Reordering and Fusion (`P05, P07, P08, P09, P14`)
 
-Existing database research demonstrates that dependency analysis, semantic reordering, operation fusion, shared computation and equivalence reasoning are established techniques.
+These five systems and optimization papers expose the fundamental trade-offs of algebraic combination and dependency scheduling:
 
-These papers provide methodological foundations but do not independently validate the proposed MongoDB migration optimizer.
+- **Reordering & Equivalence Disciplines (`P05, P07`):** Combining or commuting database operators is only valid under explicit preconditions (`P07` `CJR` rules over nulls; `P05` `PsiDB` *weak equivalence* rules). Because MongoDB BSON updates mutate live documents non-commutatively (e.g., `RENAME` missing-source preservation, `CAST` failure/type coercion, field deletion), conservative precondition guards are mandatory (`Document 10` §7).
+- **Fusion Overhead vs. Benefit (`P08, P09, P14`):** Operator fusion (`P08` `InkFuse`), shared sub-expression reuse (`P09` `SSE+MVR`), and DAG region scheduling (`P14` `Pasta`) demonstrate that structural consolidation can fail to yield net speedups—or actively slow execution (`P09` `~25%` slowdown at low derivability, `Sect. 7.2.2`)—when planning/compilation overhead outweighs runtime gains. This directly shapes `Document 08`'s separation of planner time vs. database execution time and honest `C4` vs. `P1` trade-off analysis.
 
-### Batch 3 — Direct Prior Art and Novelty Validation
+### Theme 3 — Correctness and Semantic Equivalence (`P06, P10, P18, P20`)
 
-Recent research establishes that automated NoSQL refactoring, migration scheduling, dependency-aware execution and MongoDB pipeline optimization are active research areas.
+These four verification papers govern our two-tier formal and experimental correctness pipeline:
 
-Consequently, the proposed contribution cannot rely solely on the introduction of a dependency graph or the combination of multiple operations.
+- **Dependency-Preserving Permutation Oracles (`P06, P10`):** `P06` (`TxCheck`) provides the `SDG(H)` statement-level dependency model (`Table 4`) and topological equivalence reasoning (`Theorem 1`), proving fine-grained dependencies prevent spurious cycles that coarse groupings invent. `P10` (`SPES`) underscores explicit formal specification of multiset/value semantics separately from abstract theorem statements vs. concrete runtime preconditions.
+- **Mutation & Cross-Plan Differential Verification (`P18, P20`):** `P18` (`DQE`) demonstrates why `UPDATE` bugs hide from read-only or metadata checks (`explain()`, `nModified`), motivating full post-execution collection comparison against sequential `B1`. `P20` (`DQP`) legitimizes cross-plan differential testing across all seven optimizer configurations (`B1–P1`), explicit ambiguity avoidance (`Algorithm 1`), and Occam's-razor methodological parity between complex (`P1`) and simple (`C4`) designs.
 
-The potential contribution must instead focus on:
+### Theme 4 — Document Algebra and MongoDB Performance (`P13, P19`)
 
-- SCO-specific dependency representation.
-- Semantic preservation of schema and document transformations.
-- Safe aggregation update-pipeline stage consolidation.
-- Comparative evaluation against simpler optimization strategies.
-- Measurement of actual execution benefits and optimizer overhead.
+These two MongoDB- and document-specific papers establish physical boundary conditions and experimental controls:
 
-The exact research gap remains provisional.
+- **JSON/BSON Structural Semantics (`P19`):** Formalizes nested JSON operators across 57 lemmas (`Sects. 4–5`), yet employs array-order-ignoring *weak equality* (`Def. 3.8`) and omits write updates and cost models (`Sect. 8`). Our specification (`Document 10` §3.3) deliberately preserves exact array order, embedded-document key order, and full scalar BSON fidelity while excluding only root BSON key order.
+- **Version-Pinned Empirical Hygiene (`P13`):** Demonstrates that MongoDB `6.0.3` vs. `8.2.5` pipeline optimizers rewrite query trees non-monotonically (`Sect. 3.1`, `Table 12`), yet evaluates only read-only `aggregate()` pipelines. Accordingly, MongoDB's internal consolidation behavior inside `update_many` aggregation pipelines remains an explicit unresolved research question (`Document 08` §26), requiring strict version pinning (`MongoDB 8.0.38`), warm-ups, repeated measurements, and actual wire telemetry (`CommandListener`).
 
-## 11. Relationship to Preliminary Implementation Findings
+## 12. Relationship to Preliminary Implementation Findings
 
-Phase 2.3 demonstrated the feasibility of translating supported SCOs into order-preserving aggregation update pipelines.
+1. **Phase 2.3** verified that supported MongoDB SCOs (`ADD ATTR`, `DELETE`, `RENAME`, `CAST ATTR`) can be translated into order-preserving aggregation update pipelines while isolating concrete failure/intermediate-state boundaries.
+2. **Phase 2.4** demonstrated that simple stable collection grouping + fusion (`C2`, named `G2` historically) already collapses per-collection update counts down to one `update_many` command per independent valid collection (within MongoDB document/pipeline/wire limits). Hence reducing update-operation count *alone* does not justify a complex dependency DAG.
+3. **Phase 2.5 + Independent Codex Audit (`Document 10`)** confirmed mathematically (`K1–K11` counterexamples and 800-case random DAG vs. prefix-ready probes) that:
+   - `C4` (simple rolling-barrier greedy policy) can achieve strictly fewer stages than `P1` on some schedules (`122` vs. `46` cases in a generator-specific structural sample, with `632` ties), so structural superiority cannot be assumed.
+   - Graph-free `prefix-ready P1` produces the exact same schedule as explicit full-DAG `P1` under a deterministic priority policy—making `P1`'s representation comparison (`explicit-DAG` vs. `prefix-ready`) a planner-only complexity question (`Document 08` §13), not two database algorithms.
+   - `RENAME` physical read-set symmetry (`{src, dst}`) and occurrence-index + original-snapshot verification (`K10`) must be implemented cleanly in Phase 3.1 before Phase 4 runtime evaluation tests whether stage consolidation improves execution time on live `MongoDB 8.0.38`.
 
-Phase 2.4 demonstrated that stable collection grouping combined with operation fusion can already achieve one update operation per targeted collection for supported, valid scripts that fit within MongoDB execution limits.
+## 13. Verification Register and Unresolved Audit Items
 
-A full dependency graph is therefore not inherently required to reduce update-operation counts within the current restricted scope.
+This register replaces earlier unexecuted Batch 4 search plans with verified inventory facts from `C:\DBMS\paper` and `C:\DBMS\research`.
 
-The remaining optimization opportunity concerns the ability to expose additional stage consolidation opportunities through dependency-preserving reordering.
+| Item | Local File / Source Status | Publication / Record Match | Full-Text Verification Status | Assessment Eligibility Status | Open Action / Unresolved Note |
+|---|---|---|---|---|---|
+| `P01` | `p01_Generic_Schema_Evolution_2024.pdf` (16 pp.) | *IEEE TKDE*, 36(7):2774–2789 (2024), DOI `10.1109/TKDE.2024.3362273` | `FULL TEXT VERIFIED` (publisher PDF) | `ELIGIBLE` | Record formal supervisor/lecturer approval of base paper |
+| `P02` | `p02_Data Migration for Column Family Database Evolution.pdf` (17 pp.) | *Inf. Softw. Technol.*, 187:`107834` (2025), DOI `10.1016/j.infsof.2025.107834` | `FULL TEXT VERIFIED` (publisher PDF) | `ELIGIBLE` | None |
+| `P03` | `p03-NoSQL Document Data Migration Strategy 2024.pdf` (11 pp.) | *Data Knowl. Eng.*, 154:`102369` (2024), DOI `10.1016/j.datak.2024.102369` | `FULL TEXT VERIFIED` (publisher PDF) | `ELIGIBLE` | Cite strictly as analytical model (`No data used`, p. 10) |
+| `P04` | `P04 — Self-Adapting Data Migration (2022).pdf` (21 pp.) | *Distrib. Parallel Databases*, 40(1):5–25 (issue 2022; online 30 Apr 2021), DOI `10.1007/s10619-021-07334-1` | `FULL TEXT VERIFIED` (publisher PDF) | `PUBLICATION ELIGIBILITY PENDING` | Confirm borderline Apr 2021 online-first vs. 2022 issue window with supervisor |
+| `P05` | `P05 — Multi-Query Optimization Revisited (2022).pdf` (28 pp.) | *IEEE BigData 2022*, pp. 252–261, DOI `10.1109/bigdata55660.2022.10020338` | `FULL TEXT VERIFIED` (PMC10460125 HHS Author MS) | `ELIGIBLE` | Optional: archive publisher IEEE proof if exact final page layout is needed |
+| `P06` | `P06 — Detecting Transactional Bugs...pdf` (22 pp.) | *USENIX OSDI '23*, pp. 397–418, URL `usenix.org/.../jiang`, Artifact DOI `10.5281/zenodo.7859034` | `FULL TEXT VERIFIED` (USENIX publisher PDF) | `ELIGIBLE` | None (USENIX conference paper has no paper DOI) |
+| `P07` | `P07 — Complete Join Reordering...pdf` (13 pp.) | *IEEE ICDE 2023*, pp. 1734–1746, DOI `10.1109/ICDE55515.2023.00136` | `FULL TEXT VERIFIED` (Author camera-ready MS) | `ELIGIBLE` | None |
+| `P08` | `P08—Incremental Fusion...pdf` (13 pp.) | *IEEE ICDE 2024*, pp. 462–474, DOI `10.1109/ICDE60146.2024.00042` | `FULL TEXT VERIFIED` (Author camera-ready MS) | `ELIGIBLE` | None |
+| `P09` | `P09 — Exploiting Shared Sub-Expression...pdf` (16 pp.) | *Inf. Syst. Front.*, 28:941–956 (online 25 Jun 2024; issue 2026), DOI `10.1007/s10796-024-10506-w` | `FULL TEXT VERIFIED` (publisher PDF) | `ELIGIBLE` | Date ambiguity resolved (`2024` & `2026` both within window) |
+| `P10` | `P10 — SPES A Symbolic Approach...pdf` (16 pp.) | *IEEE ICDE 2022*, pp. 2735–2748, DOI `10.1109/ICDE53745.2022.00250` | `FULL TEXT VERIFIED (PREPRINT COPY: arXiv:2004.00481v2, 1 Jan 2021)` | `ELIGIBLE` | Retrieve official IEEE ICDE 2022 publisher PDF before final thesis submission |
+| `P11` | `P11 — Gallinucci et al. (2026).pdf` (16 pp.) | *Inf. Syst.*, 140:`102743` (2026), DOI `10.1016/j.is.2026.102743` | `FULL TEXT VERIFIED` (publisher PDF) | `ELIGIBLE` | None |
+| `P12` | `P12 — Fernández-Candel et al. (2026).pdf` (19 pp.) | *J. Syst. Softw.*, 236:`112787` (2026), DOI `10.1016/j.jss.2026.112787` | `FULL TEXT VERIFIED` (publisher PDF) | `ELIGIBLE` | None |
+| `P13` | `P13 — Ivanov (2026).pdf` (28 pp.) | *Information*, 17(5):`488` (2026), DOI `10.3390/info17050488` | `FULL TEXT VERIFIED` (publisher PDF) | `ELIGIBLE` | Confirm MDPI open-access acceptability with supervisor if local rubric restricts OA venues |
+| `P14` | `P14 — Liu et al. (2024).pdf` (26 pp.) | *PACMMOD* 2(6):`248` (Dec 2024), DOI `10.1145/3698832` | `FULL TEXT VERIFIED` (ACM publisher PDF) | `ELIGIBLE` | None |
+| `P15` | `P15 — Brahmia et al. (2024).pdf` (54 pp.) | *Computing Open* 2:`2430001` (Jul 2024), DOI `10.1142/S2972370124300012` | `FULL TEXT VERIFIED` (publisher PDF) | `PUBLICATION ELIGIBILITY PENDING` | Confirm review-article eligibility with supervisor; fetch `[42, 74, 97, 98, 101]` primary composition works if cited directly |
+| `P16` | `p16-EvolveDB...pdf` (26 pp.) | *SoSyM* OnlineFirst (`26 Nov 2025`), DOI `10.1007/s10270-025-01341-x` | `FULL TEXT VERIFIED` (publisher OnlineFirst PDF) | `ELIGIBLE` | Check for final print vol/issue/pages before final submission |
+| `P17` | `p17-Schema-Independent MongoDB Queries — Publisher.pdf` (17 pp.) | *Inf. Syst.* 114:`102165` (2023), DOI `10.1016/j.is.2023.102165` | `FULL TEXT VERIFIED` (full 17-pp. publisher PDF) | `ELIGIBLE` | None (abstract-only concern resolved) |
+| `P18` | `p18-Differential Query Execution.pdf` (13 pp.) | *IEEE/ACM ICSE 2023*, pp. 2072–2084, DOI `10.1109/ICSE48619.2023.00175` | `FULL TEXT VERIFIED` (Conference MS matched to ICSE DOI) | `ELIGIBLE` | Optional: archive ICSE proceedings-stamped PDF |
+| `P19` | `p19-JSON Document Algebra.pdf` (36 pp.) | *Inf. Syst.* 132:`102537` (2025), DOI `10.1016/j.is.2025.102537` | `FULL TEXT VERIFIED` (publisher PDF) | `ELIGIBLE` | None (uses 2025 journal paper, no workshop duplicate) |
+| `P20` | `p20- Differential Query Plans.pdf` (26 pp.) | *PACMMOD* 2(3):`188` (Jun 2024), DOI `10.1145/3654991` | `FULL TEXT VERIFIED` (ACM publisher PDF) | `ELIGIBLE` | None |
+| `F01` | No local PDF (`C:\DBMS\paper`) | *IEEE BigData 2016*, pp. 2764–2774, DOI `10.1109/BigData.2016.7840924` | `METADATA VERIFIED ONLY` (via `P01/P11/P15` citations) | `SEPARATE FOUNDATIONAL REF` | Obtain PDF if direct textual quotes are needed later |
+| `F02–F03` | No prior doc version or local PDF | Unspecified placeholders carried from earlier Doc 06 | `FULL TEXT MISSING / UNVERIFIED PLACEHOLDERS` | `SEPARATE FOUNDATIONAL REF` | Confirm or assign explicitly from offline supervisor notes |
+| *SEG2102* | Not present in `C:\DBMS` | *SEG2102 Final Assessment May 2026* & marking criteria | `SOURCE MISSING FROM WORKSPACE` | N/A | Obtain assessment PDFs from course portal to close `P04`, `P13`, `P15` checks |
 
-Whether this produces meaningful runtime benefits remains unverified.
+**Consolidated Verification Counts (`P01–P20`):**
 
-## 12. Remaining Literature Review — Batch 4
-
-P16–P20 will focus on:
-
-1. Database performance benchmarking methodology.
-2. Reproducible experimental evaluation.
-3. Database testing and correctness validation.
-4. Optimization overhead and performance trade-offs.
-5. MongoDB execution behavior or relevant migration performance studies.
-
-Priority should also be given to additional direct prior art if the novelty investigation remains incomplete.
-
-## 13. Verification Requirements
-
-Before final academic writing:
-
-- Verify the original full text of each selected publication.
-- Confirm publication dates and assessment eligibility.
-- Confirm whether review articles satisfy the assessment requirements.
-- Verify author names, publication venues, DOI and page information.
-- Trace original studies referenced by P15 that address operation composition.
-- Compare the scheduling approaches described in P11 and P14 against the proposed algorithm.
-- Investigate MongoDB update-pipeline optimization behavior separately from ordinary aggregation-query optimization.
-- Remove or replace papers that fail the final selection criteria.
-- Avoid citing preliminary research summaries as primary academic evidence.
+- **Candidate Shortlist Size:** `20 / 20` (`P01–P20`), plus `3` separate foundational references (`F01–F03`).
+- **Missing Candidate Local PDFs:** `0 / 20` (`all 20 local PDFs located and inspected in full`).
+- **Copy Provenance Breakdown:** `15` publisher-typeset PDFs (`P01–P04, P06, P09, P11–P17, P19–P20`), `4` author/conference manuscripts matched cleanly to published DOIs (`P05, P07, P08, P18`), and `1` preprint copy matched to its ICDE 2022 record (`P10`, `arXiv:2004.00481v2`).
+- **Peer-Reviewed Assessment Eligibility:** `18 / 20` primary articles clear (subject to absent local SEG2102 rubric verification); `2 / 20` explicitly flagged `PUBLICATION ELIGIBILITY PENDING` (`P04` online April 2021 vs. issue 2022; `P15` peer-reviewed literature review). **No paper currently requires mandatory replacement**, though supervisor feedback or missing SEG2102 rules could trigger a replacement requirement specifically for `P04` or `P15` rather than silent substitution.
 
 ## 14. Current Status
 
-- P01–P05: Provisionally selected.
-- P06–P10: Provisionally selected.
-- P11–P15: Provisionally selected.
-- P16–P20: Pending.
-- Core literature selection progress: 15/20.
-- Additional foundational references: 3.
-- Final academic novelty: Not yet established.
-- Full-text and publication eligibility verification: In progress.
+- `P01–P20`: All 20 local candidate PDFs inspected in full; metadata, DOIs, section/page citations, and limitations reconciled against primary texts and publisher records.
+- Core candidate shortlist progress: **20 / 20 selected (`18` clear primary peer-reviewed articles, `2` pending supervisor eligibility confirmation [`P04`, `P15`], `1` local preprint requiring final IEEE proceedings PDF follow-up [`P10`])**.
+- Separate foundational references: `F01` verified bibliographically via cross-citations (`local PDF absent`); `F02–F03` retained explicitly as unverified placeholders (`prior source missing`).
+- Local workspace gap: `SEG2102 Final Assessment May 2026` and marking criteria absent from `C:\DBMS`.
+- Research novelty status: Provisionally refined against `P11`, `P12`, `P15`, and `P16` (`Document 07` v4.0), pending Phase 3.1 implementation and Phase 4 empirical evaluation.
 
 ## 15. Conclusion
 
-The literature review provides a preliminary academic foundation for investigating dependency-aware schema migration optimization in MongoDB.
-
-The evidence also establishes the need to challenge the necessity of the proposed optimizer by comparing it against simpler alternatives.
-
-The next literature review batch will support experimental methodology while remaining open to additional prior-art investigation.
+With all 20 shortlisted academic articles inspected in full and reconciled against publisher records, the literature review establishes a rigorous, unbiased foundation across NoSQL schema evolution, optimization overhead, differential verification, document algebra, and MongoDB execution hygiene. Accurately acknowledging prior operation-reordering systems—most notably `EvolveDB` (`P16`) in relational DDL and `Gallinucci et al.` (`P11`) in coarse NoSQL migration scheduling—sharpens rather than weakens the research contribution: evaluating fine-grained MongoDB SCO dependency scheduling combined with `$set`/`$unset`/`$convert` aggregation update-pipeline consolidation against simpler baselines (`B1–C4`) using verified BSON semantics and empirical runtime measurement.

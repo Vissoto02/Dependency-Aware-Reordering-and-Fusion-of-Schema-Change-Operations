@@ -15,6 +15,7 @@ from typing import Any, Sequence
 from pymongo.database import Database
 from pymongo.errors import PyMongoError
 
+from .occurrences import IndexedOccurrence, build_indexed_occurrences
 from .operations import (
     AddAttrOp,
     CastAttrOp,
@@ -27,11 +28,13 @@ from .schema import (
     LogicalSchemaValidator,
     SchemaValidationError,
     UnsupportedOperationError,
+    validate_sco_scope,
 )
 from .types import (
     ORION_BSON_TYPE_CODES,
     get_cast_bson_type_code,
     resolve_add_default,
+    validate_cast_target_type,
 )
 
 
@@ -59,6 +62,7 @@ class FusionPlan:
     pipeline_stages: list[dict[str, Any]]
     upsert: bool
     update_operation_count: int = 1
+    original_occurrences: tuple[IndexedOccurrence, ...] = ()
     execution_note: str = (
         "Reduces individual MongoDB update_many operations from k to 1 in driver/command "
         "terms; physical collection scan behavior must be measured separately via MongoDB "
@@ -103,61 +107,11 @@ class FusionExecutionError(RuntimeError):
 
 def _validate_scope_without_schema(op: SchemaChangeOperation) -> None:
     """Validate structural/scope safety even when running raw (schema-less) probes."""
-    if not isinstance(op, (AddAttrOp, DeleteFeatureOp, RenameFeatureOp, CastAttrOp)):
-        raise FusionRejectionError(
-            f"Unsupported SCO type for pipeline fusion: {type(op).__name__}"
-        )
-    if op.for_all or op.collection == "*":
-        raise FusionRejectionError(
-            "Wildcard ('*') selectors are excluded from Phase 2.3 fusion."
-        )
-    if op.selector_variations:
-        raise FusionRejectionError(
-            "Variation-specific selectors are excluded from Phase 2.3 fusion."
-        )
-    if not op.collection or not isinstance(op.collection, str):
-        raise FusionRejectionError("Collection name must be a non-empty string.")
-
-    if isinstance(op, AddAttrOp):
-        names = [op.attribute]
-    elif isinstance(op, DeleteFeatureOp):
-        names = list(op.attributes)
-    elif isinstance(op, RenameFeatureOp):
-        if op.source_attribute == op.target_attribute:
-            raise FusionRejectionError(
-                f"Self-rename ({op.source_attribute!r} -> {op.target_attribute!r}) "
-                "cannot be translated safely: native $rename fails whereas pipeline "
-                "$set+$unset would delete the field."
-            )
-        names = [op.source_attribute, op.target_attribute]
-    elif isinstance(op, CastAttrOp):
-        names = list(op.attributes)
-    else:  # pragma: no cover - guarded above
-        names = []
-
-    if not names:
-        raise FusionRejectionError("Operation must target at least one attribute.")
-
-    if isinstance(op, (DeleteFeatureOp, CastAttrOp)) and len(set(names)) != len(names):
-        raise FusionRejectionError(
-            f"Duplicate attributes in single {type(op).__name__} target list: {names!r}"
-        )
-
-    for name in names:
-        if not name or not isinstance(name, str) or name.strip() != name:
-            raise FusionRejectionError(f"Invalid attribute name: {name!r}")
-        if "." in name:
-            raise FusionRejectionError(
-                f"Nested field paths are excluded from Phase 2.3 fusion: {name!r}"
-            )
-        if name == "_id":
-            raise FusionRejectionError(
-                "Modifying '_id' is excluded from Phase 2.3 fusion."
-            )
-        if name.startswith("$"):
-            raise FusionRejectionError(
-                f"Top-level attribute names starting with '$' are invalid: {name!r}"
-            )
+    validate_sco_scope(
+        op,
+        validation_error_cls=FusionRejectionError,
+        unsupported_error_cls=FusionRejectionError,
+    )
 
 
 def translate_sco_to_pipeline_stages(
@@ -209,11 +163,15 @@ def translate_sco_to_pipeline_stages(
 
     if isinstance(op, CastAttrOp):
         if allow_unverified_bson_codes:
-            if op.target_type not in ORION_BSON_TYPE_CODES:
+            try:
+                target_dt = validate_cast_target_type(op.target_type)
+            except ValueError as exc:
+                raise FusionRejectionError(str(exc)) from exc
+            if target_dt not in ORION_BSON_TYPE_CODES:
                 raise FusionRejectionError(
                     f"No Orion BSON code defined for {op.target_type!r}"
                 )
-            bson_code = ORION_BSON_TYPE_CODES[op.target_type]
+            bson_code = ORION_BSON_TYPE_CODES[target_dt]
         else:
             try:
                 bson_code = get_cast_bson_type_code(op.target_type)
@@ -232,7 +190,7 @@ def translate_sco_to_pipeline_stages(
 
 
 def build_fused_pipeline(
-    operations: Sequence[SchemaChangeOperation],
+    operations: Sequence[SchemaChangeOperation | IndexedOccurrence],
     *,
     initial_schema: LogicalSchema | None = None,
     validator: LogicalSchemaValidator | None = None,
@@ -250,56 +208,87 @@ def build_fused_pipeline(
     if not operations:
         raise FusionRejectionError("Cannot fuse an empty operation sequence.")
 
-    # Scope & single-collection check before translation
-    for op in operations:
-        _validate_scope_without_schema(op)
+    for item in operations:
+        if isinstance(item, IndexedOccurrence):
+            try:
+                op_to_check = item.to_operation()
+            except (TypeError, ValueError) as exc:
+                raise FusionRejectionError(
+                    f"Unsupported or invalid SCO sequence: {exc}"
+                ) from exc
+        else:
+            op_to_check = item
+        _validate_scope_without_schema(op_to_check)
 
-    collections = {op.collection for op in operations}
+    try:
+        indexed_inputs = build_indexed_occurrences(operations, validate_add_defaults=False)
+    except (TypeError, ValueError) as exc:
+        raise FusionRejectionError(f"Unsupported or invalid SCO sequence: {exc}") from exc
+
+    detached_ops = tuple(occ.to_operation() for occ in indexed_inputs)
+
+    collections = {op.collection for op in detached_ops}
     if len(collections) > 1:
         raise FusionRejectionError(
             f"Single-pipeline fusion requires operations targeting one collection, "
             f"got {sorted(collections)}."
         )
-    target_collection = operations[0].collection
+    target_collection = detached_ops[0].collection
 
     final_schema: LogicalSchema | None = None
     if initial_schema is not None:
         schema_validator = validator or LogicalSchemaValidator()
         try:
-            final_schema = schema_validator.validate_and_apply_sequence(
-                initial_schema, operations
+            validated_occurrences, final_schema = schema_validator.validate_and_snapshot_sequence(
+                initial_schema, indexed_inputs
             )
         except (SchemaValidationError, UnsupportedOperationError) as exc:
             raise FusionRejectionError(
                 f"Logical schema validation rejected fusion candidate: {exc}"
             ) from exc
+    else:
+        try:
+            validated_occurrences = build_indexed_occurrences(
+                indexed_inputs, validate_add_defaults=True
+            )
+        except (TypeError, ValueError) as exc:
+            raise FusionRejectionError(
+                f"Unsupported or invalid SCO default: {exc}"
+            ) from exc
 
     translations: list[OperationTranslation] = []
     stages: list[dict[str, Any]] = []
-    for idx, op in enumerate(operations):
+    for occ in validated_occurrences:
+        raw_op = occ.to_operation()
+        try:
+            exec_op = occ.to_execution_operation()
+        except (TypeError, ValueError) as exc:
+            raise FusionRejectionError(f"Invalid execution provenance: {exc}") from exc
         kind, op_stages = translate_sco_to_pipeline_stages(
-            op,
+            exec_op,
             allow_unverified_bson_codes=allow_unverified_bson_codes,
         )
         translations.append(
             OperationTranslation(
-                index=idx,
-                operation=op,
+                index=occ.original_index,
+                operation=raw_op,
                 operation_kind=kind,
                 stages=op_stages,
             )
         )
         stages.extend(op_stages)
 
-    upsert = len(operations) == 1 and isinstance(operations[0], AddAttrOp)
+    detached_final_ops = tuple(t.operation for t in translations)
+    upsert = len(detached_final_ops) == 1 and isinstance(detached_final_ops[0], AddAttrOp)
 
     plan = FusionPlan(
         collection=target_collection,
-        logical_operations=tuple(operations),
+        logical_operations=detached_final_ops,
         per_operation_translations=tuple(translations),
         pipeline_stages=stages,
         upsert=upsert,
         update_operation_count=1,
+        original_occurrences=validated_occurrences,
     )
     return plan, final_schema
 

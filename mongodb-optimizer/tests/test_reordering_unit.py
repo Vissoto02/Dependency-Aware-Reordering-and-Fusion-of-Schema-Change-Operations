@@ -48,7 +48,7 @@ def test_footprint_read_write_and_schema_sets() -> None:
     assert fp_del.required_existing_fields == frozenset({"a", "b"})
 
     fp_ren = compute_footprint(2, RenameFeatureOp("u", "src", "dst"))
-    assert fp_ren.read_set == frozenset({"src"})
+    assert fp_ren.read_set == frozenset({"src", "dst"})
     assert fp_ren.write_set == frozenset({"src", "dst"})
     assert fp_ren.created_fields == frozenset({"dst"})
     assert fp_ren.removed_fields == frozenset({"src"})
