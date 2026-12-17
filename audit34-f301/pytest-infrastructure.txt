@@ -1,0 +1,12 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.2, pytest-9.2.0, pluggy-1.7.0 -- C:\DBMS\mongodb-optimizer\.venv\Scripts\python.exe
+rootdir: C:\DBMS\mongodb-optimizer
+collecting ... collected 5 items
+
+tests/test_phase3_4b_infrastructure_unit.py::test_f1_workload_generator_reproducibility_all_families_density_and_bson_roundtrip PASSED [ 20%]
+tests/test_phase3_4b_infrastructure_unit.py::test_f2_wire_telemetry_listener_synthetic_events_partitioning_and_isolation PASSED [ 40%]
+tests/test_phase3_4b_infrastructure_unit.py::test_f3_f4_runner_config_ordering_and_p1_dag_trust_guards PASSED [ 60%]
+tests/test_phase3_4b_infrastructure_integration.py::test_f2_live_batch_splitting_write_errors_partial_bulk_preflight_zero_writes_and_explain PASSED [ 80%]
+tests/test_phase3_4b_infrastructure_integration.py::test_f3_f4_live_benchmark_runner_seven_configs_p1_isolation_artifacts_and_cleanup PASSED [100%]
+
+============================== 5 passed in 6.75s ==============================

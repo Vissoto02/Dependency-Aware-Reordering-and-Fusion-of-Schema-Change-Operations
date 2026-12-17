@@ -1,0 +1,44 @@
+{
+  "reconciled_utc": "2026-12-04T12:23:46.406538+00:00",
+  "phase3_freeze_hash_check": {
+    "verified": true,
+    "src_module_count": 16,
+    "benchmarks_module_count": 4,
+    "src_mismatches": {},
+    "benchmarks_mismatches": {}
+  },
+  "post_campaign_db_collections": [
+    "env_check"
+  ],
+  "database_clean": true,
+  "counts": {
+    "expected_workloads": 41,
+    "completed_workloads": 41,
+    "total_raw_observations": 2583,
+    "unique_run_ids": 2583,
+    "warmup_observations": 574,
+    "measured_observations": 2009,
+    "measured_correctness_verified": 2009,
+    "measured_matched_eligible": 2009,
+    "fallbacks": 0,
+    "unexpected_failures": 0,
+    "p1_comparisons_total": 369,
+    "p1_warmup_comparisons": 82,
+    "p1_measured_comparisons": 287,
+    "p1_equivalences_verified": 369,
+    "explain_reports": 287,
+    "verification_methods": {
+      "independent_and_b1_complete": 2009
+    }
+  },
+  "resources": {
+    "total_runner_wall_s": 10038.75,
+    "total_runner_wall_min": 167.31,
+    "total_dataset_bson_bytes": 53330832,
+    "total_dataset_bson_mb": 50.86,
+    "total_output_dir_bytes": 80981160,
+    "total_output_dir_mb": 77.23
+  },
+  "reconciliation_errors": [],
+  "all_reconciled_cleanly": true
+}

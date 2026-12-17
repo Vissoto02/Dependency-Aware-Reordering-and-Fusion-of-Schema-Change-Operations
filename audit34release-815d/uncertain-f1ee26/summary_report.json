@@ -1,0 +1,64 @@
+{
+  "experiment_id": "20261202T182943Z_020179",
+  "phase": "3.4R",
+  "experiment_status": "completed",
+  "abort_error": null,
+  "purpose": "Benchmark infrastructure & telemetry verification (NOT formal performance evaluation or winner selection)",
+  "counts": {
+    "total_raw_observations": 7,
+    "warmup_observations": 0,
+    "measured_observations": 7,
+    "warmup_unexpected_failures": 0,
+    "measured_unexpected_failures": 0,
+    "unexpected_failures": 0,
+    "unexpected_raw_failures": 0,
+    "measured_succeeded": 7,
+    "measured_correctness_verified": 7,
+    "measured_matched_eligible": 7,
+    "measured_matched_succeeded": 7,
+    "measured_matched_correctness_verified": 7,
+    "measured_partial_feasible": 0,
+    "measured_uncertain_static": 7,
+    "feasible_config_runs": 0,
+    "feasible_config_correctness_verified": 0,
+    "statically_infeasible_expected_failures": 0,
+    "pending_b1_observations": 0,
+    "failed_observations": 0,
+    "p1_planner_comparisons": 1,
+    "p1_equivalences_verified": 1,
+    "boundary_observations": 0,
+    "boundary_failures": 0,
+    "explain_diagnostic_reports": 0
+  },
+  "verdict": {
+    "passed": true,
+    "recommended_status": "completed",
+    "failures": []
+  },
+  "reconciled_feasibility": {
+    "uncertain": {
+      "static_feasibility_status": "uncertain_requires_execution",
+      "observed_feasibility_status": "feasible",
+      "reconciled_from_uncertain": true,
+      "observed_matched_comparison_eligible": true,
+      "observed_feasible_configs": [
+        "B1",
+        "B2",
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "P1"
+      ],
+      "observed_infeasible_configs": {},
+      "remaining_uncertain_configs": {},
+      "unexpected_config_failures": {}
+    }
+  },
+  "cleanup": {
+    "pre_existing_collections_preserved": true,
+    "pre_existing_sentinel_count": 0,
+    "stray_runner_collections": [],
+    "post_database_collections": []
+  }
+}

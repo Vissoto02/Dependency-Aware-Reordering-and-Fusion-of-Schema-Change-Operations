@@ -1,0 +1,281 @@
+{
+  "generated_utc": "2026-12-04T15:33:08.668049+00:00",
+  "protocol_authority": "Document 09 \u2014 Experimental Design v1.1 (results/phase_4_3_formal/document_09_v1_1_approved_pre_execution.mdown)",
+  "generating_scripts": {
+    "tables_and_stats": "scripts/analyze_formal_results.py",
+    "figures": "scripts/plot_formal_figures.py",
+    "analysis_dependencies": "requirements-analysis.txt"
+  },
+  "primary_filters_and_estimators": {
+    "confirmatory_row_filter": "is_warmup == False and matched_comparison_eligible == True and status == 'succeeded' and fallback_used == False and unexpected_failure == False",
+    "within_workload_location_spread": "Median and inclusive-quantile IQR (Q75 - Q25) over 7 measured repetitions per config; Mean and sample SD reported alongside",
+    "within_workload_paired_metrics": "ratio_of_medians = median(base)/median(opt); median_paired_speedup = median_r(base_r/opt_r); diff_ms = median_r(base_r - opt_r); relative = median_r((base_r - opt_r)/base_r)",
+    "three_seed_aggregation": "Median across 3 independent seed-level medians [min-max across seeds]; practical PASS iff |relative| >= 15.0%, |diff_ms| >= 25.0 ms, and 3/3 seeds agree on direction",
+    "single_instance_controls": "SF_K1_CTRL and SF_K2_CTRL summarized descriptively only (n=7 measured reps; 3-seed gate not applied)",
+    "excluded_from_confirmatory_tables": [
+      "Warm-up repetitions (574 observations; archived separately in warmup_vs_measured_diagnostics.csv and figS05)",
+      "Phase 4.1 pilot runs & isolated 100,000-doc check (results/phase_4_1_pilots/)",
+      "Phase 3.3 correctness suite & Phase 3.4R pytest runs (strictly segregated in Table 4)"
+    ]
+  },
+  "raw_input_sources": [
+    "results/phase_4_3_formal/formal_experiment_spec.json",
+    "results/phase_4_3_formal/campaign_index.json",
+    "results/phase_4_3_formal/reconciliation_report.json",
+    "results/phase_4_3_formal/campaign_execution_log.jsonl",
+    "results/phase_4_3_formal/study_{a..f}/*/raw_observations.{csv,json}",
+    "results/phase_4_3_formal/study_{a..f}/*/observations_journal.jsonl",
+    "results/phase_4_3_formal/study_{a..f}/*/p1_planner_observations.{csv,json}",
+    "results/phase_4_3_formal/study_{a..f}/*/p1_journal.jsonl",
+    "results/phase_4_3_formal/study_{a..f}/*/explain_diagnostics.json",
+    "results/phase_4_3_formal/study_{a..f}/*/environment_metadata.json",
+    "results/phase_4_3_formal/study_{a..f}/*/datasets/*.manifest.json"
+  ],
+  "audit_cross_check": {
+    "audit_dir": "C:\\DBMS\\audit43-99e6",
+    "verified": true,
+    "max_numeric_delta": 0.0,
+    "checked_tables": [
+      "verification.json",
+      "descriptive.csv (1,148 rows)",
+      "seed_comparisons.csv (1,722 rows)",
+      "condition_comparisons.csv (546 rows)",
+      "structure.csv (287 rows)",
+      "structural_comparisons.csv (861 rows)",
+      "planner_seeds.csv (41 rows)",
+      "planner_conditions.csv (15 rows)"
+    ]
+  },
+  "generated_tables": {
+    "table_01": [
+      "analysis/final_results/tables/table_01_configurations.csv",
+      "analysis/final_results/tables/table_01_configurations.md"
+    ],
+    "table_02": [
+      "analysis/final_results/tables/table_02_environment.csv",
+      "analysis/final_results/tables/table_02_environment.md"
+    ],
+    "table_03": [
+      "analysis/final_results/tables/table_03_workload_matrix_concise.csv",
+      "analysis/final_results/tables/table_03_workload_matrix_concise.md",
+      "analysis/final_results/tables/table_03_workload_matrix_full.csv"
+    ],
+    "table_04": [
+      "analysis/final_results/tables/table_04_correctness_verification.csv",
+      "analysis/final_results/tables/table_04_correctness_verification.md"
+    ],
+    "table_05": [
+      "analysis/final_results/tables/table_05_execution_and_e2e_latencies.csv",
+      "analysis/final_results/tables/table_05_execution_and_e2e_latencies.md"
+    ],
+    "table_06": [
+      "analysis/final_results/tables/table_06_structural_and_wire_telemetry.csv",
+      "analysis/final_results/tables/table_06_structural_and_wire_telemetry.md"
+    ],
+    "table_07": [
+      "analysis/final_results/tables/table_07_additional_stage_reduction.csv",
+      "analysis/final_results/tables/table_07_additional_stage_reduction.md"
+    ],
+    "table_08": [
+      "analysis/final_results/tables/table_08_practical_significance_matrix.csv",
+      "analysis/final_results/tables/table_08_practical_significance_matrix.md"
+    ],
+    "table_09": [
+      "analysis/final_results/tables/table_09_p1_planner_comparison.csv",
+      "analysis/final_results/tables/table_09_p1_planner_comparison.md"
+    ],
+    "table_10": [
+      "analysis/final_results/tables/table_10_study_f_reversal_controls.csv",
+      "analysis/final_results/tables/table_10_study_f_reversal_controls.md"
+    ],
+    "table_11": [
+      "analysis/final_results/tables/table_11_study_b_to_e_sensitivity.csv",
+      "analysis/final_results/tables/table_11_study_b_to_e_sensitivity.md"
+    ],
+    "table_12": [
+      "analysis/final_results/tables/table_12_threats_to_validity.csv",
+      "analysis/final_results/tables/table_12_threats_to_validity.md"
+    ]
+  },
+  "detailed_statistics_exports": [
+    "analysis/final_results/detailed_statistics/all_condition_pairwise_comparisons.csv",
+    "analysis/final_results/detailed_statistics/all_p1_planner_by_seed.csv",
+    "analysis/final_results/detailed_statistics/all_seed_pairwise_comparisons.csv",
+    "analysis/final_results/detailed_statistics/all_structural_metrics.csv",
+    "analysis/final_results/detailed_statistics/all_structural_pairwise.csv",
+    "analysis/final_results/detailed_statistics/all_workload_descriptive_stats.csv",
+    "analysis/final_results/detailed_statistics/campaign_chronology.csv",
+    "analysis/final_results/detailed_statistics/warmup_vs_measured_diagnostics.csv"
+  ],
+  "generated_figures": {
+    "fig01": {
+      "stem": "fig01_architecture_pipeline",
+      "ieee_column_format": "double",
+      "size_inches": [
+        8.6,
+        4.1
+      ],
+      "paths": {
+        "pdf": "analysis/final_results/figures/main/fig01_architecture_pipeline.pdf",
+        "svg": "analysis/final_results/figures/main/fig01_architecture_pipeline.svg",
+        "png": "analysis/final_results/figures/main/fig01_architecture_pipeline.png"
+      }
+    },
+    "fig02": {
+      "stem": "fig02_reordering_example_k2",
+      "ieee_column_format": "double",
+      "size_inches": [
+        8.8,
+        4.45
+      ],
+      "paths": {
+        "pdf": "analysis/final_results/figures/main/fig02_reordering_example_k2.pdf",
+        "svg": "analysis/final_results/figures/main/fig02_reordering_example_k2.svg",
+        "png": "analysis/final_results/figures/main/fig02_reordering_example_k2.png"
+      }
+    },
+    "fig03": {
+      "stem": "fig03_execution_latency_study_a",
+      "ieee_column_format": "double",
+      "size_inches": [
+        7.16,
+        3.65
+      ],
+      "paths": {
+        "pdf": "analysis/final_results/figures/main/fig03_execution_latency_study_a.pdf",
+        "svg": "analysis/final_results/figures/main/fig03_execution_latency_study_a.svg",
+        "png": "analysis/final_results/figures/main/fig03_execution_latency_study_a.png"
+      }
+    },
+    "fig04": {
+      "stem": "fig04_end_to_end_vs_execution",
+      "ieee_column_format": "double",
+      "size_inches": [
+        7.16,
+        4.15
+      ],
+      "paths": {
+        "pdf": "analysis/final_results/figures/main/fig04_end_to_end_vs_execution.pdf",
+        "svg": "analysis/final_results/figures/main/fig04_end_to_end_vs_execution.svg",
+        "png": "analysis/final_results/figures/main/fig04_end_to_end_vs_execution.png"
+      }
+    },
+    "fig05": {
+      "stem": "fig05_document_scalability_study_b",
+      "ieee_column_format": "double",
+      "size_inches": [
+        7.35,
+        3.4
+      ],
+      "paths": {
+        "pdf": "analysis/final_results/figures/main/fig05_document_scalability_study_b.pdf",
+        "svg": "analysis/final_results/figures/main/fig05_document_scalability_study_b.svg",
+        "png": "analysis/final_results/figures/main/fig05_document_scalability_study_b.png"
+      }
+    },
+    "fig06": {
+      "stem": "fig06_stage_consolidation_counts",
+      "ieee_column_format": "double",
+      "size_inches": [
+        7.35,
+        3.65
+      ],
+      "paths": {
+        "pdf": "analysis/final_results/figures/main/fig06_stage_consolidation_counts.pdf",
+        "svg": "analysis/final_results/figures/main/fig06_stage_consolidation_counts.svg",
+        "png": "analysis/final_results/figures/main/fig06_stage_consolidation_counts.png"
+      }
+    },
+    "fig07": {
+      "stem": "fig07_structural_vs_runtime_tradeoff",
+      "ieee_column_format": "double",
+      "size_inches": [
+        7.16,
+        3.6
+      ],
+      "paths": {
+        "pdf": "analysis/final_results/figures/main/fig07_structural_vs_runtime_tradeoff.pdf",
+        "svg": "analysis/final_results/figures/main/fig07_structural_vs_runtime_tradeoff.svg",
+        "png": "analysis/final_results/figures/main/fig07_structural_vs_runtime_tradeoff.png"
+      }
+    },
+    "fig08": {
+      "stem": "fig08_p1_planner_representation",
+      "ieee_column_format": "double",
+      "size_inches": [
+        7.35,
+        3.55
+      ],
+      "paths": {
+        "pdf": "analysis/final_results/figures/main/fig08_p1_planner_representation.pdf",
+        "svg": "analysis/final_results/figures/main/fig08_p1_planner_representation.svg",
+        "png": "analysis/final_results/figures/main/fig08_p1_planner_representation.png"
+      }
+    },
+    "figS01": {
+      "stem": "figS01_study_c_sco_sensitivity",
+      "ieee_column_format": "double",
+      "size_inches": [
+        7.35,
+        3.45
+      ],
+      "paths": {
+        "pdf": "analysis/final_results/figures/supplementary/figS01_study_c_sco_sensitivity.pdf",
+        "svg": "analysis/final_results/figures/supplementary/figS01_study_c_sco_sensitivity.svg",
+        "png": "analysis/final_results/figures/supplementary/figS01_study_c_sco_sensitivity.png"
+      }
+    },
+    "figS02": {
+      "stem": "figS02_study_d_collection_sensitivity",
+      "ieee_column_format": "double",
+      "size_inches": [
+        7.35,
+        3.45
+      ],
+      "paths": {
+        "pdf": "analysis/final_results/figures/supplementary/figS02_study_d_collection_sensitivity.pdf",
+        "svg": "analysis/final_results/figures/supplementary/figS02_study_d_collection_sensitivity.svg",
+        "png": "analysis/final_results/figures/supplementary/figS02_study_d_collection_sensitivity.png"
+      }
+    },
+    "figS03": {
+      "stem": "figS03_study_e_payload_width",
+      "ieee_column_format": "double",
+      "size_inches": [
+        7.35,
+        3.45
+      ],
+      "paths": {
+        "pdf": "analysis/final_results/figures/supplementary/figS03_study_e_payload_width.pdf",
+        "svg": "analysis/final_results/figures/supplementary/figS03_study_e_payload_width.svg",
+        "png": "analysis/final_results/figures/supplementary/figS03_study_e_payload_width.png"
+      }
+    },
+    "figS04": {
+      "stem": "figS04_study_f_reversal_controls",
+      "ieee_column_format": "double",
+      "size_inches": [
+        7.35,
+        3.25
+      ],
+      "paths": {
+        "pdf": "analysis/final_results/figures/supplementary/figS04_study_f_reversal_controls.pdf",
+        "svg": "analysis/final_results/figures/supplementary/figS04_study_f_reversal_controls.svg",
+        "png": "analysis/final_results/figures/supplementary/figS04_study_f_reversal_controls.png"
+      }
+    },
+    "figS05": {
+      "stem": "figS05_measurement_dispersion_and_warmups",
+      "ieee_column_format": "double",
+      "size_inches": [
+        7.16,
+        3.25
+      ],
+      "paths": {
+        "pdf": "analysis/final_results/figures/supplementary/figS05_measurement_dispersion_and_warmups.pdf",
+        "svg": "analysis/final_results/figures/supplementary/figS05_measurement_dispersion_and_warmups.svg",
+        "png": "analysis/final_results/figures/supplementary/figS05_measurement_dispersion_and_warmups.png"
+      }
+    }
+  }
+}

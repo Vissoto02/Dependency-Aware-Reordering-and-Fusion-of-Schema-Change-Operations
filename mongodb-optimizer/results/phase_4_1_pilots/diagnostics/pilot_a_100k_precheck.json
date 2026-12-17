@@ -1,0 +1,126 @@
+{
+  "workload_id": "PA_MIXED_100000",
+  "doc_count": 100000,
+  "generate_s": 70.3021,
+  "save_bson_s": 6.1471,
+  "bson_bytes": 31261749,
+  "indep_oracle_s": 3.9612,
+  "single_cycles": {
+    "B1": {
+      "restore_verify_s": 45.663,
+      "planning_time_ms": 25.5708,
+      "preflight_read_time_ms": 3.2582,
+      "execution_time_ms": 82910.6441,
+      "end_to_end_time_ms": 82939.4731,
+      "read_and_oracle_verify_s": 31.247,
+      "equivalent": true
+    },
+    "P1": {
+      "restore_verify_s": 49.7706,
+      "planning_time_ms": 50.3908,
+      "preflight_read_time_ms": 2.6183,
+      "execution_time_ms": 11558.1535,
+      "end_to_end_time_ms": 11611.1626,
+      "read_and_oracle_verify_s": 25.9653,
+      "equivalent": true
+    }
+  },
+  "estimated_full_7cfg_7rep_wall_s": 6136.73,
+  "peak_python_rss_mb": 519.3,
+  "min_host_avail_ram_mb": 734.27,
+  "safe_for_full_2w_5m_runner": false,
+  "snapshots": {
+    "start": {
+      "captured_utc": "2026-12-03T16:51:43.894358+00:00",
+      "host_total_ram_bytes": 16366272512,
+      "host_avail_ram_bytes": 939122688,
+      "host_avail_ram_gb": 0.8746,
+      "python_process": {
+        "rss_bytes": 42450944,
+        "peak_rss_bytes": 42987520,
+        "private_bytes": 32960512
+      },
+      "mongodb_mem": {
+        "resident_mb": 208,
+        "virtual_mb": 5317,
+        "bits": 64
+      }
+    },
+    "after_gen": {
+      "captured_utc": "2026-12-03T16:52:54.203006+00:00",
+      "host_total_ram_bytes": 16366272512,
+      "host_avail_ram_bytes": 1124884480,
+      "host_avail_ram_gb": 1.0476,
+      "python_process": {
+        "rss_bytes": 93872128,
+        "peak_rss_bytes": 544526336,
+        "private_bytes": 83206144
+      },
+      "mongodb_mem": {
+        "resident_mb": 198,
+        "virtual_mb": 5317,
+        "bits": 64
+      }
+    },
+    "after_bson": {
+      "captured_utc": "2026-12-03T16:53:00.356528+00:00",
+      "host_total_ram_bytes": 16366272512,
+      "host_avail_ram_bytes": 974479360,
+      "host_avail_ram_gb": 0.9076,
+      "python_process": {
+        "rss_bytes": 99676160,
+        "peak_rss_bytes": 544526336,
+        "private_bytes": 89919488
+      },
+      "mongodb_mem": {
+        "resident_mb": 198,
+        "virtual_mb": 5317,
+        "bits": 64
+      }
+    },
+    "after_retarget": {
+      "captured_utc": "2026-12-03T16:53:05.588303+00:00",
+      "host_total_ram_bytes": 16366272512,
+      "host_avail_ram_bytes": 805580800,
+      "host_avail_ram_gb": 0.7503,
+      "python_process": {
+        "rss_bytes": 297869312,
+        "peak_rss_bytes": 544526336,
+        "private_bytes": 288477184
+      },
+      "mongodb_mem": {
+        "resident_mb": 198,
+        "virtual_mb": 5317,
+        "bits": 64
+      }
+    },
+    "after_indep": {
+      "captured_utc": "2026-12-03T16:53:09.554927+00:00",
+      "host_total_ram_bytes": 16366272512,
+      "host_avail_ram_bytes": 769937408,
+      "host_avail_ram_gb": 0.7171,
+      "python_process": {
+        "rss_bytes": 419926016,
+        "peak_rss_bytes": 544526336,
+        "private_bytes": 411660288
+      },
+      "mongodb_mem": {
+        "resident_mb": 198,
+        "virtual_mb": 5317,
+        "bits": 64
+      }
+    },
+    "end": {
+      "captured_utc": "2026-12-03T16:57:18.001850+00:00",
+      "host_total_ram_bytes": 16366272512,
+      "host_avail_ram_bytes": 1351794688,
+      "host_avail_ram_gb": 1.259,
+      "python_process": {
+        "rss_bytes": 448729088,
+        "peak_rss_bytes": 942321664,
+        "private_bytes": 439705600
+      },
+      "mongodb_mem": null
+    }
+  }
+}

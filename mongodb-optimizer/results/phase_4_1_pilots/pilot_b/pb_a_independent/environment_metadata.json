@@ -1,0 +1,73 @@
+{
+  "experiment_id": "p41_pb_a_independent",
+  "captured_utc": "2026-12-03T16:58:00.276383+00:00",
+  "python_version": "3.13.2",
+  "pymongo_version": "4.20.2",
+  "mongodb_version": "8.0.38",
+  "mongodb_git_version": "b2f7afe3a6838999fd375c7a7ea678189f795568",
+  "os_platform": "Windows 11 (10.0.26300)",
+  "cpu_processor": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",
+  "cpu_logical_cores": 16,
+  "total_ram_bytes": 16366272512,
+  "available_ram_bytes": 1558450176,
+  "mongo_uri": "mongodb://127.0.0.1:27017",
+  "database_name": "sco_research_dev",
+  "write_concern_acknowledged": true,
+  "write_concern_document": {},
+  "read_preference_name": "Primary",
+  "server_limits": {
+    "maxBsonObjectSize": 16777216,
+    "maxMessageSizeBytes": 48000000,
+    "maxWriteBatchSize": 100000,
+    "documented_local_pipeline_stage_limit": 1000
+  },
+  "src_sha256": {
+    "__init__.py": "387F4C68F9BEE1E43352CA7BFB66DFCC58C6DEC0F74BFB6F451F72EC82470651",
+    "bson_equivalence.py": "B2887EC73985994B6B7126FE56E5EF9EDB14AFDEF4491B2FAA62328CE20E8253",
+    "dependency.py": "7D9B927E608554E3F32878DF12E2FB38F146A76662445A6FA3B59FE57E249BCC",
+    "execution_plans.py": "0BAE14730DC2A2E1B2BFF35B93E4708B0CB487C26B1294D993F74DC8077B15A8",
+    "executor.py": "9A9B0DB068CBBEF6E6A804590BFF142F577D2C00CE6BB6E14C2C2E6015D5E65E",
+    "feasibility_configs.py": "26FCBD6A35A0FCAAA909B76B8EAEE87F48637F22BCE3D990B2473551934E748C",
+    "fusion_feasibility.py": "656A4F614C59B0080A29DAE94F85C7096F625B0F6BA7075DBB0676BC0826CB81",
+    "generator.py": "249651EBD039690E2D869BFBEFD91152F08A4C241A510169DC727DC074DDBC1C",
+    "grouping.py": "AAD569CC1B40225A3BCB3B15A8CBC68AA24B69BC32CDC70D477006C67D2488A6",
+    "occurrences.py": "F7D821596C3FD1C694ECF4899FCBED56194D51B326F68D7B827B3F04133DECDC",
+    "operations.py": "EB082E418F4AE592B9C7B42CC36C85F28111DE2DD24BCE5A0AC9F38A426EB26A",
+    "policy_check.py": "35B0BD1D3C964C9038560292DF1B0BF83A974A57D20D5E13948A54E007D37BE5",
+    "scheduler.py": "BD8892CC6BA0946F04252E3E18BEB64293251B4A2E2521019F9A5987EAA97A3D",
+    "schema.py": "0623A3D0233CE2B50EE8BFA5E29811A2AC2B5267BDDA20BDCE39FE7B1B15DC3F",
+    "stage_consolidation.py": "07AE5F49E06BBF9AD248EE6F3A9BE51219E74910730E3BDDAC947638CFA6492B",
+    "types.py": "FEE459B833C7CAB67EBB79C23BF8DD7A1855FFA3A36909ECF18B2B758D7275F3"
+  },
+  "benchmarks_sha256": {
+    "__init__.py": "20CC1D55DC5B87E2FF2D9D40496E7A7DD722E03C0D3C00C915CF250CD6401ED6",
+    "runner.py": "13D5864D582BCED55841C2F3993316B593E831D4CD4D497B2AA31F27D09D2125",
+    "telemetry.py": "0EF804DE59C2F799DF1C169D323ABEBA1BABAE60E4AA33B14C22887F35DE6906",
+    "workload_generator.py": "0D26200F03CA1E1636EB2BA26B378FEA3EC8DEFAB095D940D2DA57819E692399"
+  },
+  "runner_config": {
+    "experiment_id": "p41_pb_a_independent",
+    "mongo_uri": "mongodb://127.0.0.1:27017",
+    "database_name": "sco_research_dev",
+    "configs": [
+      "B1",
+      "B2",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "P1"
+    ],
+    "p1_execution_representation": "prefix_ready",
+    "measure_both_p1_representations": true,
+    "warmup_repetitions": 2,
+    "measured_repetitions": 5,
+    "ordering_mode": "balanced_seeded",
+    "ordering_seed": 4110,
+    "collect_explain_diagnostics": true,
+    "include_fault_injected_fallback_control": false,
+    "save_workload_bson_bundles": true,
+    "collection_prefix": "p41",
+    "output_dir": "C:\\DBMS\\mongodb-optimizer\\results\\phase_4_1_pilots\\pilot_b\\pb_a_independent"
+  }
+}

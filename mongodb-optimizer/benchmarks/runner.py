@@ -16,7 +16,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 import csv
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -329,6 +329,10 @@ class RawObservationRecord:
     explain_total_docs_examined: int | None
     explain_n_would_modify: int | None
     explain_execution_stages: str
+    config_feasibility: str = "feasible"
+    outcome_classification: str = "pending_verification"
+    unexpected_failure: bool = False
+    static_matched_comparison_eligible: bool = True
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -490,7 +494,7 @@ def _build_raw_record(
 ) -> RawObservationRecord:
     spec = workload.spec
     act = workload.actual_metrics
-    return RawObservationRecord(
+    rec = RawObservationRecord(
         experiment_id=run_config.experiment_id,
         run_id=run_id,
         workload_id=spec.workload_id,
@@ -510,6 +514,7 @@ def _build_raw_record(
         intra_collection_dependency_density=act.intra_collection_dependency_density,
         feasibility_status=act.feasibility_status,
         matched_comparison_eligible=act.matched_comparison_eligible,
+        static_matched_comparison_eligible=act.matched_comparison_eligible,
         is_warmup=is_warmup,
         repetition_index=rep_idx,
         execution_order_position=order_pos,
@@ -609,6 +614,17 @@ def _build_raw_record(
             if explain_report
             else "[]"
         ),
+    )
+    cls_res = classify_raw_observation(
+        rec,
+        infeasible_configs=act.infeasible_configs,
+        uncertain_configs=act.uncertain_configs,
+    )
+    return replace(
+        rec,
+        config_feasibility=cls_res["config_feasibility"],
+        outcome_classification=cls_res["outcome_classification"],
+        unexpected_failure=cls_res["unexpected_failure"],
     )
 
 
@@ -753,6 +769,716 @@ def _failed_planning_result(
         failed_phase_elapsed_ms=elapsed_ms,
         actual_client_api_call_count=0,
     )
+
+
+_CONFIG_ORDER_IDX: dict[str, int] = {c.value: idx for idx, c in enumerate(ACTIVE_SEVEN_CONFIGS)}
+
+
+def _has_bson_size_limit_evidence(error_type: str | None, error_message: str | None) -> bool:
+    """Return True only when exception/message provides documented BSON 16 MiB size-limit evidence."""
+    if error_type == "DocumentTooLarge":
+        return True
+    if error_type not in ("PlanExecutionError", "WriteError", "BulkWriteError", "OperationFailure"):
+        return False
+    msg = (error_message or "").lower()
+    return any(
+        token in msg
+        for token in (
+            "bsonobjtoolarge",
+            "bsonobj size",
+            "size must be between 0 and",
+            "resulting document",
+            "would be larger than maximum size",
+            "document too large",
+            "exceeds maxbsonobjectsize",
+            "10334",
+            "17419",
+            "16777216",
+            "16mb",
+        )
+    )
+
+
+def _has_stage_limit_evidence(error_type: str | None, error_message: str | None) -> bool:
+    """Return True only for documented MongoDB aggregation pipeline length limit failures."""
+    if error_type not in ("PlanExecutionError", "WriteError", "BulkWriteError", "OperationFailure"):
+        return False
+    msg = (error_message or "").lower()
+    return any(
+        token in msg
+        for token in (
+            "7749501",
+            "pipeline length must be no longer than",
+            "pipeline length",
+            "no longer than 1000 stages",
+            "maximum pipeline length",
+            "max pipeline length",
+        )
+    )
+
+
+def _has_memory_limit_evidence(error_type: str | None, error_message: str | None) -> bool:
+    """Return True only for documented MongoDB execution memory-limit errors."""
+    if error_type not in ("PlanExecutionError", "WriteError", "BulkWriteError", "OperationFailure"):
+        return False
+    msg = (error_message or "").lower()
+    return any(
+        token in msg
+        for token in (
+            "exceededmemorylimit",
+            "exceeded memory limit",
+            "'code': 168",
+            '"code": 168',
+            "code 168",
+            "'code': 292",
+            '"code": 292',
+            "code 292",
+        )
+    )
+
+
+def _is_runtime_server_limit_error(error_type: str | None, error_message: str | None) -> bool:
+    """Return True only for documented MongoDB server-limit / BSON-size / stage-limit execution errors."""
+    return (
+        _has_bson_size_limit_evidence(error_type, error_message)
+        or _has_stage_limit_evidence(error_type, error_message)
+        or _has_memory_limit_evidence(error_type, error_message)
+    )
+
+
+def _matches_expected_infeasible_failure(
+    expected_reason: str,
+    record: RawObservationRecord | BoundaryObservationRecord,
+) -> tuple[bool, str]:
+    """Verify exact correspondence between predicted infeasibility category, phase, exception, and evidence."""
+    if record.error_type == "PlanIntegrityError":
+        return False, "PlanIntegrityError is always an unexpected failure regardless of static feasibility."
+    if record.failure_phase in ("reset", "dispatch_verification", "p1_equivalence"):
+        return False, f"Failure phase {record.failure_phase!r} is never an expected server-limit failure."
+
+    if expected_reason in ("exceeds_stored_doc_16mb", "exceeds_single_update_spec_16mb"):
+        if record.status != "failed_execution" or record.failure_phase != "execution":
+            return (
+                False,
+                f"Expected execution-phase 16 MiB failure for {expected_reason!r}, "
+                f"got status={record.status!r} phase={record.failure_phase!r} err={record.error_type!r}.",
+            )
+        if not _has_bson_size_limit_evidence(record.error_type, record.error_message):
+            return (
+                False,
+                f"Expected BSON size-limit failure evidence for {expected_reason!r}, "
+                f"got error_type={record.error_type!r} error_message={record.error_message!r}.",
+            )
+        return True, f"Verified execution-phase BSON size-limit failure ({expected_reason})."
+
+    if expected_reason == "exceeds_1000_pipeline_stages":
+        if record.status != "failed_execution" or record.failure_phase != "execution":
+            return (
+                False,
+                f"Expected execution-phase stage-limit failure for {expected_reason!r}, "
+                f"got status={record.status!r} phase={record.failure_phase!r} err={record.error_type!r}.",
+            )
+        if not _has_stage_limit_evidence(record.error_type, record.error_message):
+            return (
+                False,
+                f"Expected MongoDB pipeline-length limit evidence for {expected_reason!r}, "
+                f"got error_type={record.error_type!r} error_message={record.error_message!r}.",
+            )
+        return True, f"Verified execution-phase pipeline stage-limit failure ({expected_reason})."
+
+    if expected_reason.startswith("planning_failed:"):
+        expected_exc = expected_reason.split(":", 1)[1]
+        if expected_exc == "PlanIntegrityError":
+            return False, "PlanIntegrityError cannot be normalized as an expected feasibility failure."
+        if (
+            record.status == "failed_planning"
+            and record.failure_phase == "planning"
+            and record.error_type == expected_exc
+        ):
+            return True, f"Verified expected planning exception {expected_exc!r}."
+        return (
+            False,
+            f"Expected planning failure {expected_exc!r}, got status={record.status!r} "
+            f"phase={record.failure_phase!r} error_type={record.error_type!r}.",
+        )
+
+    if expected_reason == "empty_collection_preflight":
+        if record.status == "failed_preflight" and record.failure_phase == "preflight":
+            return True, "Verified expected empty-collection preflight failure."
+        return False, f"Expected preflight failure, got status={record.status!r} phase={record.failure_phase!r}."
+
+    if expected_reason == "expected_invalid_input":
+        if (
+            record.status == "failed_planning"
+            and record.failure_phase == "planning"
+            and record.error_type in ("SchemaValidationError", "UnsupportedOperationError", "DependencyAnalysisError", "ValueError")
+        ):
+            return True, f"Verified expected validation planning rejection ({record.error_type})."
+        return (
+            False,
+            f"Expected logical validation planning rejection, got status={record.status!r} "
+            f"phase={record.failure_phase!r} error_type={record.error_type!r}.",
+        )
+
+    if expected_reason == "expected_runtime_failure":
+        if (
+            record.status == "failed_execution"
+            and record.failure_phase == "execution"
+            and record.error_type in ("PlanExecutionError", "WriteError", "BulkWriteError", "OperationFailure", "DocumentTooLarge")
+        ):
+            return True, f"Verified expected runtime execution error ({record.error_type})."
+        return (
+            False,
+            f"Expected execution-phase runtime write failure, got status={record.status!r} "
+            f"phase={record.failure_phase!r} error_type={record.error_type!r}.",
+        )
+
+    return False, f"Unrecognized or unverified infeasible category {expected_reason!r} for failure {record.error_type!r}."
+
+
+def _is_record_clean_matched_eligible(
+    rec: RawObservationRecord,
+    *,
+    require_p1_pair_eq: bool = False,
+) -> bool:
+    """Return True iff an executed observation satisfied all contracts for a clean matched run."""
+    if rec.status != "succeeded":
+        return False
+    if rec.actual_config != rec.requested_config:
+        return False
+    if rec.fallback_used:
+        return False
+    if not rec.initial_reset_verified or not rec.correctness_verified:
+        return False
+    if rec.verification_method in (
+        "pending_b1",
+        "unverified",
+        "execution_failed",
+        "independent_only_b1_failed",
+    ):
+        return False
+    if rec.independent_oracle_verified is False or rec.b1_differential_verified is False:
+        return False
+    if rec.unexpected_failure:
+        return False
+    if require_p1_pair_eq and rec.requested_config == "P1" and rec.p1_equivalence_verified is not True:
+        return False
+    return True
+
+
+def classify_raw_observation(
+    record: RawObservationRecord,
+    *,
+    infeasible_configs: Mapping[str, str] | None = None,
+    uncertain_configs: Mapping[str, str] | None = None,
+) -> dict[str, Any]:
+    """Single source of truth classifying one execution row across all eligibility & warmup modes."""
+    inf_map = dict(infeasible_configs or {})
+    unc_map = dict(uncertain_configs or {})
+    cfg_name = record.requested_config
+
+    if cfg_name in inf_map:
+        cfg_feasibility = "statically_infeasible"
+    elif cfg_name in unc_map:
+        cfg_feasibility = "statically_uncertain"
+    else:
+        cfg_feasibility = "feasible"
+
+    ver_method = record.verification_method
+    pending_or_unverified = (
+        ver_method in ("pending_b1", "unverified") or not record.initial_reset_verified
+    )
+    oracle_false = (
+        record.independent_oracle_verified is False
+        or record.b1_differential_verified is False
+    )
+
+    if cfg_feasibility == "statically_infeasible":
+        reason = inf_map.get(cfg_name, "statically_infeasible")
+        if record.status == "failed_reset":
+            outcome = "unexpected_reset_failure"
+            unexpected_failure = True
+            detail = f"Reset failed on statically infeasible config {cfg_name} ({reason})."
+        elif record.status in ("failed_execution", "failed_planning", "failed_preflight"):
+            matched_exp, match_detail = _matches_expected_infeasible_failure(reason, record)
+            if matched_exp:
+                outcome = "expected_infeasible_failure"
+                unexpected_failure = False
+                detail = f"Expected infeasible failure for {cfg_name} ({reason}, {match_detail})"
+            else:
+                outcome = f"unexpected_{record.status}"
+                unexpected_failure = True
+                detail = f"Unexpected failure on statically infeasible {cfg_name} ({reason}): {match_detail}"
+        elif record.status == "succeeded":
+            if (not record.correctness_verified) or oracle_false or pending_or_unverified:
+                outcome = "unexpected_correctness_failure"
+                unexpected_failure = True
+                detail = (
+                    f"Infeasible-marked config {cfg_name} ({reason}) succeeded with "
+                    f"failed/unverified correctness ({ver_method})."
+                )
+            else:
+                outcome = "unexpected_infeasible_success"
+                unexpected_failure = True
+                detail = (
+                    f"Config {cfg_name} was statically classified infeasible ({reason}) "
+                    "but succeeded cleanly on MongoDB; static feasibility classifier is wrong."
+                )
+        else:
+            outcome = f"unexpected_infeasible_{record.status}"
+            unexpected_failure = True
+            detail = f"Unexpected status {record.status!r} for statically infeasible config {cfg_name}."
+    elif cfg_feasibility == "statically_uncertain":
+        unc_reason = unc_map.get(cfg_name, "statically_uncertain")
+        if record.status == "succeeded":
+            if pending_or_unverified:
+                outcome = "pending_or_missing_verification"
+                unexpected_failure = True
+                detail = f"Uncertain config {cfg_name} succeeded without completed verification ({ver_method})."
+            elif (not record.correctness_verified) or oracle_false:
+                outcome = "unexpected_correctness_failure"
+                unexpected_failure = True
+                detail = f"Uncertain config {cfg_name} succeeded with corrupted/mismatched DB state."
+            else:
+                outcome = "uncertain_observed_feasible_pass"
+                unexpected_failure = False
+                detail = f"Uncertain config {cfg_name} ({unc_reason}) executed and passed complete verification."
+        elif record.status == "failed_execution" and _is_runtime_server_limit_error(
+            record.error_type, record.error_message
+        ):
+            outcome = "uncertain_observed_infeasible_server_limit"
+            unexpected_failure = False
+            detail = f"Uncertain config {cfg_name} ({unc_reason}) hit documented server limit cleanly."
+        else:
+            outcome = f"unexpected_uncertain_{record.status}"
+            unexpected_failure = True
+            detail = (
+                f"Uncertain config {cfg_name} failed with non-limit error "
+                f"(status={record.status}, error_type={record.error_type})."
+            )
+    else:
+        if record.status != "succeeded":
+            outcome = f"unexpected_{record.status}"
+            unexpected_failure = True
+            detail = (
+                f"Feasible config {cfg_name} failed "
+                f"(status={record.status}, phase={record.failure_phase}, err={record.error_type})."
+            )
+        elif pending_or_unverified:
+            outcome = "pending_or_missing_verification"
+            unexpected_failure = True
+            detail = (
+                f"Feasible config {cfg_name} succeeded without completed verification "
+                f"(ver_method={ver_method}, reset_verified={record.initial_reset_verified})."
+            )
+        elif (not record.correctness_verified) or oracle_false:
+            outcome = "unexpected_correctness_failure"
+            unexpected_failure = True
+            detail = (
+                f"Feasible config {cfg_name} failed correctness verification "
+                f"(indep={record.independent_oracle_verified}, b1={record.b1_differential_verified}, "
+                f"method={ver_method})."
+            )
+        else:
+            outcome = "feasible_verified_pass"
+            unexpected_failure = False
+            detail = f"Feasible config {cfg_name} succeeded with complete verification."
+
+    return {
+        "run_id": record.run_id,
+        "workload_id": record.workload_id,
+        "requested_config": cfg_name,
+        "is_warmup": record.is_warmup,
+        "matched_comparison_eligible": record.matched_comparison_eligible,
+        "config_feasibility": cfg_feasibility,
+        "outcome_classification": outcome,
+        "unexpected_failure": unexpected_failure,
+        "detail": detail,
+    }
+
+
+def classify_boundary_observation(
+    record: BoundaryObservationRecord,
+    *,
+    infeasible_configs: Mapping[str, str] | None = None,
+    uncertain_configs: Mapping[str, str] | None = None,
+) -> dict[str, Any]:
+    """Classify one boundary/fault control row cleanly against its documented contract."""
+    cat = record.boundary_category
+    passed = False
+    reason = ""
+
+    if record.error_type == "PlanIntegrityError":
+        passed = False
+        reason = f"Boundary {record.control_id} raised PlanIntegrityError unexpectedly."
+    elif cat == "empty_collection_preflight":
+        passed = (
+            record.status == "failed_preflight"
+            and record.failure_phase == "preflight"
+            and record.wire_update_command_attempts == 0
+            and record.actual_wire_update_entry_count == 0
+            and record.wire_entries_ordered_unattempted == 0
+        )
+        reason = (
+            "Preflight aborted with 0 writes as expected."
+            if passed
+            else f"Boundary {record.control_id} violated empty_collection_preflight: status={record.status}, phase={record.failure_phase}, wire_attempts={record.wire_update_command_attempts}, entries={record.actual_wire_update_entry_count}"
+        )
+    elif cat == "expected_runtime_failure":
+        passed = record.status == "failed_execution" and record.failure_phase == "execution"
+        reason = (
+            "Runtime write error captured cleanly."
+            if passed
+            else f"Boundary {record.control_id} violated expected_runtime_failure: status={record.status}, phase={record.failure_phase}"
+        )
+    elif cat == "partial_config_feasible":
+        if infeasible_configs is not None:
+            if record.requested_config in infeasible_configs:
+                matched_exp, match_detail = _matches_expected_infeasible_failure(
+                    infeasible_configs[record.requested_config], record
+                )
+                passed = matched_exp
+                reason = (
+                    f"Infeasible config {record.requested_config} failed as expected ({match_detail})"
+                    if passed
+                    else f"Boundary {record.control_id} {record.requested_config} mismatch: {match_detail}"
+                )
+            elif record.requested_config in (uncertain_configs or {}):
+                passed = record.status == "succeeded" or (
+                    record.status == "failed_execution"
+                    and _is_runtime_server_limit_error(record.error_type, record.error_message)
+                )
+                reason = (
+                    f"Uncertain boundary config {record.requested_config} settled cleanly."
+                    if passed
+                    else f"Boundary {record.control_id} uncertain config failed unexpectedly: status={record.status}"
+                )
+            else:
+                passed = record.status == "succeeded"
+                reason = (
+                    f"Feasible boundary config {record.requested_config} succeeded as expected."
+                    if passed
+                    else f"Boundary {record.control_id} expected {record.requested_config} succeeded under partial_config_feasible, got {record.status}"
+                )
+        else:
+            if record.requested_config in ("B1", "B2"):
+                passed = record.status == "succeeded"
+                reason = (
+                    "Baseline boundary config succeeded."
+                    if passed
+                    else f"Boundary {record.control_id} expected {record.requested_config} succeeded under partial_config_feasible, got {record.status}"
+                )
+            else:
+                passed = record.status != "succeeded"
+                reason = (
+                    "Consolidated boundary config failed exceeding limit as expected."
+                    if passed
+                    else f"Boundary {record.control_id} expected {record.requested_config} failure under partial_config_feasible, got {record.status}"
+                )
+    elif cat == "server_limit_exceeded":
+        passed = record.status == "classified_infeasible"
+        reason = (
+            "Classified infeasible without unsafe execution."
+            if passed
+            else f"Boundary {record.control_id} expected classified_infeasible, got {record.status}"
+        )
+    elif cat == "expected_invalid_input":
+        passed = (
+            record.status == "failed_planning"
+            and record.wire_update_command_attempts == 0
+            and record.actual_wire_update_entry_count == 0
+        )
+        reason = (
+            "Invalid schema op rejected at planning with 0 writes."
+            if passed
+            else f"Boundary {record.control_id} expected failed_planning with 0 writes, got status={record.status}"
+        )
+    elif cat == "fault_injected_pre_write_fallback":
+        passed = (
+            record.fault_injected
+            and record.status == "succeeded"
+            and record.fallback_used
+            and record.actual_config == "C2"
+        )
+        reason = (
+            "Fault-injected pre-write C2 fallback verified."
+            if passed
+            else "Fault-injected pre-write fallback control did not pass cleanly."
+        )
+    else:
+        passed = False
+        reason = f"Boundary {record.control_id} has unknown boundary_category={cat!r}."
+
+    return {
+        "control_id": record.control_id,
+        "workload_id": record.workload_id,
+        "boundary_category": cat,
+        "requested_config": record.requested_config,
+        "passed": passed,
+        "unexpected_failure": not passed,
+        "detail": reason,
+    }
+
+
+def reconcile_workload_feasibility(
+    manifest: Mapping[str, Any],
+    workload_observations: Sequence[RawObservationRecord],
+) -> dict[str, Any]:
+    """Reconcile static feasibility expectations with live execution without altering immutable bundles."""
+    act = manifest.get("actual_metrics", {})
+    static_status = str(act.get("feasibility_status", "feasible"))
+    static_inf = dict(act.get("infeasible_configs", {}))
+    static_unc = dict(act.get("uncertain_configs", {}))
+    static_feas = list(act.get("feasible_configs", ()))
+
+    obs_feasible: set[str] = set()
+    obs_infeasible: dict[str, str] = dict(static_inf)
+    obs_unexpected: dict[str, str] = {}
+    fallback_cfgs: set[str] = set()
+    seen_cfgs: set[str] = set()
+    measured_by_rep: dict[int, list[RawObservationRecord]] = {}
+
+    for rec in workload_observations:
+        cfg_name = rec.requested_config
+        seen_cfgs.add(cfg_name)
+        if not rec.is_warmup:
+            measured_by_rep.setdefault(rec.repetition_index, []).append(rec)
+        cls_res = classify_raw_observation(
+            rec,
+            infeasible_configs=static_inf,
+            uncertain_configs=static_unc,
+        )
+        outcome = cls_res["outcome_classification"]
+        if cls_res["unexpected_failure"]:
+            obs_unexpected[cfg_name] = outcome
+            obs_feasible.discard(cfg_name)
+        elif rec.fallback_used:
+            fallback_cfgs.add(cfg_name)
+            obs_feasible.discard(cfg_name)
+        elif outcome in ("feasible_verified_pass", "uncertain_observed_feasible_pass"):
+            if cfg_name not in obs_unexpected and cfg_name not in obs_infeasible and cfg_name not in fallback_cfgs:
+                obs_feasible.add(cfg_name)
+        elif outcome == "uncertain_observed_infeasible_server_limit":
+            obs_feasible.discard(cfg_name)
+            obs_infeasible[cfg_name] = "runtime_observed_server_limit"
+
+    remaining_unc = {k: v for k, v in static_unc.items() if k not in seen_cfgs}
+    all_target_cfgs = [c.value for c in ACTIVE_SEVEN_CONFIGS]
+    if not workload_observations and static_status not in ("feasible", "partial_config_feasible", "uncertain_requires_execution"):
+        return {
+            "static_feasibility_status": static_status,
+            "observed_feasibility_status": static_status,
+            "reconciled_from_uncertain": False,
+            "observed_matched_comparison_eligible": bool(act.get("matched_comparison_eligible", False)),
+            "observed_feasible_configs": list(static_feas),
+            "observed_infeasible_configs": dict(static_inf),
+            "remaining_uncertain_configs": dict(static_unc),
+            "unexpected_config_failures": {},
+        }
+
+    if obs_unexpected:
+        observed_status = "observed_unexpected_failure"
+    elif remaining_unc:
+        observed_status = "uncertain_requires_execution"
+    elif all(c in obs_feasible for c in all_target_cfgs):
+        observed_status = "feasible"
+    elif not obs_feasible and len(obs_infeasible) == len(all_target_cfgs):
+        observed_status = "exceeds_server_limit"
+    else:
+        observed_status = "partial_config_feasible"
+
+    clean_7cfg_measured = any(
+        len(rep_rows) == len(ACTIVE_SEVEN_CONFIGS)
+        and {r.requested_config for r in rep_rows} == set(all_target_cfgs)
+        and all(_is_record_clean_matched_eligible(r) for r in rep_rows)
+        for rep_rows in measured_by_rep.values()
+    )
+
+    return {
+        "static_feasibility_status": static_status,
+        "observed_feasibility_status": observed_status,
+        "reconciled_from_uncertain": bool(
+            static_status == "uncertain_requires_execution" and not remaining_unc
+        ),
+        "observed_matched_comparison_eligible": bool(
+            observed_status == "feasible"
+            and not obs_unexpected
+            and not fallback_cfgs
+            and clean_7cfg_measured
+        ),
+        "observed_feasible_configs": sorted(obs_feasible, key=lambda x: _CONFIG_ORDER_IDX.get(x, 99)),
+        "observed_infeasible_configs": obs_infeasible,
+        "remaining_uncertain_configs": remaining_unc,
+        "unexpected_config_failures": obs_unexpected,
+    }
+
+
+def evaluate_experiment_verdict(
+    *,
+    raw_observations: Sequence[RawObservationRecord],
+    boundary_observations: Sequence[BoundaryObservationRecord] = (),
+    p1_planner_observations: Sequence[P1PlannerObservationRecord] = (),
+    workload_manifests: Sequence[Mapping[str, Any]] = (),
+    boundaries_requested: Sequence[Any] = (),
+    pre_existing_collections_preserved: bool = True,
+    stray_runner_collections: Sequence[str] = (),
+    require_measured_observation: bool = True,
+    require_p1_equivalence: bool = True,
+    require_fault_injected_fallback: bool | None = None,
+) -> dict[str, Any]:
+    """Unified single-source-of-truth experiment verdict used identically by BenchmarkRunner and CLI."""
+    inf_by_wid: dict[str, dict[str, str]] = {}
+    unc_by_wid: dict[str, dict[str, str]] = {}
+    for m in workload_manifests:
+        spec_m = m.get("spec", {})
+        act_m = m.get("actual_metrics", {})
+        wid = spec_m.get("workload_id")
+        if wid:
+            inf_by_wid[str(wid)] = dict(act_m.get("infeasible_configs", {}))
+            unc_by_wid[str(wid)] = dict(act_m.get("uncertain_configs", {}))
+
+    raw_classifications = [
+        classify_raw_observation(
+            r,
+            infeasible_configs=inf_by_wid.get(r.workload_id),
+            uncertain_configs=unc_by_wid.get(r.workload_id),
+        )
+        for r in raw_observations
+    ]
+    cls_by_idx = list(raw_classifications)
+
+    failures: list[str] = []
+    cleanup_failures: list[str] = []
+    if stray_runner_collections:
+        msg = f"stray_runner_collections={list(stray_runner_collections)}"
+        cleanup_failures.append(msg)
+        failures.append(msg)
+    if not pre_existing_collections_preserved:
+        msg = "pre_existing_collections_preserved is False"
+        cleanup_failures.append(msg)
+        failures.append(msg)
+
+    raw_failures: list[str] = []
+    for r, cls_res in zip(raw_observations, raw_classifications):
+        if cls_res["unexpected_failure"]:
+            msg = f"{r.run_id} [{'warmup' if r.is_warmup else 'measured'}]: {cls_res['detail']}"
+            raw_failures.append(msg)
+            failures.append(msg)
+
+    p1_failures: list[str] = []
+    if require_p1_equivalence:
+        p1_ok_cnt = sum(1 for p in p1_planner_observations if p.representations_equivalent)
+        if p1_ok_cnt != len(p1_planner_observations):
+            msg = f"P1 equivalence failed: {p1_ok_cnt}/{len(p1_planner_observations)} equivalent."
+            p1_failures.append(msg)
+            failures.append(msg)
+
+    bnd_classifications = [
+        classify_boundary_observation(
+            b,
+            infeasible_configs=inf_by_wid.get(b.workload_id),
+            uncertain_configs=unc_by_wid.get(b.workload_id),
+        )
+        for b in boundary_observations
+    ]
+    bnd_failures: list[str] = []
+    for b_cls in bnd_classifications:
+        if b_cls["unexpected_failure"]:
+            bnd_failures.append(b_cls["detail"])
+            failures.append(b_cls["detail"])
+
+    if boundaries_requested:
+        for bw in boundaries_requested:
+            wid = getattr(bw, "workload_id", None) or (bw.get("workload_id") if isinstance(bw, Mapping) else None)
+            if wid and not any(b.workload_id == wid for b in boundary_observations):
+                msg = f"Missing boundary observations for {wid!r}."
+                bnd_failures.append(msg)
+                failures.append(msg)
+        need_fb = (
+            True
+            if require_fault_injected_fallback is None
+            else bool(require_fault_injected_fallback)
+        )
+    else:
+        need_fb = bool(require_fault_injected_fallback) if require_fault_injected_fallback is not None else False
+
+    if need_fb:
+        fb_rows = [b for b in boundary_observations if b.boundary_category == "fault_injected_pre_write_fallback"]
+        if not fb_rows:
+            msg = "Missing fault_injected_pre_write_fallback control observation."
+            bnd_failures.append(msg)
+            failures.append(msg)
+
+    measured_only = [r for r in raw_observations if not r.is_warmup]
+    if require_measured_observation and not measured_only:
+        msg = "No measured observations recorded."
+        failures.append(msg)
+
+    warmup_only = [r for r in raw_observations if r.is_warmup]
+    matched_measured = [r for r in measured_only if r.matched_comparison_eligible]
+    feasible_indices = [
+        idx
+        for idx, c in enumerate(cls_by_idx)
+        if c["config_feasibility"] == "feasible"
+    ]
+    counts = {
+        "total_raw_observations": len(raw_observations),
+        "warmup_observations": len(warmup_only),
+        "measured_observations": len(measured_only),
+        "warmup_unexpected_failures": sum(
+            1 for r, c in zip(raw_observations, cls_by_idx) if r.is_warmup and c["unexpected_failure"]
+        ),
+        "measured_unexpected_failures": sum(
+            1 for r, c in zip(raw_observations, cls_by_idx) if (not r.is_warmup) and c["unexpected_failure"]
+        ),
+        "unexpected_failures": len(raw_failures) + len(p1_failures) + len(bnd_failures) + len(cleanup_failures),
+        "unexpected_raw_failures": len(raw_failures),
+        "measured_succeeded": sum(1 for r in measured_only if r.status == "succeeded"),
+        "measured_correctness_verified": sum(1 for r in measured_only if r.correctness_verified),
+        "measured_matched_eligible": len(matched_measured),
+        "measured_matched_succeeded": sum(1 for r in matched_measured if r.status == "succeeded"),
+        "measured_matched_correctness_verified": sum(
+            1 for r in matched_measured if r.correctness_verified
+        ),
+        "measured_partial_feasible": sum(
+            1 for r in measured_only if r.feasibility_status == "partial_config_feasible"
+        ),
+        "measured_uncertain_static": sum(
+            1 for r in measured_only if r.feasibility_status == "uncertain_requires_execution"
+        ),
+        "feasible_config_runs": len(feasible_indices),
+        "feasible_config_correctness_verified": sum(
+            1 for idx in feasible_indices if raw_observations[idx].correctness_verified
+        ),
+        "statically_infeasible_expected_failures": sum(
+            1 for c in cls_by_idx if c["outcome_classification"] == "expected_infeasible_failure"
+        ),
+        "pending_b1_observations": sum(
+            1 for r in raw_observations if r.verification_method == "pending_b1"
+        ),
+        "failed_observations": sum(1 for r in raw_observations if r.status != "succeeded"),
+        "p1_planner_comparisons": len(p1_planner_observations),
+        "p1_equivalences_verified": sum(
+            1 for p in p1_planner_observations if p.representations_equivalent
+        ),
+        "boundary_observations": len(boundary_observations),
+        "boundary_failures": len(bnd_failures),
+    }
+    recommended_status = (
+        "completed_with_run_failures" if failures else "completed"
+    )
+    return {
+        "passed": len(failures) == 0,
+        "recommended_status": recommended_status,
+        "failures": failures,
+        "raw_failures": raw_failures,
+        "p1_failures": p1_failures,
+        "boundary_failures": bnd_failures,
+        "cleanup_failures": cleanup_failures,
+        "raw_classifications": raw_classifications,
+        "boundary_classifications": bnd_classifications,
+        "counts": counts,
+    }
 
 
 class BenchmarkRunner:
@@ -1126,10 +1852,6 @@ class BenchmarkRunner:
             w if isinstance(w, GeneratedWorkload) else generate_benchmark_workload(w)
             for w in boundary_specs
         ]
-        infeasible_map_by_wid: dict[str, dict[str, str]] = {
-            w.spec.workload_id: dict(w.actual_metrics.infeasible_configs)
-            for w in generated_list
-        }
 
         obs_journal_path = out_path / "observations_journal.jsonl" if out_path else None
         p1_journal_path = out_path / "p1_journal.jsonl" if out_path else None
@@ -1162,6 +1884,13 @@ class BenchmarkRunner:
             if out_path is None:
                 return
             out_path.mkdir(parents=True, exist_ok=True)
+            for manifest_entry in manifests:
+                wid_m = manifest_entry.get("spec", {}).get("workload_id")
+                w_rows_m = [r for r in raw_observations if r.workload_id == wid_m]
+                manifest_entry["observed_feasibility"] = reconcile_workload_feasibility(
+                    manifest_entry, w_rows_m
+                )
+
             if env_meta is not None:
                 (out_path / "environment_metadata.json").write_text(
                     json.dumps(env_meta.to_dict(), indent=2), encoding="utf-8"
@@ -1195,9 +1924,27 @@ class BenchmarkRunner:
                 json.dumps(explain_reports_all, indent=2), encoding="utf-8"
             )
 
-            measured_only = [r for r in raw_observations if not r.is_warmup]
-            warmup_only = [r for r in raw_observations if r.is_warmup]
-            matched_measured = [r for r in measured_only if r.matched_comparison_eligible]
+            verdict_info = evaluate_experiment_verdict(
+                raw_observations=raw_observations,
+                boundary_observations=boundary_observations,
+                p1_planner_observations=p1_observations,
+                workload_manifests=manifests,
+                boundaries_requested=(() if status_val == "running" else boundary_specs),
+                pre_existing_collections_preserved=(True if status_val == "running" else preserved),
+                stray_runner_collections=(() if status_val == "running" else stray),
+                require_measured_observation=False,
+                require_p1_equivalence=(cfg.measure_both_p1_representations if status_val != "running" else False),
+                require_fault_injected_fallback=(
+                    bool(
+                        status_val != "running"
+                        and boundary_specs
+                        and cfg.include_fault_injected_fallback_control
+                        and any(w.actual_metrics.feasibility_status == "feasible" for w in generated_list)
+                    )
+                ),
+            )
+            counts_summary = dict(verdict_info["counts"])
+            counts_summary["explain_diagnostic_reports"] = len(explain_reports_all)
             summary = {
                 "experiment_id": cfg.experiment_id,
                 "phase": "3.4R",
@@ -1208,36 +1955,16 @@ class BenchmarkRunner:
                     else None
                 ),
                 "purpose": "Benchmark infrastructure & telemetry verification (NOT formal performance evaluation or winner selection)",
-                "counts": {
-                    "total_raw_observations": len(raw_observations),
-                    "warmup_observations": len(warmup_only),
-                    "measured_observations": len(measured_only),
-                    "measured_succeeded": sum(1 for r in measured_only if r.status == "succeeded"),
-                    "measured_correctness_verified": sum(
-                        1 for r in measured_only if r.correctness_verified
-                    ),
-                    "measured_matched_eligible": len(matched_measured),
-                    "measured_matched_succeeded": sum(
-                        1 for r in matched_measured if r.status == "succeeded"
-                    ),
-                    "measured_matched_correctness_verified": sum(
-                        1 for r in matched_measured if r.correctness_verified
-                    ),
-                    "measured_partial_feasible": sum(
-                        1 for r in measured_only if r.feasibility_status == "partial_config_feasible"
-                    ),
-                    "pending_b1_observations": sum(
-                        1 for r in raw_observations if r.verification_method == "pending_b1"
-                    ),
-                    "failed_observations": sum(
-                        1 for r in raw_observations if r.status != "succeeded"
-                    ),
-                    "p1_planner_comparisons": len(p1_observations),
-                    "p1_equivalences_verified": sum(
-                        1 for r in p1_observations if r.representations_equivalent
-                    ),
-                    "boundary_observations": len(boundary_observations),
-                    "explain_diagnostic_reports": len(explain_reports_all),
+                "counts": counts_summary,
+                "verdict": {
+                    "passed": bool(verdict_info["passed"]) and status_val == "completed",
+                    "recommended_status": verdict_info["recommended_status"],
+                    "failures": verdict_info["failures"],
+                },
+                "reconciled_feasibility": {
+                    m["spec"]["workload_id"]: m["observed_feasibility"]
+                    for m in manifests
+                    if m.get("observed_feasibility") is not None
                 },
                 "cleanup": {
                     "pre_existing_collections_preserved": preserved,
@@ -1263,14 +1990,26 @@ class BenchmarkRunner:
                     save_workload_bson_bundle(w, ds_dir)
             _flush_artifacts("running")
 
-            expect_b1_ref = MigrationConfig.B1 in cfg.configs
-
             for w_idx, w in enumerate(generated_list):
-                if w.actual_metrics.feasibility_status not in ("feasible", "partial_config_feasible"):
+                if w.actual_metrics.feasibility_status not in (
+                    "feasible",
+                    "partial_config_feasible",
+                    "uncertain_requires_execution",
+                ):
                     manifests.append(
                         {
                             "spec": w.spec.to_dict(),
                             "actual_metrics": w.actual_metrics.to_dict(),
+                            "static_feasibility": {
+                                "feasibility_status": w.actual_metrics.feasibility_status,
+                                "matched_comparison_eligible": w.actual_metrics.matched_comparison_eligible,
+                                "feasible_configs": list(w.actual_metrics.feasible_configs),
+                                "infeasible_configs": dict(w.actual_metrics.infeasible_configs),
+                                "uncertain_configs": dict(w.actual_metrics.uncertain_configs),
+                                "feasibility_policy_version": w.actual_metrics.feasibility_policy_version,
+                                "recorded_server_limits": dict(w.actual_metrics.recorded_server_limits),
+                            },
+                            "observed_feasibility": None,
                             "fingerprints": {
                                 "script_fingerprint": w.script_fingerprint,
                                 "dataset_fingerprint": w.dataset_fingerprint,
@@ -1290,6 +2029,10 @@ class BenchmarkRunner:
                     )
                     continue
 
+                expect_b1_ref = (
+                    MigrationConfig.B1 in cfg.configs
+                    and MigrationConfig.B1.value not in w.actual_metrics.infeasible_configs
+                )
                 coll_map = _allocate_runner_collection_names(
                     cfg,
                     w.spec.workload_id,
@@ -1301,6 +2044,16 @@ class BenchmarkRunner:
                     {
                         "spec": w.spec.to_dict(),
                         "actual_metrics": w.actual_metrics.to_dict(),
+                        "static_feasibility": {
+                            "feasibility_status": w.actual_metrics.feasibility_status,
+                            "matched_comparison_eligible": w.actual_metrics.matched_comparison_eligible,
+                            "feasible_configs": list(w.actual_metrics.feasible_configs),
+                            "infeasible_configs": dict(w.actual_metrics.infeasible_configs),
+                            "uncertain_configs": dict(w.actual_metrics.uncertain_configs),
+                            "feasibility_policy_version": w.actual_metrics.feasibility_policy_version,
+                            "recorded_server_limits": dict(w.actual_metrics.recorded_server_limits),
+                        },
+                        "observed_feasibility": None,
                         "fingerprints": {
                             "script_fingerprint": w.script_fingerprint,
                             "dataset_fingerprint": w.dataset_fingerprint,
@@ -1376,6 +2129,7 @@ class BenchmarkRunner:
                         "b1_ref_schema": None,
                         "b1_succeeded": False,
                         "b1_failed": False,
+                        "b1_limit_infeasible": False,
                         "finalized": False,
                     }
 
@@ -1387,6 +2141,7 @@ class BenchmarkRunner:
                         b1_ok_schema = rs["b1_ref_schema"]
                         b1_succ = rs["b1_succeeded"]
                         b1_fail = rs["b1_failed"]
+                        b1_lim_inf = rs["b1_limit_infeasible"]
                         for item in rs["pending"]:
                             if item["already_final"]:
                                 continue
@@ -1421,21 +2176,34 @@ class BenchmarkRunner:
                                         ver_method_i = "differential_b1_only"
                                         corr_ok_i = b1_ok_i
                                 elif b1_fail:
-                                    b1_ok_i = False
-                                    mismatches_i.append(
-                                        "[B1_ref_failed] Matched repetition B1 baseline failed or did not apply cleanly."
-                                    )
-                                    corr_ok_i = False
-                                    ver_method_i = (
-                                        "independent_only_b1_failed"
-                                        if indep_ok_i is not None
-                                        else "unverified"
-                                    )
+                                    if b1_lim_inf:
+                                        b1_ok_i = None
+                                        ver_method_i = (
+                                            "independent_only_b1_limit_infeasible"
+                                            if indep_ok_i is not None
+                                            else "unverified"
+                                        )
+                                        corr_ok_i = bool(indep_ok_i) if indep_ok_i is not None else False
+                                    else:
+                                        b1_ok_i = False
+                                        mismatches_i.append(
+                                            "[B1_ref_failed] Matched repetition B1 baseline failed or did not apply cleanly."
+                                        )
+                                        corr_ok_i = False
+                                        ver_method_i = (
+                                            "independent_only_b1_failed"
+                                            if indep_ok_i is not None
+                                            else "unverified"
+                                        )
                                 else:
                                     continue
                             else:
                                 if indep_ok_i is not None:
-                                    ver_method_i = "independent_only"
+                                    ver_method_i = (
+                                        "independent_only_b1_infeasible"
+                                        if MigrationConfig.B1.value in w.actual_metrics.infeasible_configs
+                                        else "independent_only"
+                                    )
                                     corr_ok_i = bool(indep_ok_i)
                                 else:
                                     ver_method_i = "unverified"
@@ -1468,6 +2236,28 @@ class BenchmarkRunner:
                                 obs_journal_path,
                                 {"event": "observation_finalized", "record": final_rec.to_dict()},
                             )
+
+                        rep_recs = [raw_observations[item["raw_index"]] for item in rs["pending"]]
+                        rep_cfgs = {r.requested_config for r in rep_recs}
+                        rep_matched_ok = (
+                            len(rep_recs) == len(ACTIVE_SEVEN_CONFIGS)
+                            and rep_cfgs == {c.value for c in ACTIVE_SEVEN_CONFIGS}
+                            and all(
+                                _is_record_clean_matched_eligible(
+                                    r, require_p1_pair_eq=cfg.measure_both_p1_representations
+                                )
+                                for r in rep_recs
+                            )
+                        )
+                        for item in rs["pending"]:
+                            cur_rec = raw_observations[item["raw_index"]]
+                            if cur_rec.matched_comparison_eligible != rep_matched_ok:
+                                upd_rec = replace(cur_rec, matched_comparison_eligible=rep_matched_ok)
+                                raw_observations[item["raw_index"]] = upd_rec
+                                _append_jsonl(
+                                    obs_journal_path,
+                                    {"event": "observation_finalized", "record": upd_rec.to_dict()},
+                                )
 
                     try:
                         for pos_idx, mcfg in enumerate(order):
@@ -1503,6 +2293,13 @@ class BenchmarkRunner:
                                         )
                                     if mcfg == MigrationConfig.B1:
                                         rs["b1_failed"] = True
+                                        rs["b1_limit_infeasible"] = bool(
+                                            MigrationConfig.B1.value in w.actual_metrics.uncertain_configs
+                                            and measured_r.status == "failed_execution"
+                                            and _is_runtime_server_limit_error(
+                                                measured_r.error_type, measured_r.error_message
+                                            )
+                                        )
                                     init_ver_method = "execution_failed"
                                     init_corr_ok = False
                                     init_b1_ok: bool | None = None
@@ -1561,17 +2358,29 @@ class BenchmarkRunner:
                                                 init_corr_ok = init_b1_ok
                                             already_final = True
                                         elif rs["b1_failed"]:
-                                            init_b1_ok = False
-                                            base_mismatches.append(
-                                                "[B1_ref_failed] Matched repetition B1 baseline failed or did not apply cleanly."
-                                            )
-                                            init_ver_method = (
-                                                "independent_only_b1_failed"
-                                                if indep_ok_r is not None
-                                                else "unverified"
-                                            )
-                                            init_corr_ok = False
-                                            already_final = True
+                                            if rs["b1_limit_infeasible"]:
+                                                init_b1_ok = None
+                                                init_ver_method = (
+                                                    "independent_only_b1_limit_infeasible"
+                                                    if indep_ok_r is not None
+                                                    else "unverified"
+                                                )
+                                                init_corr_ok = (
+                                                    bool(indep_ok_r) if indep_ok_r is not None else False
+                                                )
+                                                already_final = True
+                                            else:
+                                                init_b1_ok = False
+                                                base_mismatches.append(
+                                                    "[B1_ref_failed] Matched repetition B1 baseline failed or did not apply cleanly."
+                                                )
+                                                init_ver_method = (
+                                                    "independent_only_b1_failed"
+                                                    if indep_ok_r is not None
+                                                    else "unverified"
+                                                )
+                                                init_corr_ok = False
+                                                already_final = True
                                         else:
                                             init_b1_ok = None
                                             init_ver_method = "pending_b1"
@@ -1580,7 +2389,11 @@ class BenchmarkRunner:
                                     else:
                                         init_b1_ok = None
                                         init_ver_method = (
-                                            "independent_only"
+                                            (
+                                                "independent_only_b1_infeasible"
+                                                if MigrationConfig.B1.value in w.actual_metrics.infeasible_configs
+                                                else "independent_only"
+                                            )
                                             if indep_ok_r is not None
                                             else "unverified"
                                         )
@@ -1978,14 +2791,30 @@ class BenchmarkRunner:
                     if fb_rec is not None:
                         boundary_observations.append(fb_rec)
 
-            unexpected_run_fail = any(
-                r.status != "succeeded"
-                and r.requested_config not in infeasible_map_by_wid.get(r.workload_id, {})
-                for r in raw_observations
+            for manifest_entry in manifests:
+                wid_m = manifest_entry.get("spec", {}).get("workload_id")
+                w_rows_m = [r for r in raw_observations if r.workload_id == wid_m]
+                manifest_entry["observed_feasibility"] = reconcile_workload_feasibility(
+                    manifest_entry, w_rows_m
+                )
+
+            run_verdict = evaluate_experiment_verdict(
+                raw_observations=raw_observations,
+                boundary_observations=boundary_observations,
+                p1_planner_observations=p1_observations,
+                workload_manifests=manifests,
+                boundaries_requested=boundary_specs,
+                pre_existing_collections_preserved=True,
+                stray_runner_collections=(),
+                require_measured_observation=False,
+                require_p1_equivalence=cfg.measure_both_p1_representations,
+                require_fault_injected_fallback=bool(
+                    boundary_specs
+                    and cfg.include_fault_injected_fallback_control
+                    and any(w.actual_metrics.feasibility_status == "feasible" for w in generated_list)
+                ),
             )
-            experiment_status = (
-                "completed_with_run_failures" if unexpected_run_fail else "completed"
-            )
+            experiment_status = run_verdict["recommended_status"]
 
         except BaseException as exc:
             abort_exc = exc
@@ -2007,8 +2836,12 @@ class BenchmarkRunner:
                     post_set = set(post_colls)
                     stray = tuple(sorted(c for c in created_colls if c in post_set))
                     preserved = _verify_pre_existing_preserved(db_clean, pre_snapshot)
+                    if abort_exc is None and (not preserved or stray) and experiment_status == "completed":
+                        experiment_status = "completed_with_run_failures"
             except Exception:
                 preserved = False
+                if abort_exc is None and experiment_status == "completed":
+                    experiment_status = "completed_with_run_failures"
             finally:
                 client.close()
                 _flush_artifacts(experiment_status)

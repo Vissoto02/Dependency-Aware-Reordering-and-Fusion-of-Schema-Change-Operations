@@ -1,0 +1,10 @@
+experiment_id,observation_id,workload_id,workload_family,workload_fingerprint,is_warmup,repetition_index,actual_sco_count,actual_dag_edge_count,actual_dependency_density,explicit_dag_planning_time_ms,explicit_dag_node_count,explicit_dag_edge_count,prefix_ready_planning_time_ms,prefix_ready_dag_node_count,prefix_ready_dag_edge_count,representations_equivalent,equivalence_mismatch_summary,executed_representation
+p43_sd_c5_s1,SD_C5_S1_w0_p1,SD_C5_S1,workload_c_mixed,26ce3eef6b4705cdd6b1b1ff674525b028b4c2197090a9b01616e064779108f7,True,0,25,11,0.036667,98.5547,25,11,81.4806,0,0,True,,prefix_ready
+p43_sd_c5_s1,SD_C5_S1_w1_p1,SD_C5_S1,workload_c_mixed,26ce3eef6b4705cdd6b1b1ff674525b028b4c2197090a9b01616e064779108f7,True,1,25,11,0.036667,98.2671,25,11,69.743,0,0,True,,prefix_ready
+p43_sd_c5_s1,SD_C5_S1_m0_p1,SD_C5_S1,workload_c_mixed,26ce3eef6b4705cdd6b1b1ff674525b028b4c2197090a9b01616e064779108f7,False,0,25,11,0.036667,75.3585,25,11,65.7054,0,0,True,,prefix_ready
+p43_sd_c5_s1,SD_C5_S1_m1_p1,SD_C5_S1,workload_c_mixed,26ce3eef6b4705cdd6b1b1ff674525b028b4c2197090a9b01616e064779108f7,False,1,25,11,0.036667,96.6442,25,11,90.2931,0,0,True,,prefix_ready
+p43_sd_c5_s1,SD_C5_S1_m2_p1,SD_C5_S1,workload_c_mixed,26ce3eef6b4705cdd6b1b1ff674525b028b4c2197090a9b01616e064779108f7,False,2,25,11,0.036667,95.8536,25,11,76.3778,0,0,True,,prefix_ready
+p43_sd_c5_s1,SD_C5_S1_m3_p1,SD_C5_S1,workload_c_mixed,26ce3eef6b4705cdd6b1b1ff674525b028b4c2197090a9b01616e064779108f7,False,3,25,11,0.036667,70.5677,25,11,139.0467,0,0,True,,prefix_ready
+p43_sd_c5_s1,SD_C5_S1_m4_p1,SD_C5_S1,workload_c_mixed,26ce3eef6b4705cdd6b1b1ff674525b028b4c2197090a9b01616e064779108f7,False,4,25,11,0.036667,81.5857,25,11,79.7454,0,0,True,,prefix_ready
+p43_sd_c5_s1,SD_C5_S1_m5_p1,SD_C5_S1,workload_c_mixed,26ce3eef6b4705cdd6b1b1ff674525b028b4c2197090a9b01616e064779108f7,False,5,25,11,0.036667,74.2312,25,11,64.4616,0,0,True,,prefix_ready
+p43_sd_c5_s1,SD_C5_S1_m6_p1,SD_C5_S1,workload_c_mixed,26ce3eef6b4705cdd6b1b1ff674525b028b4c2197090a9b01616e064779108f7,False,6,25,11,0.036667,91.4745,25,11,68.9942,0,0,True,,prefix_ready

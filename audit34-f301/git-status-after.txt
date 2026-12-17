@@ -1,0 +1,105 @@
+ M mongodb-optimizer/README.md
+ M mongodb-optimizer/src/__init__.py
+ M mongodb-optimizer/src/dependency.py
+ M mongodb-optimizer/src/executor.py
+ M mongodb-optimizer/src/feasibility_configs.py
+ M mongodb-optimizer/src/fusion_feasibility.py
+ M mongodb-optimizer/src/generator.py
+ M mongodb-optimizer/src/grouping.py
+ M mongodb-optimizer/src/scheduler.py
+ M mongodb-optimizer/src/schema.py
+ M mongodb-optimizer/src/stage_consolidation.py
+ M mongodb-optimizer/src/types.py
+ M mongodb-optimizer/tests/test_reordering_unit.py
+ D paper/Paper_01_Generic_Schema_Evolution_2024.pdf
+ M "research/Document 06 \342\200\224 Literature Review Matrix.mdown"
+ M "research/Document 07 \342\200\224 Research Gap and Novelty.mdown"
+ M "research/Document 08 \342\200\224 Research Methodology Foundation.mdown"
+ M "research/Document 10 \342\200\224 Algorithm Specification.md"
+?? audit-final31r/
+?? audit-phase31-b26d/
+?? audit-probes-167ed75d/
+?? audit-recheck-80f2777e/
+?? audit32-f097/
+?? audit32r-b2c35/
+?? audit32r-e934/
+?? audit34-f301/
+?? checkpoints/
+?? mongodb-optimizer/benchmarks/
+?? mongodb-optimizer/results/phase_3_1_demo_output.txt
+?? mongodb-optimizer/results/phase_3_1_test_output.txt
+?? mongodb-optimizer/results/phase_3_1r_demo_output.txt
+?? mongodb-optimizer/results/phase_3_1r_patch_demo_output.txt
+?? mongodb-optimizer/results/phase_3_1r_patch_planner_output.txt
+?? mongodb-optimizer/results/phase_3_1r_patch_test_output.txt
+?? mongodb-optimizer/results/phase_3_1r_probe_output.txt
+?? mongodb-optimizer/results/phase_3_1r_test_output.txt
+?? mongodb-optimizer/results/phase_3_2a_b2_output.txt
+?? mongodb-optimizer/results/phase_3_2a_demo_output.txt
+?? mongodb-optimizer/results/phase_3_2a_test_output.txt
+?? mongodb-optimizer/results/phase_3_2b_demo_output.txt
+?? mongodb-optimizer/results/phase_3_2b_equivalence_output.txt
+?? mongodb-optimizer/results/phase_3_2b_planner_output.txt
+?? mongodb-optimizer/results/phase_3_2b_test_output.txt
+?? mongodb-optimizer/results/phase_3_2c_demo_output.txt
+?? mongodb-optimizer/results/phase_3_2c_equivalence_output.txt
+?? mongodb-optimizer/results/phase_3_2c_fallback_output.txt
+?? mongodb-optimizer/results/phase_3_2c_test_output.txt
+?? mongodb-optimizer/results/phase_3_2r_demo_output.txt
+?? mongodb-optimizer/results/phase_3_2r_equivalence_output.txt
+?? mongodb-optimizer/results/phase_3_2r_patch_demo_output.txt
+?? mongodb-optimizer/results/phase_3_2r_patch_equivalence_output.txt
+?? mongodb-optimizer/results/phase_3_2r_patch_fallback_output.txt
+?? mongodb-optimizer/results/phase_3_2r_patch_test_output.txt
+?? mongodb-optimizer/results/phase_3_2r_patch_verify_output.txt
+?? mongodb-optimizer/results/phase_3_2r_remediation_output.txt
+?? mongodb-optimizer/results/phase_3_2r_test_output.txt
+?? mongodb-optimizer/results/phase_3_3_correctness_output.txt
+?? mongodb-optimizer/results/phase_3_3_test_output.txt
+?? mongodb-optimizer/results/phase_3_4a_correctness_regression_output.txt
+?? mongodb-optimizer/results/phase_3_4a_test_output.txt
+?? mongodb-optimizer/results/phase_3_4a_timing_verification_output.txt
+?? mongodb-optimizer/results/phase_3_4b_correctness_regression_output.txt
+?? mongodb-optimizer/results/phase_3_4b_smoke/
+?? mongodb-optimizer/results/phase_3_4b_telemetry_verification.txt
+?? mongodb-optimizer/results/phase_3_4b_test_output.txt
+?? mongodb-optimizer/results/phase_3_4b_timing_regression_output.txt
+?? mongodb-optimizer/scripts/demo_b2_ordered_bulk.py
+?? mongodb-optimizer/scripts/demo_unified_orchestration_fallback.py
+?? mongodb-optimizer/scripts/run_benchmarks.py
+?? mongodb-optimizer/scripts/verify_phase3_2b_equivalence.py
+?? mongodb-optimizer/scripts/verify_phase_3_2r_patch.py
+?? mongodb-optimizer/scripts/verify_phase_3_2r_remediation.py
+?? mongodb-optimizer/scripts/verify_phase_3_3_correctness.py
+?? mongodb-optimizer/scripts/verify_phase_3_4a_timing.py
+?? mongodb-optimizer/src/bson_equivalence.py
+?? mongodb-optimizer/src/execution_plans.py
+?? mongodb-optimizer/src/occurrences.py
+?? mongodb-optimizer/src/policy_check.py
+?? mongodb-optimizer/tests/phase3_3_correctness_suite.py
+?? mongodb-optimizer/tests/test_phase3_1_foundation_integration.py
+?? mongodb-optimizer/tests/test_phase3_1_foundation_unit.py
+?? mongodb-optimizer/tests/test_phase3_1r_remediation_integration.py
+?? mongodb-optimizer/tests/test_phase3_1r_remediation_unit.py
+?? mongodb-optimizer/tests/test_phase3_2a_b2_integration.py
+?? mongodb-optimizer/tests/test_phase3_2a_execution_plans_unit.py
+?? mongodb-optimizer/tests/test_phase3_2b_algorithms_unit.py
+?? mongodb-optimizer/tests/test_phase3_2b_live_integration.py
+?? mongodb-optimizer/tests/test_phase3_2c_fallback_integration.py
+?? mongodb-optimizer/tests/test_phase3_2c_orchestration_unit.py
+?? mongodb-optimizer/tests/test_phase3_2r_patch_integration.py
+?? mongodb-optimizer/tests/test_phase3_2r_patch_unit.py
+?? mongodb-optimizer/tests/test_phase3_2r_remediation_integration.py
+?? mongodb-optimizer/tests/test_phase3_2r_remediation_unit.py
+?? mongodb-optimizer/tests/test_phase3_3_correctness_integration.py
+?? mongodb-optimizer/tests/test_phase3_3_correctness_unit.py
+?? mongodb-optimizer/tests/test_phase3_4a_timing_integration.py
+?? mongodb-optimizer/tests/test_phase3_4a_timing_unit.py
+?? mongodb-optimizer/tests/test_phase3_4b_infrastructure_integration.py
+?? mongodb-optimizer/tests/test_phase3_4b_infrastructure_unit.py
+?? paper/p01_Generic_Schema_Evolution_2024.pdf
+?? "paper/p16-EvolveDB evolving relational database schemas in a model-driven way.pdf"
+?? "paper/p17-Schema-Independent MongoDB Queries \342\200\224 Publisher.pdf"
+?? "paper/p18-Differential Query Execution.pdf"
+?? "paper/p19-JSON Document Algebra.pdf"
+?? "paper/p20- Differential Query Plans.pdf"

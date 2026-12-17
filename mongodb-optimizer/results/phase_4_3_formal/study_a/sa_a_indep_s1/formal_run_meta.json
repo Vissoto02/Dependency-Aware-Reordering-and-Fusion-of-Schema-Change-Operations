@@ -1,0 +1,21 @@
+{
+  "execution_index": 1,
+  "study": "A",
+  "workload_id": "SA_A_INDEP_S1",
+  "experiment_id": "p43_sa_a_indep_s1",
+  "started_utc": "2026-12-04T09:19:55.155631+00:00",
+  "finished_utc": "2026-12-04T09:23:14.666222+00:00",
+  "runner_wall_s": 199.5106,
+  "wall_time_derived_from_log_and_mtime": true,
+  "meta_recovery_note": "BenchmarkRunner completed cleanly; post-run wrapper failed before saving formal_run_meta due to verify_workload_bundle_consistency return type bug (.get on GeneratedWorkload), fixed cleanly without rerunning BenchmarkRunner.",
+  "experiment_status": "completed",
+  "pre_existing_collections_preserved": true,
+  "stray_runner_collections": [],
+  "post_database_collections": [
+    "env_check"
+  ],
+  "dataset_bson_bytes": 834847,
+  "output_dir_total_bytes": 1522182,
+  "bundle_consistency_valid": true,
+  "ordering_seed": 4301
+}

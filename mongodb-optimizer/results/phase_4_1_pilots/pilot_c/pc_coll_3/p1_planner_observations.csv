@@ -1,0 +1,8 @@
+experiment_id,observation_id,workload_id,workload_family,workload_fingerprint,is_warmup,repetition_index,actual_sco_count,actual_dag_edge_count,actual_dependency_density,explicit_dag_planning_time_ms,explicit_dag_node_count,explicit_dag_edge_count,prefix_ready_planning_time_ms,prefix_ready_dag_node_count,prefix_ready_dag_edge_count,representations_equivalent,equivalence_mismatch_summary,executed_representation
+p41_pc_coll_3,PC_COLL_3_w0_p1,PC_COLL_3,workload_c_mixed,8a1b0b9173b89e2ff91c596207b33a080ceae3839ef51c5499eb297df71864a8,True,0,30,26,0.05977,107.6705,30,26,82.6638,0,0,True,,prefix_ready
+p41_pc_coll_3,PC_COLL_3_w1_p1,PC_COLL_3,workload_c_mixed,8a1b0b9173b89e2ff91c596207b33a080ceae3839ef51c5499eb297df71864a8,True,1,30,26,0.05977,113.8817,30,26,89.0313,0,0,True,,prefix_ready
+p41_pc_coll_3,PC_COLL_3_m0_p1,PC_COLL_3,workload_c_mixed,8a1b0b9173b89e2ff91c596207b33a080ceae3839ef51c5499eb297df71864a8,False,0,30,26,0.05977,89.4635,30,26,75.9886,0,0,True,,prefix_ready
+p41_pc_coll_3,PC_COLL_3_m1_p1,PC_COLL_3,workload_c_mixed,8a1b0b9173b89e2ff91c596207b33a080ceae3839ef51c5499eb297df71864a8,False,1,30,26,0.05977,114.5641,30,26,89.6766,0,0,True,,prefix_ready
+p41_pc_coll_3,PC_COLL_3_m2_p1,PC_COLL_3,workload_c_mixed,8a1b0b9173b89e2ff91c596207b33a080ceae3839ef51c5499eb297df71864a8,False,2,30,26,0.05977,106.2016,30,26,88.3771,0,0,True,,prefix_ready
+p41_pc_coll_3,PC_COLL_3_m3_p1,PC_COLL_3,workload_c_mixed,8a1b0b9173b89e2ff91c596207b33a080ceae3839ef51c5499eb297df71864a8,False,3,30,26,0.05977,86.0672,30,26,85.0337,0,0,True,,prefix_ready
+p41_pc_coll_3,PC_COLL_3_m4_p1,PC_COLL_3,workload_c_mixed,8a1b0b9173b89e2ff91c596207b33a080ceae3839ef51c5499eb297df71864a8,False,4,30,26,0.05977,121.5131,30,26,90.1222,0,0,True,,prefix_ready

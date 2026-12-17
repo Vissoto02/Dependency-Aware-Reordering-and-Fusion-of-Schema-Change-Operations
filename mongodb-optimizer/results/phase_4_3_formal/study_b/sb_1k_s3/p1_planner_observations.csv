@@ -1,0 +1,10 @@
+experiment_id,observation_id,workload_id,workload_family,workload_fingerprint,is_warmup,repetition_index,actual_sco_count,actual_dag_edge_count,actual_dependency_density,explicit_dag_planning_time_ms,explicit_dag_node_count,explicit_dag_edge_count,prefix_ready_planning_time_ms,prefix_ready_dag_node_count,prefix_ready_dag_edge_count,representations_equivalent,equivalence_mismatch_summary,executed_representation
+p43_sb_1k_s3,SB_1K_S3_w0_p1,SB_1K_S3,workload_c_mixed,f76e9eefa5cb2cb5dc2c80a2e1bd0d6a297390d9376c7523125bc57430eea596,True,0,25,10,0.033333,63.5025,25,10,56.8217,0,0,True,,prefix_ready
+p43_sb_1k_s3,SB_1K_S3_w1_p1,SB_1K_S3,workload_c_mixed,f76e9eefa5cb2cb5dc2c80a2e1bd0d6a297390d9376c7523125bc57430eea596,True,1,25,10,0.033333,70.1725,25,10,59.1108,0,0,True,,prefix_ready
+p43_sb_1k_s3,SB_1K_S3_m0_p1,SB_1K_S3,workload_c_mixed,f76e9eefa5cb2cb5dc2c80a2e1bd0d6a297390d9376c7523125bc57430eea596,False,0,25,10,0.033333,63.6626,25,10,53.7132,0,0,True,,prefix_ready
+p43_sb_1k_s3,SB_1K_S3_m1_p1,SB_1K_S3,workload_c_mixed,f76e9eefa5cb2cb5dc2c80a2e1bd0d6a297390d9376c7523125bc57430eea596,False,1,25,10,0.033333,59.3158,25,10,51.9482,0,0,True,,prefix_ready
+p43_sb_1k_s3,SB_1K_S3_m2_p1,SB_1K_S3,workload_c_mixed,f76e9eefa5cb2cb5dc2c80a2e1bd0d6a297390d9376c7523125bc57430eea596,False,2,25,10,0.033333,58.6762,25,10,53.0054,0,0,True,,prefix_ready
+p43_sb_1k_s3,SB_1K_S3_m3_p1,SB_1K_S3,workload_c_mixed,f76e9eefa5cb2cb5dc2c80a2e1bd0d6a297390d9376c7523125bc57430eea596,False,3,25,10,0.033333,62.5758,25,10,69.9339,0,0,True,,prefix_ready
+p43_sb_1k_s3,SB_1K_S3_m4_p1,SB_1K_S3,workload_c_mixed,f76e9eefa5cb2cb5dc2c80a2e1bd0d6a297390d9376c7523125bc57430eea596,False,4,25,10,0.033333,70.8315,25,10,62.9016,0,0,True,,prefix_ready
+p43_sb_1k_s3,SB_1K_S3_m5_p1,SB_1K_S3,workload_c_mixed,f76e9eefa5cb2cb5dc2c80a2e1bd0d6a297390d9376c7523125bc57430eea596,False,5,25,10,0.033333,94.7124,25,10,80.8522,0,0,True,,prefix_ready
+p43_sb_1k_s3,SB_1K_S3_m6_p1,SB_1K_S3,workload_c_mixed,f76e9eefa5cb2cb5dc2c80a2e1bd0d6a297390d9376c7523125bc57430eea596,False,6,25,10,0.033333,62.4351,25,10,51.8017,0,0,True,,prefix_ready

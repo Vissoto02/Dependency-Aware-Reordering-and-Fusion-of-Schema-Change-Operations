@@ -1,0 +1,281 @@
+# Document 09 — Experimental Design
+
+## 1. Document Metadata & Governance Status
+
+- **Research Title:** Dependency-Aware Reordering and Fusion of Schema Change Operations in MongoDB
+- **Document Version:** 1.1 *(Pre-Execution Protocol Clarifications Applied Prior to Phase 4.3 Data Collection)*
+- **Status:** Approved Pre-Execution Experimental Design (`v1.1` — archived snapshot preserved before Phase 4.3 execution)
+- **Authoritative Technical & Methodological Baselines:**
+  - [Document 06 — Literature Review Matrix (`v4.0`)](file:///C:/DBMS/research/Document%2006%20%E2%80%94%20Literature%20Review%20Matrix.mdown) (`P01–P20` inspected; local SEG2102 assessment brief/rubric files verified absent under `C:\DBMS` — **explicit disclosure: the absence of local assessment files does not itself establish assessment compliance**)
+  - [Document 07 — Research Gap and Novelty (`v4.0`)](file:///C:/DBMS/research/Document%2007%20%E2%80%94%20Research%20Gap%20and%20Novelty.mdown)
+  - [Document 08 — Research Methodology Foundation (`v3.15`)](file:///C:/DBMS/research/Document%2008%20%E2%80%94%20Research%20Methodology%20Foundation.mdown)
+  - [Document 10 — Algorithm Specification (`v1.17`)](file:///C:/DBMS/research/Document%2010%20%E2%80%94%20Algorithm%20Specification.md)
+  - Prototype technical record: [README.md](file:///C:/DBMS/mongodb-optimizer/README.md)
+  - Independently approved Phase 3 release: `C:\DBMS\audit34release-815d` (`209/209` pytest tests passed in `248.31 s`, verdict `APPROVED FOR PHASE 4 PILOT EXPERIMENTS`), archived at [phase_3_approved_release_checkpoint.zip](file:///C:/DBMS/checkpoints/phase_3_approved_release_checkpoint.zip) and verified by SHA256 hashes in [phase3_freeze_provenance.json](file:///C:/DBMS/mongodb-optimizer/results/phase_4_1_pilots/phase3_freeze_provenance.json)
+  - Phase 4.1 pilot calibration evidence: [run_phase_4_1_pilots.py](file:///C:/DBMS/mongodb-optimizer/scripts/run_phase_4_1_pilots.py) and [pilot_calibration_report.json](file:///C:/DBMS/mongodb-optimizer/results/phase_4_1_pilots/pilot_calibration_report.json) (`17` full 7-config workloads, `861` raw DB observations = `238` warm-ups + `623` measured, `623/623` correctness verified and matched-eligible, `123/123` `P1` pairs equivalent, `0` unexpected failures, `0` measured fallbacks, source/benchmark hashes unchanged)
+
+---
+
+## 2. Implementation Freeze Guarantee
+
+All Phase 3 production and benchmark modules remain **byte-for-byte frozen** for Phase 4.2 and all formal Phase 4.3 experiments:
+
+- **Frozen Production Core (`16` modules under `src/*.py`):** `__init__.py`, `bson_equivalence.py`, `dependency.py`, `execution_plans.py`, `executor.py`, `feasibility_configs.py`, `fusion_feasibility.py`, `generator.py`, `grouping.py`, `occurrences.py`, `operations.py`, `policy_check.py`, `scheduler.py`, `schema.py`, `stage_consolidation.py`, and `types.py`.
+- **Frozen Benchmark Infrastructure (`4` modules under `benchmarks/*.py`):** `__init__.py`, `runner.py`, `telemetry.py`, and `workload_generator.py`.
+- **Non-Modification Constraints:** No changes are permitted to scheduling policies (`C4`, `P1`), dependency rules, fusion/consolidation rules, single-build/preflight/dispatch timing boundaries, wire telemetry listeners, feasibility screening, or the raw-BSON oracle. Formal scripts may only orchestrate unmodified public interfaces (`BenchmarkRunner`, `BenchmarkRunConfig`, `WorkloadSpec`, `generate_benchmark_workload`) and archive analysis/plots cleanly.
+- **No Unjustified System Redesign:** `BenchmarkRunner` retains multiple in-memory document dictionaries concurrently (`rep_state["pending"]`), which bounded `100,000`-document runs in Phase 4.1. Rather than altering frozen code to push scale ceilings, the formal design selects document counts proven safe within the pinned `15.24 GiB` local testbed (`<= 10,000` documents in the primary matched matrix) and retains the isolated `100,000`-document single-cycle check solely as exploratory resource-limit evidence.
+
+---
+
+## 3. Experimental Environment Specification
+
+Captured directly from [environment_metadata.json](file:///C:/DBMS/mongodb-optimizer/results/phase_4_1_pilots/pilot_a/pa_mixed_1000/environment_metadata.json):
+
+| Dimension | Pinned Setting / Hardware Observation |
+|---|---|
+| Operating System | Microsoft Windows 11 (`10.0.26300`, 64-bit) |
+| CPU | `AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD` (Ryzen 7 6800HS, `16` logical cores) |
+| Host Memory | `16,366,272,512` bytes (`~15.24 GiB` total physical RAM; `0.71–2.19 GiB` observed free headroom during active IDE + DB workloads) |
+| MongoDB Server | Community Server `8.0.38` (`mongodb://127.0.0.1:27017`, single-node local instance, unindexed target collections except default `_id` index) |
+| Server Limits (`hello`) | `maxBsonObjectSize = 16,777,216` B, `maxMessageSizeBytes = 48,000,000` B, `maxWriteBatchSize = 100,000`, local pipeline ceiling = `1,000` stages |
+| Driver & Runtime | Python `3.13.2`, PyMongo `4.20.2`, acknowledged `WriteConcern` (`w >= 1`, `j` default; `w=0` disallowed), `ReadPreference.PRIMARY` |
+| Database Target | `sco_research_dev` (isolated per-workload runner collection names with strict pre-existing `['env_check']` preservation checks) |
+
+---
+
+## 4. Research Questions, Hypotheses, and Evaluated Configurations
+
+### 4.1 Research Questions Aligned with Documents 07 and 08
+
+1. **RQ1 (Semantic Correctness Preservation):** Across all feasible and validated concrete runs on MongoDB `8.0.38`, do fused (`C1–C3`) and dependency-aware reordered (`C4`, `P1`) plans preserve identical final database states (documents, `_id`, counts, field presence/absence, ordered arrays, nested map key ordering, scalar BSON types including `-0.0` and `Int32`/`Int64`) and paired `LogicalSchema` relative to sequential native execution (`B1`) and the independent state interpreter under [Document 10 §3.3](file:///C:/DBMS/research/Document%2010%20%E2%80%94%20Algorithm%20Specification.md#L97)?
+2. **RQ2 (Batching, Fusion, and Collection Grouping Benefits):** Relative to sequential per-SCO execution (`B1`), what reductions in client API calls, structural wire `update` commands and transmitted wire entries, **client-observed execution latency**, and end-to-end latency are achieved by Orion-style contiguous ordered bulk batching (`B2`), ungrouped original-order fusion (`C1`), and stable collection-grouped fusion (`C2`)?
+3. **RQ3 (Additional Consolidation via Safe Reordering):** Beyond `C1`, `C2`, and adjacent-only consolidation (`C3`), how many additional `$set`/`$unset` aggregation stages are eliminated by dependency-preserving reordering (`C4`, `P1`), and under what dependency/operation structures does that gap collapse to zero?
+4. **RQ4 (Client-Observed Execution and End-to-End Latency Trade-Offs):** When `planning_time_ms`, `preflight_read_time_ms`, and **client-observed** `execution_time_ms` are measured strictly inside clean Phase 3.4A/3.4R boundaries, do reductions in emitted aggregation pipeline stages produce practically meaningful speedups over `C2`/`C3` on MongoDB `8.0.38`, or are external stage differences partially or wholly neutralized by server-side update-pipeline execution and planning costs ([Document 08 §26](file:///C:/DBMS/research/Document%2008%20%E2%80%94%20Research%20Methodology%20Foundation.mdown#L812))?
+5. **RQ5 (`C4` vs. `P1` Scheduling Effectiveness):** How do rolling-barrier greedy scheduling (`C4`) and deterministic priority scheduling (`P1`) compare in structural stage reduction, occurrence displacement, planning latency, and **client-observed** end-to-end latency across representative workloads and structural reversal controls (`K1`, `K2`)?
+6. **RQ6 (`Explicit-DAG` vs. `Prefix-Ready` `P1` Representation Overhead):** Holding the `P1` schedule and emitted database plan fixed and proven identical via `compare_measured_p1_plans`, by how much does graph-free `prefix-ready P1` reduce planning time and DAG overhead compared with `explicit-DAG P1` across increasing SCO counts and dependency densities?
+7. **RQ7 (Sensitivity to Scale and Workload Structure):** How do structural reductions, wire metrics, planning costs, and **client-observed latency ratios** vary with document population (`1,000`–`10,000`), SCO sequence length (`10`–`50`), collection fragmentation (`1`–`5` collections at fixed total population), document payload width (`~0.3 KB` vs `~2.0 KB`), and adversarial/neutral workload regimes (`DEPENDENCY_CHAINS`, `ADJACENT_FRIENDLY`, `LIMITED_CONSOLIDATION`)?
+
+Hypotheses `H1–H5` from [Document 08 §15](file:///C:/DBMS/research/Document%2008%20%E2%80%94%20Research%20Methodology%20Foundation.mdown#L415) remain testable hypotheses subject to refutation or null outcomes (`H5` correctness acts as a hard prerequisite gate). No algorithm is expected or required to win universally.
+
+### 4.2 Strictly Seven Database Configurations (+ Dual `P1` Planner Comparison)
+
+| Config ID | Scheduling / Batching Policy | Planning & DB Disclaimers |
+|---|---|---|
+| **`B1`** | Sequential per-SCO native modifiers (`$unset`, `$rename`) or 1-stage pipelines (`ADD`, `CAST`). | Executable semantic baseline; zero grouping/reordering/consolidation. |
+| **`B2`** | Contiguous same-collection `bulk_write(..., ordered=True)` over `B1`-identical entries. | **Adapted Python/PyMongo Orion-style baseline** approximating inspected `Orion2MongoDB.xtend` same-selector batching; **not** a direct JVM/Xtend Orion execution. |
+| **`C1`** | Original-order pipeline fusion per contiguous same-collection run. | Tests pure pipeline fusion without collection reordering (`G2`). |
+| **`C2`** | Stable `first_seen` collection grouping + original-order per-collection fused pipeline (`0` consolidation). | Isolates cross-collection RPC coalescing; also serves as verified pre-write fallback target. |
+| **`C3`** | `C2` + shared `consolidate_pipeline_stages` on adjacent stages (no SCO reordering). | Isolates adjacent stage merging without dependency-based reordering. |
+| **`C4`** | Rolling-barrier greedy dependency-preserving scheduler + shared `consolidate_pipeline_stages` (`0` explicit DAG). | Tests whether a simple graph-free greedy barrier captures most safe consolidation headroom. |
+| **`P1`** | Priority scheduling (`collection locality -> stage-family affinity -> orig_idx`) + shared `consolidate_pipeline_stages`. | Evaluated on DB **once** per repetition via `prefix_ready`; `explicit_dag` vs `prefix_ready` are **equivalent planner representations of `P1`, never an eighth DB config**. |
+
+---
+
+## 5. Dataset Strategy, Parameter Definitions, and Storage Organization
+
+### 5.1 Deterministic Synthetic Dataset Justification
+
+Primary experiments use deterministic synthetic datasets generated via [workload_generator.py](file:///C:/DBMS/mongodb-optimizer/benchmarks/workload_generator.py):
+
+1. **Controlled Isolation:** Document counts, initial schemas, missing/null rates, BSON types (`Int32`, `Int64`, `-0.0`, `Decimal128`, `ObjectId`, `Timestamp`, ordered embedded maps/arrays), payload widths, and SCO dependency topology can be controlled independently without confounding unmodeled indexes, nested targets, or invalid data.
+2. **Exact Oracle Verification:** Every synthetic initial state lies inside $\mathcal{V}_{\text{adm}}$ (`Document 10 §3.2`), enabling 100% raw-BSON recursive equivalence checking against both `B1` and the independent state interpreter.
+3. **Byte-Exact Reproducibility:** Every workload pairs explicit `(dataset_seed, workload_seed)` with canonical `.bson` + `.manifest.json` artifacts verified via `verify_workload_bundle_consistency`.
+4. **Assessment Boundary Disclosure:** No local *SEG2102* assessment brief or marking rubric is present under `C:\DBMS`; however, **the absence of assessment files in the local workspace does not itself establish assessment compliance**, and synthetic representativeness is documented explicitly in §11 as an external-validity limitation rather than masked.
+
+### 5.2 Exact Controlled & Measured Parameters
+
+- **Seeds:** Predetermined orthogonal integers `(dataset_seed, workload_seed)` fixed before execution: primary matrix seed pairs `(5101, 5201)`, `(5102, 5202)`, `(5103, 5203)`, plus structural controls `SF_K1_CTRL` (`5104`) and `SF_K2_CTRL` (`5105`). Never tuned or re-rolled after viewing results.
+- **Population Mode (`doc_count_mode = "total"`):** Total documents across all target collections (`1,000`, `3,000`, or `10,000`) are partitioned evenly across collections (`actual_doc_counts_by_coll`), ensuring multi-collection sweeps change fragmentation without silently multiplying total database records.
+- **SCO Script Structure & Initial Schema Characteristics:** Target `requested_sco_count ∈ {10, 25, 50}` (`4` and `6` on `K1`/`K2`), `requested_op_mix = {"add": 0.30, "delete": 0.20, "rename": 0.25, "cast": 0.25}`, `requested_multi_attr_width = 2`, `requested_initial_field_count = 8` (`5` on `K1`/`K2`), `missing_field_proportion = 0.10`, `null_field_proportion = 0.10`. Initial logical schemas populate typed scalar fields drawn cyclically from `_INITIAL_SLOT_CATALOG` (`int_str`, `num_double` with signed `-0.0`, `int32`, `bool`, `hex_oid` 24-hex strings, `plain_str`), while initial documents pair those schema fields with untouched `payload_*` physical fields (`Map` containing `$lit`/`-0.0`/`Int64(2^40 + d)`, `Decimal128`, heterogeneous `List`, and padded UTF-8 `String`). Actual realized counts (`actual_op_family_counts`, `actual_multi_attr_op_count`, `actual_initial_field_counts`, `actual_avg_doc_field_count`, `actual_missing_proportion`, `actual_null_proportion`) are recorded separately on every manifest because family rules (e.g., chain generators using `RENAME`/`CAST`) alter realized ratios.
+- **Document Width:** Standard narrow payload uses `requested_extra_payload_fields = 2, requested_payload_string_bytes = 24` (`max_single_doc_bytes ≈ 290–295 B`); wide contrast uses `8` payload fields × `256` B (`max_single_doc_bytes = 2,036 B`).
+- **Dependency Density Definition (`Document 08 §22`):** Calculated strictly outside timing on full direct same-collection field-footprint conflicts (`Touch(o_i) ∩ Touch(o_j) ≠ ∅`, `i < j`) via `CANONICAL_DEPENDENCY_DENSITY_DEFINITION = "full_direct_conflict_dag_2e_over_n_n_minus_1"`, recording both `actual_dependency_density` (global `2e / (n(n-1))`) and `intra_collection_dependency_density`.
+
+### 5.3 Artifact Storage Layout & Public Repository Plan
+
+- **Preserved Pilot Calibration Bundles (Untouched):** Saved under `C:\DBMS\mongodb-optimizer\results\phase_4_1_pilots\pilot_{a,b,c}\<workload_subdir>\datasets\<WORKLOAD_ID>.bson` and `.manifest.json` (`17` bundles, `0.30–5.79 MB` each), plus [`pilot_a_100k_precheck.json`](file:///C:/DBMS/mongodb-optimizer/results/phase_4_1_pilots/diagnostics/pilot_a_100k_precheck.json) (`31.26 MB` precheck `.bson` excluded from permanent retention after measurement). Pilot timings and manifests remain strictly separated from formal Phase 4.3 results.
+- **Formal Experiment Artifact Directory (Future Phase 4.3):** Archived batch-by-batch by study under `C:\DBMS\mongodb-optimizer\results\phase_4_3_formal\<study_slug>\<workload_id>\`, storing `datasets/<WID>.bson`, `<WID>.manifest.json`, `environment_metadata.json`, `workload_manifests.json`, `raw_observations.{csv,json}`, `observations_journal.jsonl`, `p1_planner_observations.{csv,json}`, `p1_journal.jsonl`, `boundary_observations.{csv,json}`, `explain_diagnostics.json`, and `summary_report.json` alongside a consolidated formal summary directory.
+- **Public Research Repository Organization (Future Phase 5 Packaging — Not Executed Here):**
+  - *Included cleanly in public repo:* `src/*.py`, `benchmarks/*.py`, `tests/*.py`, clean formal CLI/study scripts + analysis/charting scripts (`scripts/`), formal specs/manifests/seed catalog + formal `raw_observations`, `p1_planner_observations`, `summary_report` CSV/JSON + `.bson` dataset bundles (or deterministic seed generator + bundles; each individual `.bson` bundle is `<= 5.8 MB`, well under GitHub's `100 MB` file cap, totaling `~54 MB`), generated charts, and concise reproduction `README.md`.
+  - *Retained locally only (excluded from public repo clutter):* local `audit*` directories, `checkpoints/*.zip`, `.venv/`, paper PDFs (`C:\DBMS\paper`), intermediate Phase 2/3 remediation transcripts, and `results/phase_3_*` / `phase_4_1_pilots` scratch logs (while retaining verified summary references cleanly).
+
+---
+
+## 6. Final Proposed Formal Experimental Workload Matrix (`41` Distinct Bundles)
+
+**Shared Reference Baseline (`SA_C_MIXED_S1..S3`):** `3,000` total docs (`1,000` per collection across `3` collections), `25` SCOs, narrow payload (`max_doc ≈ 295 B`), `MIXED_DEPENDENCIES` (`requested_dependency_density = 0.45`), predetermined seeds `(5101, 5201)`, `(5102, 5202)`, `(5103, 5203)`. Studies B, C, D, and E reuse **`SA_C_MIXED_S1..S3`** cleanly under identical parameters and identities (`53` study-level slots mapped onto **`41` unique `.bson` bundles**).
+
+**Scale Boundary Policy:** `25,000` and `100,000` documents are **excluded** from the confirmatory primary matrix based on Phase 4.1 memory/runtime evidence (`PA_MIXED_100000` peaked at `519.3 MB` after oracle build and `942.3 MB` by cycle completion with `734.3 MB` free host RAM remaining and `~6,137 s` projected `(2, 7)` wall time); the isolated `100,000`-doc precheck stands as exploratory capacity documentation.
+
+**Actual Offline-Verified Properties Across All `41` Predetermined Bundles (`0` cherry-picking, all `feasibility_status = "feasible"`):**
+
+| Study | Workload ID | Family | Seeds `(ds, ws)` | Total Docs (`Colls`) | SCOs (`ADD/DEL/REN/CAST`) | DAG Edges (`glob_d` / `intra_d`) | Max Doc B | `script_fp`[:12] | Primary Comparison Role |
+|---|---|---|---|---:|---|---:|---:|---|---|
+| **A** | `SA_A_INDEP_S1` | `INDEPENDENT` | `5101, 5201` | `3,000` (`3`) | `25` (`8/5/5/7`) | `0` (`0.0000` / `0.0000`) | `295` | `84a1a3a78e9c` | Max reordering freedom |
+| **A** | `SA_A_INDEP_S2` | `INDEPENDENT` | `5102, 5202` | `3,000` (`3`) | `25` (`8/6/8/3`) | `0` (`0.0000` / `0.0000`) | `295` | `75fdb7a09a82` | Max reordering freedom |
+| **A** | `SA_A_INDEP_S3` | `INDEPENDENT` | `5103, 5203` | `3,000` (`3`) | `25` (`11/3/4/7`) | `0` (`0.0000` / `0.0000`) | `295` | `f0dde0920af7` | Max reordering freedom |
+| **A** | `SA_B_CHAIN_S1` | `DEPENDENCY_CHAINS` | `5101, 5201` | `3,000` (`3`) | `25` (`0/0/19/6`) | `30` (`0.1000` / `0.3261`) | `295` | `3be407d6e321` | Neutral reordering/consol control |
+| **A** | `SA_B_CHAIN_S2` | `DEPENDENCY_CHAINS` | `5102, 5202` | `3,000` (`3`) | `25` (`0/0/10/15`) | `48` (`0.1600` / `0.5217`) | `295` | `6d9f941a554d` | Neutral reordering/consol control |
+| **A** | `SA_B_CHAIN_S3` | `DEPENDENCY_CHAINS` | `5103, 5203` | `3,000` (`3`) | `25` (`0/0/13/12`) | `43` (`0.1433` / `0.4674`) | `295` | `27beddf60067` | Neutral reordering/consol control |
+| **A (Ref)** | `SA_C_MIXED_S1` | `MIXED_DEPENDENCIES` | `5101, 5201` | `3,000` (`3`) | `25` (`2/4/8/11`) | `25` (`0.0833` / `0.2577`) | `295` | `4c6af4f3c6b1` | Shared ref (B-3k, C-25, D-3c, E-narrow) |
+| **A (Ref)** | `SA_C_MIXED_S2` | `MIXED_DEPENDENCIES` | `5102, 5202` | `3,000` (`3`) | `25` (`4/7/10/4`) | `11` (`0.0367` / `0.1146`) | `295` | `ffa8d1ae0b13` | Shared ref (B-3k, C-25, D-3c, E-narrow) |
+| **A (Ref)** | `SA_C_MIXED_S3` | `MIXED_DEPENDENCIES` | `5103, 5203` | `3,000` (`3`) | `25` (`5/6/6/8`) | `10` (`0.0333` / `0.0990`) | `295` | `20fac18d2731` | Shared ref (B-3k, C-25, D-3c, E-narrow) |
+| **A** | `SA_D_MULTI_S1` | `MULTI_COLLECTION` | `5101, 5201` | `3,000` (`3`) | `25` (`6/1/6/12`) | `15` (`0.0500` / `0.1630`) | `295` | `ffbef450b13f` | Interleaved `C1` split vs `C2..P1` |
+| **A** | `SA_D_MULTI_S2` | `MULTI_COLLECTION` | `5102, 5202` | `3,000` (`3`) | `25` (`5/4/6/10`) | `14` (`0.0467` / `0.1522`) | `295` | `8a43eb269032` | Interleaved `C1` split vs `C2..P1` |
+| **A** | `SA_D_MULTI_S3` | `MULTI_COLLECTION` | `5103, 5203` | `3,000` (`3`) | `25` (`4/2/13/6`) | `13` (`0.0433` / `0.1413`) | `295` | `1744f5ba5f44` | Interleaved `C1` split vs `C2..P1` |
+| **A** | `SA_E_ADJ_S1` | `ADJACENT_FRIENDLY` | `5101, 5201` | `3,000` (`3`) | `25` (`4/9/7/5`) | `6` (`0.0200` / `0.0652`) | `293` | `78f1f5af893a` | Neutral reordering control vs `C3` |
+| **A** | `SA_E_ADJ_S2` | `ADJACENT_FRIENDLY` | `5102, 5202` | `3,000` (`3`) | `25` (`7/9/7/2`) | `2` (`0.0067` / `0.0217`) | `293` | `25fdee1fe7e4` | Neutral reordering control vs `C3` |
+| **A** | `SA_E_ADJ_S3` | `ADJACENT_FRIENDLY` | `5103, 5203` | `3,000` (`3`) | `25` (`3/9/7/6`) | `4` (`0.0133` / `0.0435`) | `293` | `1f7651c023d5` | Neutral reordering control vs `C3` |
+| **A** | `SA_F_LIMIT_S1` | `LIMITED_CONSOL` | `5101, 5201` | `3,000` (`3`) | `25` (`0/0/21/4`) | `27` (`0.0900` / `0.2328`) | `295` | `14fdaae73b5e` | Neutral `RENAME`-barrier control vs `C2` |
+| **A** | `SA_F_LIMIT_S2` | `LIMITED_CONSOL` | `5102, 5202` | `3,000` (`3`) | `25` (`0/0/23/2`) | `24` (`0.0800` / `0.2553`) | `295` | `998a69b3b85d` | Neutral `RENAME`-barrier control vs `C2` |
+| **A** | `SA_F_LIMIT_S3` | `LIMITED_CONSOL` | `5103, 5203` | `3,000` (`3`) | `25` (`0/0/17/8`) | `29` (`0.0967` / `0.3021`) | `295` | `2f7e1dccd061` | Neutral `RENAME`-barrier control vs `C2` |
+| **B** | `SB_1K_S1..S3` (`3`) | `MIXED` (`1k` total) | `5101..3, 5201..3` | `1,000` (`3`) | `25` (exact `SA_C` scripts) | `25, 11, 10` (exact) | `290` | `4c6a/ffa8/20fa` | Doc scale `1k` vs `SA_C_MIXED` (`3k`) |
+| **B** | `SB_10K_S1..S3` (`3`) | `MIXED` (`10k` total) | `5101..3, 5201..3` | `10,000` (`3`) | `25` (exact `SA_C` scripts) | `25, 11, 10` (exact) | `292` | `4c6a/ffa8/20fa` | Doc scale `10k` vs `SA_C_MIXED` (`3k`) |
+| **C** | `SC_SCO10_S1` | `MIXED_DEPENDENCIES` | `5101, 5201` | `3,000` (`3`) | `10` (`1/1/2/6`) | `3` (`0.0667` / `0.1875`) | `293` | `a6d492af870d` | Short SCO script (`10`) vs `25` & `50` |
+| **C** | `SC_SCO10_S2` | `MIXED_DEPENDENCIES` | `5102, 5202` | `3,000` (`3`) | `10` (`1/5/4/0`) | `1` (`0.0222` / `0.0714`) | `293` | `5afcc5417d35` | Short SCO script (`10`) vs `25` & `50` |
+| **C** | `SC_SCO10_S3` | `MIXED_DEPENDENCIES` | `5103, 5203` | `3,000` (`3`) | `10` (`2/1/3/4`) | `4` (`0.0889` / `0.2857`) | `293` | `4b8de0117cf8` | Short SCO script (`10`) vs `25` & `50` |
+| **C** | `SC_SCO50_S1` | `MIXED_DEPENDENCIES` | `5101, 5201` | `3,000` (`3`) | `50` (`11/6/15/18`) | `45` (`0.0367` / `0.1145`) | `293` | `5d8c3d5d1ef3` | Long SCO script (`50`) vs `10` & `25` |
+| **C** | `SC_SCO50_S2` | `MIXED_DEPENDENCIES` | `5102, 5202` | `3,000` (`3`) | `50` (`10/13/18/9`) | `31` (`0.0253` / `0.0787`) | `293` | `aaec23904dfd` | Long SCO script (`50`) vs `10` & `25` |
+| **C** | `SC_SCO50_S3` | `MIXED_DEPENDENCIES` | `5103, 5203` | `3,000` (`3`) | `50` (`10/10/11/19`) | `42` (`0.0343` / `0.1029`) | `293` | `3f0f932bcc34` | Long SCO script (`50`) vs `10` & `25` |
+| **D** | `SD_C1_S1` | `MIXED_DEPENDENCIES` | `5101, 5201` | `3,000` (`1`) | `25` (`7/4/6/8`) | `23` (`0.0767` / `0.0767`) | `291` | `59ade8b9a989` | Single coll (`3,000/c`) vs `3` & `5` colls |
+| **D** | `SD_C1_S2` | `MIXED_DEPENDENCIES` | `5102, 5202` | `3,000` (`1`) | `25` (`4/6/6/9`) | `26` (`0.0867` / `0.0867`) | `291` | `844e9e9443bc` | Single coll (`3,000/c`) vs `3` & `5` colls |
+| **D** | `SD_C1_S3` | `MIXED_DEPENDENCIES` | `5103, 5203` | `3,000` (`1`) | `25` (`8/6/6/5`) | `18` (`0.0600` / `0.0600`) | `291` | `f02db00b384b` | Single coll (`3,000/c`) vs `3` & `5` colls |
+| **D** | `SD_C5_S1` | `MIXED_DEPENDENCIES` | `5101, 5201` | `3,000` (`5`) | `25` (`5/3/8/9`) | `11` (`0.0367` / `0.2075`) | `290` | `a4d79279b152` | Fragmented (`600/c`) vs `1` & `3` colls |
+| **D** | `SD_C5_S2` | `MIXED_DEPENDENCIES` | `5102, 5202` | `3,000` (`5`) | `25` (`3/8/11/3`) | `11` (`0.0367` / `0.2115`) | `290` | `34389e0704d0` | Fragmented (`600/c`) vs `1` & `3` colls |
+| **D** | `SD_C5_S3` | `MIXED_DEPENDENCIES` | `5103, 5203` | `3,000` (`5`) | `25` (`5/5/4/11`) | `16` (`0.0533` / `0.2759`) | `290` | `021a0b3c48e0` | Fragmented (`600/c`) vs `1` & `3` colls |
+| **E** | `SE_WIDE_S1..S3` (`3`) | `MIXED` (`8x256B`) | `5101..3, 5201..3` | `3,000` (`3`) | `25` (exact `SA_C` scripts) | `25, 11, 10` (exact) | `2,036` | `4c6a/ffa8/20fa` | Wide payload (`~2 KB`) vs `SA_C` (`295 B`) |
+| **F** | `SF_K1_CTRL` | `K1_CONTROL` | `5104, 5104` | `3,000` (`1`) | `4` (`1/1/1/1`) | `1` (`0.1667` / `0.1667`) | `233` | `1ed6155fd64a` | Structural control (`C4=4` vs `P1=5`) |
+| **F** | `SF_K2_CTRL` | `K2_CONTROL` | `5105, 5105` | `3,000` (`1`) | `6` (`2/0/2/2`) | `2` (`0.1333` / `0.1333`) | `223` | `53bec04b47a2` | Structural control (`P1=5` vs `C4=6`) |
+
+*Sensitivity-Analysis Disclosures for Studies C & D:* In Study B (`1k`/`3k`/`10k`) and Study E (`narrow`/`wide`), `script_fingerprint`, operation counts, and dependency topology are **strictly identical** across conditions (`4c6af4f3c6b1`, `ffa8d1ae0b13`, `20fac18d2731`). In contrast, `generate_benchmark_workload` step-generation causes `Study C` (`10` vs `25` vs `50` SCOs) and `Study D` (`1` vs `3` vs `5` collections) to co-vary realized op composition and `2e/(n(n-1))` dependency densities alongside SCO count / collection count; **Studies C and D remain sensitivity analyses rather than pure single-factor causal experiments**, and both dimensions are reported explicitly together. Notice also that stochastic generation in `DEPENDENCY_CHAINS` (`SA_B_CHAIN`) and `LIMITED_CONSOLIDATION` (`SA_F_LIMIT`) yields pure `RENAME`/`CAST` chains (`ADD=0`, `DELETE=0`) per `workload_generator.py`.
+
+---
+
+## 7. Repetition, Ordering Protocol, Workload Totals & Resource Budget
+
+### 7.1 Protocol Justification
+
+- **Warm-ups (`2` repetitions per workload):** Two warm-up repetitions serve as a pilot-informed measure (`PA_MIXED_1000`: `w0 = 1.269x`, `w1 = 1.097x` of measured median; `PA_MIXED_10000`: `w0 = 1.010x`, `w1 = 1.182x`) to reduce initial client/cache execution variability prior to measured runs; **warm-ups reduce variability but do not claim that all cache, connection, and runtime transients are eliminated**.
+- **Measured Repetitions (`7` per workload):** `_configuration_schedule_order` shifts the shuffled 7-config tuple cyclically (`shift = rep_index % 7`). Choosing **`7` measured repetitions** covers all `7` execution order positions `{0..6}` once per configuration per workload (an exact cyclic Latin square), while providing `7` repetitions to stabilize medians and `IQR` under the `3%–17%` (up to `~31%` on short `~130 ms` pipelines) desktop OS jitter observed in Phase 4.1.
+- **Repeated Timings vs. Independent Seeds:** Each `n_rep = 7` block measures repeated hardware/OS executions of one frozen workload instance; independent statistical replication rests strictly across the predetermined seed pairs (`S1, S2, S3`), never pooling repeated timings as independent workload degrees of freedom. Balanced configuration ordering reduces carryover/drift bias (`0.949–1.058` middle quartiles in Pilot A–C) but does not mathematically prove zero ordering or cache interference.
+
+### 7.2 Exact Execution & Planner Counts + Empirical Resource Estimates
+
+| Metric | Formula | Exact Total |
+|---|---|---:|
+| Distinct Workload Bundles (`W`) | `18 (A) + 6 (B) + 6 (C) + 6 (D) + 3 (E) + 2 (F)` | **`41`** |
+| Warm-up DB Executions | `41 * 2 warmups * 7 configs` | **`574`** |
+| Measured DB Executions | `41 * 7 measured * 7 configs` | **`2,009`** |
+| Total Database Executions (`raw_observations`) | `574 + 2,009` (`63` per workload) | **`2,583`** |
+| `P1` Dual-Representation Comparisons | `41 * (2 + 7)` (`82` warmup + `287` measured pairs) | **`369`** (`738` builds; `369` DB runs) |
+| Offline Initial-State Explain Reports | `41 * 7 configs` | **`287`** |
+
+**Projected Runtime & Storage (Grounded Directly in Phase 4.1 Pilot Wall-Clock & Size Measurements, Scaled `7 -> 9` Reps where Applicable):**
+
+| Matrix Batch | Bundles | Basis from Phase 4.1 (`per_rep` / size) | Estimated Wall Clock | `.bson` Size | Full Artifact Dir Size |
+|---|---:|---|---:|---:|---:|
+| Study A (`3k` narrow, 6 families) | `18` | `PB_A..F` avg `25.70 s/rep` -> `~231 s`/workload @ 9 reps | `~4,160 s` (`~69 min`) | `~14.4 MB` | `~24.0 MB` |
+| Study B — `1k` tier | `3` | `PA_MIXED_1000`: `64.96 s` (`9` reps), `0.30 MB` | `~210 s` (`~3.5 min`) | `~0.9 MB` | `~2.9 MB` |
+| Study B — `10k` tier | `3` | `PA_MIXED_10000`: `704.30 s` (`9` reps), `2.96 MB` | `~2,115 s` (`~35 min`) | `~8.9 MB` | `~10.9 MB` |
+| Study C (`10` & `50` SCOs) | `6` | `PC_SCO_10`/`50`: `25.77` & `28.95 s/rep` -> `232`/`261 s` | `~1,480 s` (`~25 min`) | `~5.3 MB` | `~8.5 MB` |
+| Study D (`1` & `5` colls) | `6` | `PC_COLL_1`/`5`: `27.94` & `24.91 s/rep` -> `251`/`224 s` | `~1,425 s` (`~24 min`) | `~5.3 MB` | `~8.5 MB` |
+| Study E (`3k` wide `8x256B`) | `3` | `PB_C_MIXED_WIDE`: `57.03 s/rep` -> `~513 s`/workload | `~1,540 s` (`~26 min`) | `~17.4 MB` | `~19.0 MB` |
+| Study F (`K1` & `K2` controls) | `2` | `PB_K1`/`K2`: `19.25` & `19.83 s/rep` -> `173`/`178 s` | `~352 s` (`~6 min`) | `~1.1 MB` | `~2.1 MB` |
+| **Total Formal Campaign** | **`41`** | Sequential single-workload runner batches (`1` live bundle/call) | **`~11,280 s` (`~188 min`, ~`3.1–3.3 h`)** | **`~53.3 MB`** | **`~75.9 MB`** (`< 0.1 GB`) |
+
+*Execution Hygiene Rule:* Execute one workload per `BenchmarkRunner` invocation (matching `run_phase_4_1_pilots.py`) with `gc.collect()` between workloads to cap Python RSS under `~250 MB` even at `10,000` documents.
+
+---
+
+## 8. Measurement, Eligibility, and Integrity Contracts
+
+1. **Separated Phase Timers (`Document 10 §17.2`):** Report `planning_time_ms` (`measure_plan_build`), `preflight_read_time_ms` (`_verify_target_collections_non_empty` once per run), **client-observed** `execution_time_ms` (direct accepted-plan dispatch under `w >= 1`, **not** isolated server-only execution time), and `end_to_end_time_ms = planning + preflight + execution` strictly separately. Failed/unreached phase timers remain `None`.
+2. **All 13 Structural & Wire Telemetry Metrics (`Document 10 §17.3`):** Track client calls (`planned`, `actual`), wire commands (`attempts`, `succeeded`, `failed`, `incomplete`, `clean_write_success`, `with_errors`, `write_error_count`, `write_concern_error_count`), transmitted wire update entries and disjoint entry dispositions, `native_modifier_entry_count` (`$unset`/`$rename`, `0` pipeline stages) separately from `pipeline_update_entry_count` and `aggregation_stage_count`, `wire_reply_docs_matched`/`_modified`/`_upserted` separately from PyMongo `docs_matched`/`_modified`, `fallback_*` flags, and initial-state per-entry dry-run explain fields (`explain_scope="per_entry_initial_state_dry_run"` — diagnostic only, never live scan counts). **Emitted stages, client API calls, and wire update commands MUST be treated strictly as structural metrics rather than verified physical database scan counts.**
+3. **Matched Eligibility Gate:** Only `BenchmarkRunner` repetitions where **all 7 active configurations** satisfy `is_warmup == False`, `status == "applied"`, `initial_reset_verified == True`, `correctness_verified == True`, `fallback_used == False`, `p1_equivalence_verified == True` (when `P1`), and `matched_comparison_eligible == True` enter the confirmatory matched performance tables.
+4. **Honest Exclusion & Zero Selective Reruns:** Any unexpected failure, fallback, feasibility exclusion, or mismatch must be retained in raw exports (`raw_observations.*`, `boundary_observations.*`, `summary_report.json`) and investigated before interpreting results. Individual "slow" runs will **never** be rerun or censored.
+
+---
+
+## 9. Statistical Analysis Plan
+
+### 9.1 Primary & Secondary Descriptors
+
+- **Within Each Workload (`7` measured reps per config):**
+  - *Primary location & spread:* **Median** and **Interquartile Range (`IQR = Q75 - Q25`)** plus `Min–Max` range across the `7` measured runs (`P13`-aligned robustness to desktop tail spikes).
+  - *Secondary summaries:* Arithmetic **Mean** and **Sample Standard Deviation (`SD`)**.
+- **Comparing Configs on Shared Workloads (`Opt ∈ {B2, C1, C2, C3, C4, P1}` vs. `Base ∈ {B1, B2, C1, C2, C3, C4}`):**
+  - *Matched Within-Repetition Relative Improvement:* $\text{relative\_improvement}_r = (T_{\text{Base},r} - T_{\text{Opt},r}) / T_{\text{Base},r}$ (positive = improvement; negative = degradation) and paired difference $\Delta_r = T_{\text{Base},r} - T_{\text{Opt},r}$ (`Net Optimization Benefit` in `end_to_end_time_ms` and paired reduction in client-observed `execution_time_ms`), alongside per-rep speedup $T_{\text{Base},r} / T_{\text{Opt},r}$.
+  - *Ratio of Medians vs. Median of Paired Speedups:* Both $\text{RatioMed} = \text{Median}_r(T_{\text{Base},r}) / \text{Median}_r(T_{\text{Opt},r})$ and $\text{MedPaired} = \text{Median}_r(T_{\text{Base},r} / T_{\text{Opt},r})$ MUST be reported distinctly and **never** conflated.
+  - *Structural Percentage Reductions:* `((Baseline - Optimized) / Baseline) * 100` for `planned_client_call_count`, `wire_update_command_attempts`, `actual_wire_update_entry_count`, and `aggregation_stage_count` (`C1–P1` only for stages; native modifiers excluded; zero-denominator cases reported explicitly as undefined).
+- **Across Independent Seeds (`S1, S2, S3` per 3-seed study cell):**
+  - For each workload seed $s \in \{1, 2, 3\}$, compute the seed-level **median of matched within-repetition relative improvements** and the seed-level **median paired latency difference** ($\text{Median}_r(\Delta_{s,r})$).
+  - Aggregate across the `3` independent seeds using their **median** (`aggregate_relative_improvement`, `aggregate_paired_diff_ms`), alongside `(min..max across seeds, directional sign consistency out of 3)`.
+  - **No Inflated Hypothesis Tests & Single-Instance Controls (`K1`, `K2`):** Repeated timings (`3 * 7 = 21`) MUST NOT be treated as `21` independent observations for `p`-values. At `n = 3` independent seed pairs per condition, formal reporting avoids overstated `p < 0.05` significance claims and reports per-seed consistency, magnitude, and `IQR`/range bounds instead. **Do NOT apply the 3-seed consistency gate to single-instance Study F controls (`SF_K1_CTRL`, `SF_K2_CTRL`)**; report their descriptive structural and timing findings separately.
+
+### 9.2 Predefined Practical Significance Threshold
+
+Informed by Phase 4.1 variability (`PA_MIXED_10000` `IQR/median = 2.8%–10.1%`; `3,000`-doc `order_position` `IQR/median = 7.4%–9.2%`, occasional single-config spikes up to `20%–31%` on `~130 ms` runs), a client-observed execution or end-to-end latency difference in a 3-seed study cell is classified as **practically meaningful** only when **all three practical decision rules hold simultaneously**:
+
+1. **Aggregate relative threshold:** $|\text{Aggregate Relative Improvement}| \ge \mathbf{15.0\%}$ (where `Aggregate Relative Improvement` is the median of the three seed-level median within-repetition relative improvements; expressed as baseline/optimized latency ratio, `+15%` improvement corresponds to `~1.1765x` and `-15%` degradation to `~0.8696x`);
+2. **Aggregate absolute difference threshold:** $|\text{Aggregate Paired Median Diff}| \ge \mathbf{25.0\text{ ms}}$ (where `Aggregate Paired Median Diff` is the median of the three seed-level median paired differences $\text{Median}_r(\Delta_{s,r})$);
+3. **Seed-level directional consistency:** All three independent workload seeds (`3 / 3`) agree on direction (`> 0` or `< 0`).
+
+These thresholds are **practical decision rules**, not statistical significance tests or universal noise bounds. Structural improvements (`>= 1` stage or `>= 1` call reduced) that fail the practical latency criteria are reported transparently as **structural consolidation without practical latency improvement** (`Document 08 §26`).
+
+### 9.3 Warm-ups, Outliers, and Failed Runs
+
+- Warm-ups (`w0, w1`) are archived in `raw_observations.*` and reported in diagnostic appendix stability plots, never pooled into confirmatory medians.
+- **Zero Ad-Hoc Outlier Trimming:** Measured points are never deleted unless an externally verified OS/server failure occurs (`unexpected_failure = True` / aborted run); if extreme transient spikes shift mean far from median, both `(Median, IQR)` and `(Mean, SD)` remain reported side-by-side.
+
+---
+
+## 10. Explicit Pilot Interpretations and Methodological Safeguards
+
+In accordance with strict non-overclaiming rules, all Phase 4.1 calibration findings are interpreted strictly within empirical bounds:
+
+1. **Exploratory Nature of `100,000`-Doc Data:** `PA_MIXED_100000` was an isolated single-cycle `B1` / `P1` resource pre-check (`82.91 s` vs `11.56 s`), **not** a full 7-configuration repeated benchmark, and cannot ground formal statistical comparisons.
+2. **Telemetry Listener Overhead Unbounded Below Jitter:** The standalone paired `execute_accepted_plan_measured` check showed `ScopedMigrationTelemetryListener` differences (`B1` `-38.90 ms`, `P1` `-4.68 ms`) smaller than desktop execution noise (`55–90 ms` / `10.6–13.6 ms` IQR), which **does not** establish a sharp `1–2 ms` upper bound.
+3. **Balanced Ordering Does Not Prove Zero Residual Bias:** Observed order-position medians equaled `1.000` across positions `0..6` in Phase 4.1, which reduces systematic sequence bias without proving complete independence from OS background load or cache state.
+4. **Co-Variation in Sweeps C & D:** Pilot C's SCO and collection sweeps co-varied realized op counts and dependency densities alongside the primary factor; Studies C and D apply identical disclosures when interpreting formal runs.
+5. **Segregation of Calibration Data:** Phase 4.1 timings remain calibration artifacts only (`results/phase_4_1_pilots/`) and **do not** select an optimizer winner or enter formal Phase 4.3 statistical tables.
+
+---
+
+## 11. Research Paper and Reproducibility Mapping
+
+### 11.1 Mapping from Studies to RQs, Tables, Figures, Discussions, and Threats
+
+| Experimental Study / Check | Linked RQs | Planned Paper Table(s) | Planned Paper Figure(s) | Core Analysis & Discussion Topic | Primary Validity Threat Addressed |
+|---|---|---|---|---|---|
+| Complete Phase 4.3 verification (`2,009` measured + oracle) | **RQ1** | **Table 1:** Correctness, feasibility & fallback ledger | — | Recursive BSON parity rate (`B1..P1`), fallbacks & boundary counts | Construct / conclusion validity (`Document 10 §3.3` vs runtime limits) |
+| Study A (`18` workloads: `A..F`) | **RQ2, RQ3, RQ4, RQ5** | **Table 2:** Config-by-family calls, stages, wire cmds, `exec`, `e2e` medians (`IQR`) | **Fig. 1:** Latency & speedup breakdown across `A..F`; **Fig. 2:** Emitted stages vs execution latency | Whether collection grouping (`C2` vs `C1`/`B1`/`B2`) dominates vs marginal external stage consolidation (`C3`–`P1`) and negative controls (`B`, `E`, `F`) | Baseline validity (`B2` adapted vs JVM Orion); MongoDB internal pipeline execution (`Doc 08 §26`) |
+| Study B (`1k, 3k, 10k` constant scripts) | **RQ4, RQ7** | **Table 3:** Scalability matrix (`1k`, `3k`, `10k` + `100k` precheck note) | **Fig. 3:** Scale curves (`execution_time_ms` & planning overhead share `%`) | Amortization of fixed planning overhead as data volume grows | Internal validity (host memory ceiling capping matrix at `<= 10k`) |
+| Study C (`10, 25, 50` SCOs) & Study F (`K1`, `K2`) | **RQ3, RQ5, RQ6, RQ7** | **Table 4:** `C4` vs `P1` & `P1(explicit_dag)` vs `P1(prefix_ready)` planner overhead | **Fig. 4:** `explicit_dag` vs `prefix_ready` planning time & `C4`/`P1` trade-off (`K1`/`K2`) | `explicit_dag` vs `prefix_ready` planning-cost comparison; `C4` vs `P1` stage/runtime trade-offs (`K1`/`K2`); SCO length vs density co-variation | Construct & conclusion validity (`P09` planner overhead & co-variation) |
+| Study D (`1, 3, 5` colls, fixed total docs) & Study E (`narrow` vs `wide`) | **RQ2, RQ7** | **Table 5:** Collection fragmentation & BSON payload sensitivity + wire telemetry summary | **Fig. 5:** Client/wire commands & execution sensitivity to collection count and doc width | Effect of collection count (`N/K` vs `1*N` scans), `C1` cross-coll splitting, wire write/reply counts, and doc payload width | Internal & external validity (single-node unindexed `COLLSCAN` vs sharded/indexed deployments) |
+| All Threats Synthesis | — | **Table 6:** Summary of validity threats & mitigations | — | Local desktop variance, synthetic workloads, single unindexed server, 4-SCO subset scope | Internal, external, construct, conclusion & baseline validity |
+
+### 11.2 Public Research Repository Deliverables (`Future Phase 5 Release`)
+
+The final clean public GitHub submission will separate verified scientific artifacts from local development records:
+
+1. **Approved source code:** Frozen `src/*.py` core optimizer, scheduler, consolidation, plan, and raw-BSON oracle modules.
+2. **Benchmark infrastructure:** Frozen `benchmarks/*.py` deterministic generator, scoped `CommandListener` wire telemetry, and seven-configuration runner.
+3. **Correctness tests:** Complete unit and integration suite under `tests/` (`209` Phase 3 verification tests + correctness runners).
+4. **Reproduction scripts:** Clean formal experiment execution scripts (excluding internal audit/remediation wrappers unless documented).
+5. **Formal dataset specifications, seeds & BSON artifacts:** Exact `WorkloadSpec` seed tables, formal `.manifest.json` files, and the `41` formal `.bson` dataset bundles (`<= 5.8 MB` per file, `~54 MB` total).
+6. **Raw experimental results:** Full immutable `raw_observations.{csv,json}`, `p1_planner_observations.{csv,json}`, `boundary_observations.{csv,json}`, `explain_diagnostics.json`, `environment_metadata.json`, and `summary_report.json` outputs under `results/phase_4_3_formal/`.
+7. **Statistical analysis scripts:** Standalone reproducible aggregation scripts computing within-workload medians/IQRs/means/SDs, paired speedups, and across-seed consistency summaries.
+8. **Publication-quality charts:** Reproducibly generated Figures `1–5` directly derived from archived raw CSV/JSON records.
+9. **Concise setup & reproduction `README.md`:** Clear environment requirements, MongoDB `8.0.38` setup, test commands, and step-by-step formal experiment reproduction instructions.
+
+*Local-Only Preservation Policy:* Historical development logs, repeated Codex remediation/audit directories (`audit*`), local checkpoints (`checkpoints/*.zip`), paper PDFs, and intermediate pilot/debug transcripts remain preserved locally without cluttering the public repository.
+
+---
+
+## 12. Phase 4.3 Go / No-Go Execution Checklist
+
+Formal Phase 4.3 benchmarking may proceed once this design receives approval and the following pre-flight checks pass:
+
+1. Verify `src/*.py` and `benchmarks/*.py` SHA256 hashes match [phase3_freeze_provenance.json](file:///C:/DBMS/mongodb-optimizer/results/phase_4_1_pilots/phase3_freeze_provenance.json).
+2. Confirm MongoDB `8.0.38` clean state (`sco_research_dev` contains solely `['env_check']`) and `>= 1.0 GiB` free host RAM prior to each study batch (`Study A` .. `Study F`).
+3. Ensure each formal output directory `results/phase_4_3_formal/<study_slug>/<workload_id>/` starts empty before running `BenchmarkRunner`.
+4. Confirm zero changes to `results/phase_4_1_pilots/`, `results/phase_3_*`, `checkpoints/`, and `audit*`.

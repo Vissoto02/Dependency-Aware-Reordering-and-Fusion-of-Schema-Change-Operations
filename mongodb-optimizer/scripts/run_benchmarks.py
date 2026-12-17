@@ -17,6 +17,7 @@ from benchmarks.runner import (  # noqa: E402
     ACTIVE_SEVEN_CONFIGS,
     BenchmarkRunConfig,
     BenchmarkRunner,
+    evaluate_experiment_verdict,
 )
 from benchmarks.workload_generator import (  # noqa: E402
     build_smoke_boundary_specs,
@@ -91,87 +92,23 @@ def _validate_cli_run_outcomes(
     *,
     boundaries_requested: Sequence[Any],
 ) -> list[str]:
-    failures: list[str] = []
+    verdict = evaluate_experiment_verdict(
+        raw_observations=result.raw_observations,
+        boundary_observations=result.boundary_observations,
+        p1_planner_observations=result.p1_planner_observations,
+        workload_manifests=result.workload_manifests,
+        boundaries_requested=boundaries_requested,
+        pre_existing_collections_preserved=result.pre_existing_collections_preserved,
+        stray_runner_collections=result.stray_runner_collections,
+        require_measured_observation=True,
+        require_p1_equivalence=True,
+        require_fault_injected_fallback=bool(boundaries_requested),
+    )
+    failures = list(verdict["failures"])
     if result.experiment_status != "completed":
-        failures.append(f"experiment_status={result.experiment_status!r} != 'completed'")
-    if result.stray_runner_collections:
-        failures.append(f"stray_runner_collections={list(result.stray_runner_collections)}")
-    if not result.pre_existing_collections_preserved:
-        failures.append("pre_existing_collections_preserved is False")
-
-    measured = [r for r in result.raw_observations if not r.is_warmup]
-    matched_measured = [r for r in measured if r.matched_comparison_eligible]
-    if not matched_measured:
-        failures.append("No measured matched-eligible observations recorded.")
-    corr_ok = sum(1 for r in matched_measured if r.correctness_verified)
-    if corr_ok != len(matched_measured):
-        failures.append(
-            f"measured correctness failed: {corr_ok}/{len(matched_measured)} verified."
-        )
-    bad_status = [
-        r.run_id for r in result.raw_observations if r.matched_comparison_eligible and r.status != "succeeded"
-    ]
-    if bad_status:
-        failures.append(f"Unexpected non-succeeded feasible runs: {bad_status}")
-
-    p1_ok = sum(1 for r in result.p1_planner_observations if r.representations_equivalent)
-    if p1_ok != len(result.p1_planner_observations):
-        failures.append(
-            f"P1 equivalence failed: {p1_ok}/{len(result.p1_planner_observations)} equivalent."
-        )
-
-    if boundaries_requested:
-        by_cat: dict[str, list[Any]] = {}
-        for b in result.boundary_observations:
-            by_cat.setdefault(b.boundary_category, []).append(b)
-        for bw in boundaries_requested:
-            status_exp = bw.boundary_mode
-            wid = bw.workload_id
-            wrows = [b for b in result.boundary_observations if b.workload_id == wid]
-            if not wrows:
-                failures.append(f"Missing boundary observations for {wid!r}.")
-                continue
-            for b in wrows:
-                if b.boundary_category == "empty_collection_preflight":
-                    if (
-                        b.status != "failed_preflight"
-                        or b.failure_phase != "preflight"
-                        or b.wire_update_command_attempts != 0
-                        or b.actual_wire_update_entry_count != 0
-                    ):
-                        failures.append(
-                            f"Boundary {b.control_id} violated empty_collection_preflight expectation: "
-                            f"status={b.status}, phase={b.failure_phase}, wire_attempts={b.wire_update_command_attempts}"
-                        )
-                elif b.boundary_category == "expected_runtime_failure":
-                    if b.status != "failed_execution":
-                        failures.append(
-                            f"Boundary {b.control_id} violated expected_runtime_failure: status={b.status}"
-                        )
-                elif b.boundary_category == "partial_config_feasible":
-                    if b.requested_config == "B2" and b.status != "succeeded":
-                        failures.append(
-                            f"Boundary {b.control_id} expected B2 succeeded under partial_config_feasible, got {b.status}"
-                        )
-                    elif b.requested_config == "P1" and b.status == "succeeded":
-                        failures.append(
-                            f"Boundary {b.control_id} expected P1 failure under partial_config_feasible, got succeeded"
-                        )
-                elif b.boundary_category == "server_limit_exceeded":
-                    if b.status != "classified_infeasible":
-                        failures.append(
-                            f"Boundary {b.control_id} expected classified_infeasible, got {b.status}"
-                        )
-        fb_rows = by_cat.get("fault_injected_pre_write_fallback", [])
-        if not fb_rows or any(
-            (not b.fault_injected)
-            or (b.status != "succeeded")
-            or (not b.fallback_used)
-            or (b.actual_config != "C2")
-            for b in fb_rows
-        ):
-            failures.append("Fault-injected pre-write fallback control did not pass cleanly.")
-
+        status_msg = f"experiment_status={result.experiment_status!r} != 'completed'"
+        if status_msg not in failures:
+            failures.insert(0, status_msg)
     return failures
 
 

@@ -22,8 +22,10 @@ from .workload_generator import (
     compute_dependency_density,
     generate_benchmark_workload,
     load_workload_bson_bundle,
+    recompute_workload_feasibility_for_environment,
     retarget_generated_workload,
     save_workload_bson_bundle,
+    verify_workload_bundle_consistency,
 )
 from .runner import (
     BenchmarkEnvironmentMetadata,
@@ -33,7 +35,11 @@ from .runner import (
     BoundaryObservationRecord,
     P1PlannerObservationRecord,
     RawObservationRecord,
+    classify_boundary_observation,
+    classify_raw_observation,
     collect_environment_metadata,
+    evaluate_experiment_verdict,
+    reconcile_workload_feasibility,
 )
 
 __all__ = [
@@ -58,12 +64,18 @@ __all__ = [
     "build_k2_control_spec",
     "build_smoke_boundary_specs",
     "build_smoke_workload_specs",
+    "classify_boundary_observation",
+    "classify_raw_observation",
     "collect_environment_metadata",
     "collect_plan_explain_diagnostics",
     "combine_migration_metrics",
     "compute_dependency_density",
+    "evaluate_experiment_verdict",
     "generate_benchmark_workload",
     "load_workload_bson_bundle",
+    "reconcile_workload_feasibility",
+    "recompute_workload_feasibility_for_environment",
     "retarget_generated_workload",
     "save_workload_bson_bundle",
+    "verify_workload_bundle_consistency",
 ]

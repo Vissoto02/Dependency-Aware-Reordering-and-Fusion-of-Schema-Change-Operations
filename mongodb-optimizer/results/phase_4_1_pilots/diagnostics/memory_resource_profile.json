@@ -1,0 +1,26 @@
+{
+  "captured_utc": "2026-12-03T17:49:50.449684+00:00",
+  "note": "Measured strictly in an isolated diagnostic pass; tracemalloc was OFF in all BenchmarkRunner timing runs.",
+  "scales": [
+    {
+      "doc_count": 1000,
+      "rss_before_mb": 49.38,
+      "rss_after_mb": 48.16,
+      "tracemalloc_after_gen_current_mb": 0.46,
+      "tracemalloc_after_gen_peak_mb": 4.51,
+      "tracemalloc_after_oracle_current_mb": 3.28,
+      "tracemalloc_after_oracle_peak_mb": 4.51,
+      "tracemalloc_after_plans_peak_mb": 4.51
+    },
+    {
+      "doc_count": 10000,
+      "rss_before_mb": 48.02,
+      "rss_after_mb": 76.46,
+      "tracemalloc_after_gen_current_mb": 3.32,
+      "tracemalloc_after_gen_peak_mb": 44.02,
+      "tracemalloc_after_oracle_current_mb": 31.67,
+      "tracemalloc_after_oracle_peak_mb": 44.02,
+      "tracemalloc_after_plans_peak_mb": 44.02
+    }
+  ]
+}

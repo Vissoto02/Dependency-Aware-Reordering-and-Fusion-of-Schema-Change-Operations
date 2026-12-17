@@ -1,0 +1,10 @@
+experiment_id,observation_id,workload_id,workload_family,workload_fingerprint,is_warmup,repetition_index,actual_sco_count,actual_dag_edge_count,actual_dependency_density,explicit_dag_planning_time_ms,explicit_dag_node_count,explicit_dag_edge_count,prefix_ready_planning_time_ms,prefix_ready_dag_node_count,prefix_ready_dag_edge_count,representations_equivalent,equivalence_mismatch_summary,executed_representation
+p43_sc_sco10_s1,SC_SCO10_S1_w0_p1,SC_SCO10_S1,workload_c_mixed,48096da3c562dbe6c85224088bb6e2df2f7da24582cb12b2354c07b228646389,True,0,10,3,0.066667,30.1494,10,3,25.2463,0,0,True,,prefix_ready
+p43_sc_sco10_s1,SC_SCO10_S1_w1_p1,SC_SCO10_S1,workload_c_mixed,48096da3c562dbe6c85224088bb6e2df2f7da24582cb12b2354c07b228646389,True,1,10,3,0.066667,44.1053,10,3,36.4527,0,0,True,,prefix_ready
+p43_sc_sco10_s1,SC_SCO10_S1_m0_p1,SC_SCO10_S1,workload_c_mixed,48096da3c562dbe6c85224088bb6e2df2f7da24582cb12b2354c07b228646389,False,0,10,3,0.066667,38.3657,10,3,36.1435,0,0,True,,prefix_ready
+p43_sc_sco10_s1,SC_SCO10_S1_m1_p1,SC_SCO10_S1,workload_c_mixed,48096da3c562dbe6c85224088bb6e2df2f7da24582cb12b2354c07b228646389,False,1,10,3,0.066667,31.1854,10,3,29.0478,0,0,True,,prefix_ready
+p43_sc_sco10_s1,SC_SCO10_S1_m2_p1,SC_SCO10_S1,workload_c_mixed,48096da3c562dbe6c85224088bb6e2df2f7da24582cb12b2354c07b228646389,False,2,10,3,0.066667,30.1267,10,3,25.8444,0,0,True,,prefix_ready
+p43_sc_sco10_s1,SC_SCO10_S1_m3_p1,SC_SCO10_S1,workload_c_mixed,48096da3c562dbe6c85224088bb6e2df2f7da24582cb12b2354c07b228646389,False,3,10,3,0.066667,45.0933,10,3,42.7263,0,0,True,,prefix_ready
+p43_sc_sco10_s1,SC_SCO10_S1_m4_p1,SC_SCO10_S1,workload_c_mixed,48096da3c562dbe6c85224088bb6e2df2f7da24582cb12b2354c07b228646389,False,4,10,3,0.066667,31.4548,10,3,26.2368,0,0,True,,prefix_ready
+p43_sc_sco10_s1,SC_SCO10_S1_m5_p1,SC_SCO10_S1,workload_c_mixed,48096da3c562dbe6c85224088bb6e2df2f7da24582cb12b2354c07b228646389,False,5,10,3,0.066667,43.144,10,3,35.0309,0,0,True,,prefix_ready
+p43_sc_sco10_s1,SC_SCO10_S1_m6_p1,SC_SCO10_S1,workload_c_mixed,48096da3c562dbe6c85224088bb6e2df2f7da24582cb12b2354c07b228646389,False,6,10,3,0.066667,28.3206,10,3,27.8444,0,0,True,,prefix_ready

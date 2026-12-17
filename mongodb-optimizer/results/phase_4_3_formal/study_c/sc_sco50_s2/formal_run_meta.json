@@ -1,0 +1,53 @@
+{
+  "execution_index": 29,
+  "study": "C",
+  "workload_id": "SC_SCO50_S2",
+  "experiment_id": "p43_sc_sco50_s2",
+  "started_utc": "2026-12-04T11:15:28.988179+00:00",
+  "finished_utc": "2026-12-04T11:19:14.402054+00:00",
+  "workload_generation_s": 2.5394,
+  "runner_wall_s": 225.4121,
+  "experiment_status": "completed",
+  "pre_existing_collections_preserved": true,
+  "stray_runner_collections": [],
+  "post_database_collections": [
+    "env_check"
+  ],
+  "dataset_bson_bytes": 831856,
+  "output_dir_total_bytes": 1562791,
+  "bundle_consistency_valid": true,
+  "bundle_consistency_error": null,
+  "ordering_seed": 4329,
+  "resource_before": {
+    "captured_utc": "2026-12-04T11:15:26.447883+00:00",
+    "host_total_ram_bytes": 16366272512,
+    "host_avail_ram_bytes": 3301212160,
+    "host_avail_ram_gb": 3.0745,
+    "python_process": {
+      "rss_bytes": 107429888,
+      "peak_rss_bytes": 111181824,
+      "private_bytes": 94212096
+    },
+    "mongodb_mem": {
+      "resident_mb": 204,
+      "virtual_mb": 5333,
+      "bits": 64
+    }
+  },
+  "resource_after": {
+    "captured_utc": "2026-12-04T11:19:14.416581+00:00",
+    "host_total_ram_bytes": 16366272512,
+    "host_avail_ram_bytes": 3400228864,
+    "host_avail_ram_gb": 3.1667,
+    "python_process": {
+      "rss_bytes": 105971712,
+      "peak_rss_bytes": 111181824,
+      "private_bytes": 93761536
+    },
+    "mongodb_mem": {
+      "resident_mb": 199,
+      "virtual_mb": 5334,
+      "bits": 64
+    }
+  }
+}

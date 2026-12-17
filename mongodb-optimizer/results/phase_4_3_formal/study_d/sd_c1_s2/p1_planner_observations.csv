@@ -1,0 +1,10 @@
+experiment_id,observation_id,workload_id,workload_family,workload_fingerprint,is_warmup,repetition_index,actual_sco_count,actual_dag_edge_count,actual_dependency_density,explicit_dag_planning_time_ms,explicit_dag_node_count,explicit_dag_edge_count,prefix_ready_planning_time_ms,prefix_ready_dag_node_count,prefix_ready_dag_edge_count,representations_equivalent,equivalence_mismatch_summary,executed_representation
+p43_sd_c1_s2,SD_C1_S2_w0_p1,SD_C1_S2,workload_c_mixed,83c7c6546104cdb86a397b55fc6c7eb53dafd4efa071c9d7ea68c8e137bcce1c,True,0,25,26,0.086667,60.4063,25,26,54.9075,0,0,True,,prefix_ready
+p43_sd_c1_s2,SD_C1_S2_w1_p1,SD_C1_S2,workload_c_mixed,83c7c6546104cdb86a397b55fc6c7eb53dafd4efa071c9d7ea68c8e137bcce1c,True,1,25,26,0.086667,57.2024,25,26,47.4082,0,0,True,,prefix_ready
+p43_sd_c1_s2,SD_C1_S2_m0_p1,SD_C1_S2,workload_c_mixed,83c7c6546104cdb86a397b55fc6c7eb53dafd4efa071c9d7ea68c8e137bcce1c,False,0,25,26,0.086667,55.6296,25,26,52.2867,0,0,True,,prefix_ready
+p43_sd_c1_s2,SD_C1_S2_m1_p1,SD_C1_S2,workload_c_mixed,83c7c6546104cdb86a397b55fc6c7eb53dafd4efa071c9d7ea68c8e137bcce1c,False,1,25,26,0.086667,71.0761,25,26,47.4643,0,0,True,,prefix_ready
+p43_sd_c1_s2,SD_C1_S2_m2_p1,SD_C1_S2,workload_c_mixed,83c7c6546104cdb86a397b55fc6c7eb53dafd4efa071c9d7ea68c8e137bcce1c,False,2,25,26,0.086667,70.0636,25,26,52.4645,0,0,True,,prefix_ready
+p43_sd_c1_s2,SD_C1_S2_m3_p1,SD_C1_S2,workload_c_mixed,83c7c6546104cdb86a397b55fc6c7eb53dafd4efa071c9d7ea68c8e137bcce1c,False,3,25,26,0.086667,63.8411,25,26,48.8205,0,0,True,,prefix_ready
+p43_sd_c1_s2,SD_C1_S2_m4_p1,SD_C1_S2,workload_c_mixed,83c7c6546104cdb86a397b55fc6c7eb53dafd4efa071c9d7ea68c8e137bcce1c,False,4,25,26,0.086667,56.9103,25,26,61.9422,0,0,True,,prefix_ready
+p43_sd_c1_s2,SD_C1_S2_m5_p1,SD_C1_S2,workload_c_mixed,83c7c6546104cdb86a397b55fc6c7eb53dafd4efa071c9d7ea68c8e137bcce1c,False,5,25,26,0.086667,56.8029,25,26,53.0209,0,0,True,,prefix_ready
+p43_sd_c1_s2,SD_C1_S2_m6_p1,SD_C1_S2,workload_c_mixed,83c7c6546104cdb86a397b55fc6c7eb53dafd4efa071c9d7ea68c8e137bcce1c,False,6,25,26,0.086667,55.9681,25,26,46.5455,0,0,True,,prefix_ready

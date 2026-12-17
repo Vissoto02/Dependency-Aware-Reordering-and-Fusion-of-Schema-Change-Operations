@@ -1,0 +1,2633 @@
+[
+  {
+    "workload_id": "SC_SCO50_S3",
+    "requested_config": "B1",
+    "actual_config": "B1",
+    "scheduler_representation": null,
+    "explain_available": true,
+    "explain_scope": "per_entry_initial_state_dry_run",
+    "multi_entry_note": "Per-entry initial-state dry-run explain diagnostic ONLY (prior operations do NOT persist state between explained entries; nWouldModify and totalDocsExamined are not persisted modifications or live execution scan counts).",
+    "explain_total_docs_examined": 50000,
+    "explain_n_would_modify": 50000,
+    "explain_execution_stages": [
+      "UPDATE",
+      "COLLSCAN"
+    ],
+    "entry_diagnostics": [
+      {
+        "call_index": 0,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_0",
+        "update_kind": "native_modifier",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 1,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_1",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 2,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_2",
+        "update_kind": "native_modifier",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 3,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_0",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 4,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_1",
+        "update_kind": "native_modifier",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 5,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_2",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 6,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_0",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 7,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_2",
+        "update_kind": "native_modifier",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 8,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_0",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 9,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_0",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 10,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_1",
+        "update_kind": "native_modifier",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 11,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_2",
+        "update_kind": "native_modifier",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 12,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_0",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 13,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_2",
+        "update_kind": "native_modifier",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 14,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_2",
+        "update_kind": "native_modifier",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 15,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_2",
+        "update_kind": "native_modifier",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 16,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_0",
+        "update_kind": "native_modifier",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 17,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_2",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 18,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_0",
+        "update_kind": "native_modifier",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 19,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_1",
+        "update_kind": "native_modifier",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 20,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_2",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 21,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_2",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 22,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_1",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 23,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_2",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 24,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_0",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 25,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_1",
+        "update_kind": "native_modifier",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 26,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_2",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 27,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_0",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 28,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_1",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 29,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_0",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 30,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_2",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 31,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_0",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 32,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_2",
+        "update_kind": "native_modifier",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 33,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_0",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 34,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_0",
+        "update_kind": "native_modifier",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 35,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_2",
+        "update_kind": "native_modifier",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 36,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_0",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 37,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_1",
+        "update_kind": "native_modifier",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 38,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_2",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 39,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_0",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 40,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_1",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 41,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_2",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 42,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_0",
+        "update_kind": "native_modifier",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 43,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_1",
+        "update_kind": "native_modifier",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 44,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_2",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 45,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_0",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 46,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_1",
+        "update_kind": "native_modifier",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 47,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_2",
+        "update_kind": "native_modifier",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 48,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_0",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 49,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_1",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      }
+    ]
+  },
+  {
+    "workload_id": "SC_SCO50_S3",
+    "requested_config": "B2",
+    "actual_config": "B2",
+    "scheduler_representation": null,
+    "explain_available": true,
+    "explain_scope": "per_entry_initial_state_dry_run",
+    "multi_entry_note": "Per-entry batch size=1 initial-state dry-run explain diagnostic ONLY (MongoDB code 16 rejects multi-entry bulk explain; prior operations do NOT persist state between explained entries; nWouldModify and totalDocsExamined do not measure persisted modifications or multi-step execution scans).",
+    "explain_total_docs_examined": 50000,
+    "explain_n_would_modify": 50000,
+    "explain_execution_stages": [
+      "UPDATE",
+      "COLLSCAN"
+    ],
+    "entry_diagnostics": [
+      {
+        "call_index": 0,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_0",
+        "update_kind": "native_modifier",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 1,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_1",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 2,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_2",
+        "update_kind": "native_modifier",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 3,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_0",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 4,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_1",
+        "update_kind": "native_modifier",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 5,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_2",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 6,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_0",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 7,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_2",
+        "update_kind": "native_modifier",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 8,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_0",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 8,
+        "entry_index": 1,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_0",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 9,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_1",
+        "update_kind": "native_modifier",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 10,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_2",
+        "update_kind": "native_modifier",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 11,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_0",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 12,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_2",
+        "update_kind": "native_modifier",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 12,
+        "entry_index": 1,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_2",
+        "update_kind": "native_modifier",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 12,
+        "entry_index": 2,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_2",
+        "update_kind": "native_modifier",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 13,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_0",
+        "update_kind": "native_modifier",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 14,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_2",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 15,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_0",
+        "update_kind": "native_modifier",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 16,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_1",
+        "update_kind": "native_modifier",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 17,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_2",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 17,
+        "entry_index": 1,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_2",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 18,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_1",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 19,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_2",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 20,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_0",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 21,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_1",
+        "update_kind": "native_modifier",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 22,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_2",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 23,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_0",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 24,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_1",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 25,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_0",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 26,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_2",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 27,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_0",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 28,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_2",
+        "update_kind": "native_modifier",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 29,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_0",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 29,
+        "entry_index": 1,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_0",
+        "update_kind": "native_modifier",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 30,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_2",
+        "update_kind": "native_modifier",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 31,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_0",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 32,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_1",
+        "update_kind": "native_modifier",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 33,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_2",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 34,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_0",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 35,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_1",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 36,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_2",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 37,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_0",
+        "update_kind": "native_modifier",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 38,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_1",
+        "update_kind": "native_modifier",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 39,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_2",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 40,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_0",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 41,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_1",
+        "update_kind": "native_modifier",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 42,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_2",
+        "update_kind": "native_modifier",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 43,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_0",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 44,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_1",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      }
+    ]
+  },
+  {
+    "workload_id": "SC_SCO50_S3",
+    "requested_config": "C1",
+    "actual_config": "C1",
+    "scheduler_representation": null,
+    "explain_available": true,
+    "explain_scope": "per_entry_initial_state_dry_run",
+    "multi_entry_note": "Per-entry initial-state dry-run explain diagnostic ONLY (prior operations do NOT persist state between explained entries; nWouldModify and totalDocsExamined are not persisted modifications or live execution scan counts).",
+    "explain_total_docs_examined": 45000,
+    "explain_n_would_modify": 45000,
+    "explain_execution_stages": [
+      "UPDATE",
+      "COLLSCAN"
+    ],
+    "entry_diagnostics": [
+      {
+        "call_index": 0,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_0",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 1,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_1",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 2,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_2",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 3,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_0",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 4,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_1",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 5,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_2",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 6,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_0",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 7,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_2",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 8,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_0",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 9,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_1",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 10,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_2",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 11,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_0",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 12,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_2",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 13,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_0",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 14,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_2",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 15,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_0",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 16,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_1",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 17,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_2",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 18,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_1",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 19,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_2",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 20,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_0",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 21,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_1",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 22,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_2",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 23,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_0",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 24,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_1",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 25,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_0",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 26,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_2",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 27,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_0",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 28,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_2",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 29,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_0",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 30,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_2",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 31,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_0",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 32,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_1",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 33,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_2",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 34,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_0",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 35,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_1",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 36,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_2",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 37,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_0",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 38,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_1",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 39,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_2",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 40,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_0",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 41,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_1",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 42,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_2",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 43,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_0",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 44,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_1",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      }
+    ]
+  },
+  {
+    "workload_id": "SC_SCO50_S3",
+    "requested_config": "C2",
+    "actual_config": "C2",
+    "scheduler_representation": null,
+    "explain_available": true,
+    "explain_scope": "per_entry_initial_state_dry_run",
+    "multi_entry_note": "Per-entry initial-state dry-run explain diagnostic ONLY (prior operations do NOT persist state between explained entries; nWouldModify and totalDocsExamined are not persisted modifications or live execution scan counts).",
+    "explain_total_docs_examined": 3000,
+    "explain_n_would_modify": 3000,
+    "explain_execution_stages": [
+      "UPDATE",
+      "COLLSCAN"
+    ],
+    "entry_diagnostics": [
+      {
+        "call_index": 0,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_0",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 1,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_1",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 2,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_2",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      }
+    ]
+  },
+  {
+    "workload_id": "SC_SCO50_S3",
+    "requested_config": "C3",
+    "actual_config": "C3",
+    "scheduler_representation": null,
+    "explain_available": true,
+    "explain_scope": "per_entry_initial_state_dry_run",
+    "multi_entry_note": "Per-entry initial-state dry-run explain diagnostic ONLY (prior operations do NOT persist state between explained entries; nWouldModify and totalDocsExamined are not persisted modifications or live execution scan counts).",
+    "explain_total_docs_examined": 3000,
+    "explain_n_would_modify": 3000,
+    "explain_execution_stages": [
+      "UPDATE",
+      "COLLSCAN"
+    ],
+    "entry_diagnostics": [
+      {
+        "call_index": 0,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_0",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 1,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_1",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 2,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_2",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      }
+    ]
+  },
+  {
+    "workload_id": "SC_SCO50_S3",
+    "requested_config": "C4",
+    "actual_config": "C4",
+    "scheduler_representation": null,
+    "explain_available": true,
+    "explain_scope": "per_entry_initial_state_dry_run",
+    "multi_entry_note": "Per-entry initial-state dry-run explain diagnostic ONLY (prior operations do NOT persist state between explained entries; nWouldModify and totalDocsExamined are not persisted modifications or live execution scan counts).",
+    "explain_total_docs_examined": 3000,
+    "explain_n_would_modify": 3000,
+    "explain_execution_stages": [
+      "UPDATE",
+      "COLLSCAN"
+    ],
+    "entry_diagnostics": [
+      {
+        "call_index": 0,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_0",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 1,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_1",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 2,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_2",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      }
+    ]
+  },
+  {
+    "workload_id": "SC_SCO50_S3",
+    "requested_config": "P1",
+    "actual_config": "P1",
+    "scheduler_representation": "prefix_ready",
+    "explain_available": true,
+    "explain_scope": "per_entry_initial_state_dry_run",
+    "multi_entry_note": "Per-entry initial-state dry-run explain diagnostic ONLY (prior operations do NOT persist state between explained entries; nWouldModify and totalDocsExamined are not persisted modifications or live execution scan counts).",
+    "explain_total_docs_examined": 3000,
+    "explain_n_would_modify": 3000,
+    "explain_execution_stages": [
+      "UPDATE",
+      "COLLSCAN"
+    ],
+    "entry_diagnostics": [
+      {
+        "call_index": 0,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_0",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 1,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_1",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "call_index": 2,
+        "entry_index": 0,
+        "collection": "p43_p43_sc_sco50_s3_SC_SCO50_S3_coll_2",
+        "update_kind": "aggregation_pipeline",
+        "explain_supported": true,
+        "total_docs_examined": 1000,
+        "total_keys_examined": 0,
+        "n_would_modify": 1000,
+        "execution_stages": [
+          "UPDATE",
+          "COLLSCAN"
+        ],
+        "error_code": null,
+        "error_message": null
+      }
+    ]
+  }
+]

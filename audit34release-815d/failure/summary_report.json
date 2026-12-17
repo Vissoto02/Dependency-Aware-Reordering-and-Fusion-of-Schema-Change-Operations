@@ -1,0 +1,89 @@
+{
+  "experiment_id": "20261202T182927Z_0f7282",
+  "phase": "3.4R",
+  "experiment_status": "completed_with_run_failures",
+  "abort_error": null,
+  "purpose": "Benchmark infrastructure & telemetry verification (NOT formal performance evaluation or winner selection)",
+  "counts": {
+    "total_raw_observations": 14,
+    "warmup_observations": 0,
+    "measured_observations": 14,
+    "warmup_unexpected_failures": 0,
+    "measured_unexpected_failures": 1,
+    "unexpected_failures": 1,
+    "unexpected_raw_failures": 1,
+    "measured_succeeded": 9,
+    "measured_correctness_verified": 9,
+    "measured_matched_eligible": 7,
+    "measured_matched_succeeded": 7,
+    "measured_matched_correctness_verified": 7,
+    "measured_partial_feasible": 7,
+    "measured_uncertain_static": 0,
+    "feasible_config_runs": 9,
+    "feasible_config_correctness_verified": 9,
+    "statically_infeasible_expected_failures": 4,
+    "pending_b1_observations": 0,
+    "failed_observations": 5,
+    "p1_planner_comparisons": 2,
+    "p1_equivalences_verified": 2,
+    "boundary_observations": 0,
+    "boundary_failures": 0,
+    "explain_diagnostic_reports": 0
+  },
+  "verdict": {
+    "passed": false,
+    "recommended_status": "completed_with_run_failures",
+    "failures": [
+      "probe_m0_C2 [measured]: Unexpected failure on statically infeasible C2 (exceeds_single_update_spec_16mb): PlanIntegrityError is always an unexpected failure regardless of static feasibility."
+    ]
+  },
+  "reconciled_feasibility": {
+    "SMK_A_INDEP": {
+      "static_feasibility_status": "feasible",
+      "observed_feasibility_status": "feasible",
+      "reconciled_from_uncertain": false,
+      "observed_matched_comparison_eligible": true,
+      "observed_feasible_configs": [
+        "B1",
+        "B2",
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "P1"
+      ],
+      "observed_infeasible_configs": {},
+      "remaining_uncertain_configs": {},
+      "unexpected_config_failures": {}
+    },
+    "probe": {
+      "static_feasibility_status": "partial_config_feasible",
+      "observed_feasibility_status": "observed_unexpected_failure",
+      "reconciled_from_uncertain": false,
+      "observed_matched_comparison_eligible": false,
+      "observed_feasible_configs": [
+        "B1",
+        "B2"
+      ],
+      "observed_infeasible_configs": {
+        "C1": "exceeds_single_update_spec_16mb",
+        "C2": "exceeds_single_update_spec_16mb",
+        "C3": "exceeds_single_update_spec_16mb",
+        "C4": "exceeds_single_update_spec_16mb",
+        "P1": "exceeds_single_update_spec_16mb"
+      },
+      "remaining_uncertain_configs": {},
+      "unexpected_config_failures": {
+        "C2": "unexpected_failed_planning"
+      }
+    }
+  },
+  "cleanup": {
+    "pre_existing_collections_preserved": true,
+    "pre_existing_sentinel_count": 1,
+    "stray_runner_collections": [],
+    "post_database_collections": [
+      "data"
+    ]
+  }
+}

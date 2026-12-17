@@ -1,0 +1,350 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="565.405594pt" height="234.504pt" viewBox="0 0 565.405594 234.504" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-04T23:32:35.149189</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 234.504 
+L 565.405594 234.504 
+L 565.405594 -0 
+L 0 -0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 50.440877 148.619952 
+L 120.983237 148.619952 
+Q 126.741797 148.619952 126.741797 145.892304 
+L 126.741797 74.973456 
+Q 126.741797 72.245808 120.983237 72.245808 
+L 50.440877 72.245808 
+Q 44.682317 72.245808 44.682317 74.973456 
+L 44.682317 145.892304 
+Q 44.682317 148.619952 50.440877 148.619952 
+z
+" clip-path="url(#pc977e9fb51)" style="fill: #eef4fa; stroke: #0072b2; stroke-width: 0.85; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 145.457117 69.063552 
+L 237.594077 69.063552 
+Q 243.352637 69.063552 243.352637 66.335904 
+L 243.352637 29.512656 
+Q 243.352637 26.785008 237.594077 26.785008 
+L 145.457117 26.785008 
+Q 139.698557 26.785008 139.698557 29.512656 
+L 139.698557 66.335904 
+Q 139.698557 69.063552 145.457117 69.063552 
+z
+" clip-path="url(#pc977e9fb51)" style="fill: #f2f2f2; stroke: #4d4d4d; stroke-width: 0.85; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 258.228917 69.063552 
+L 352.765277 69.063552 
+Q 358.523837 69.063552 358.523837 66.335904 
+L 358.523837 29.512656 
+Q 358.523837 26.785008 352.765277 26.785008 
+L 258.228917 26.785008 
+Q 252.470357 26.785008 252.470357 29.512656 
+L 252.470357 66.335904 
+Q 252.470357 69.063552 258.228917 69.063552 
+z
+" clip-path="url(#pc977e9fb51)" style="fill: #fafafa; stroke: #7f7f7f; stroke-width: 0.85; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 145.457117 134.981712 
+L 237.594077 134.981712 
+Q 243.352637 134.981712 243.352637 132.254064 
+L 243.352637 86.338656 
+Q 243.352637 83.611008 237.594077 83.611008 
+L 145.457117 83.611008 
+Q 139.698557 83.611008 139.698557 86.338656 
+L 139.698557 132.254064 
+Q 139.698557 134.981712 145.457117 134.981712 
+z
+" clip-path="url(#pc977e9fb51)" style="fill: #fff4ec; stroke: #d55e00; stroke-width: 0.85; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 258.228917 134.981712 
+L 352.765277 134.981712 
+Q 358.523837 134.981712 358.523837 132.254064 
+L 358.523837 86.338656 
+Q 358.523837 83.611008 352.765277 83.611008 
+L 258.228917 83.611008 
+Q 252.470357 83.611008 252.470357 86.338656 
+L 252.470357 132.254064 
+Q 252.470357 134.981712 258.228917 134.981712 
+z
+" clip-path="url(#pc977e9fb51)" style="fill: #eef7fc; stroke: #0072b2; stroke-width: 0.85; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 145.457117 207.718992 
+L 237.594077 207.718992 
+Q 243.352637 207.718992 243.352637 204.991344 
+L 243.352637 149.983776 
+Q 243.352637 147.256128 237.594077 147.256128 
+L 145.457117 147.256128 
+Q 139.698557 147.256128 139.698557 149.983776 
+L 139.698557 204.991344 
+Q 139.698557 207.718992 145.457117 207.718992 
+z
+" clip-path="url(#pc977e9fb51)" style="fill: #eefaf4; stroke: #009e73; stroke-width: 0.85; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 258.228917 207.718992 
+L 352.765277 207.718992 
+Q 358.523837 207.718992 358.523837 204.991344 
+L 358.523837 149.983776 
+Q 358.523837 147.256128 352.765277 147.256128 
+L 258.228917 147.256128 
+Q 252.470357 147.256128 252.470357 149.983776 
+L 252.470357 204.991344 
+Q 252.470357 207.718992 258.228917 207.718992 
+z
+" clip-path="url(#pc977e9fb51)" style="fill: #f9eff5; stroke: #cc79a7; stroke-width: 0.85; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 375.799517 146.346912 
+L 441.543077 146.346912 
+Q 447.301637 146.346912 447.301637 143.619264 
+L 447.301637 74.973456 
+Q 447.301637 72.245808 441.543077 72.245808 
+L 375.799517 72.245808 
+Q 370.040957 72.245808 370.040957 74.973456 
+L 370.040957 143.619264 
+Q 370.040957 146.346912 375.799517 146.346912 
+z
+" clip-path="url(#pc977e9fb51)" style="fill: #fffdf0; stroke: #333333; stroke-width: 0.85; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 459.778517 109.978272 
+L 515.924477 109.978272 
+Q 521.683037 109.978272 521.683037 107.250624 
+L 521.683037 36.331776 
+Q 521.683037 33.604128 515.924477 33.604128 
+L 459.778517 33.604128 
+Q 454.019957 33.604128 454.019957 36.331776 
+L 454.019957 107.250624 
+Q 454.019957 109.978272 459.778517 109.978272 
+z
+" clip-path="url(#pc977e9fb51)" style="fill: #f5f5f5; stroke: #333333; stroke-width: 0.85; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 459.778517 203.172912 
+L 515.924477 203.172912 
+Q 521.683037 203.172912 521.683037 200.445264 
+L 521.683037 129.526416 
+Q 521.683037 126.798768 515.924477 126.798768 
+L 459.778517 126.798768 
+Q 454.019957 126.798768 454.019957 129.526416 
+L 454.019957 200.445264 
+Q 454.019957 203.172912 459.778517 203.172912 
+z
+" clip-path="url(#pc977e9fb51)" style="fill: #eef7fc; stroke: #0072b2; stroke-width: 0.85; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_1">
+    <text style="font-size: 6.4px; font-family: 'DejaVu Sans', 'Arial', 'Helvetica', sans-serif; fill: #111111" transform="translate(57.932557 96.73238)">LogicalSchema +</text>
+    <text style="font-size: 6.4px; font-family: 'DejaVu Sans', 'Arial', 'Helvetica', sans-serif; fill: #111111" transform="translate(55.826057 104.41413)">SCO Script [0..n-1]</text>
+    <text style="font-size: 6.4px; font-family: 'DejaVu Sans', 'Arial', 'Helvetica', sans-serif; fill: #111111" transform="translate(48.678057 112.09538)">(ADD, DEL, REN, CAST)</text>
+    <text style="font-size: 6.4px; font-family: 'DejaVu Sans', 'Arial', 'Helvetica', sans-serif; fill: #111111" transform="translate(49.758057 119.77713)">Scope &amp; V_adm Guard</text>
+    <text style="font-size: 6.4px; font-family: 'DejaVu Sans', 'Arial', 'Helvetica', sans-serif; fill: #111111" transform="translate(54.827057 127.45888)">OperationSnapshot</text>
+   </g>
+   <g id="text_2">
+    <text style="font-weight: 700; font-size: 7.6px; font-family: 'DejaVu Sans', 'Arial', 'Helvetica', sans-serif; text-anchor: middle; fill: #222222" x="249.111197" y="15.803196" transform="rotate(-0 249.111197 15.803196)">Alternative Planning Paths (Shared Pre-Validation -&gt; Disjoint Optimization Strategies)</text>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 6.2px; font-family: 'DejaVu Sans', 'Arial', 'Helvetica', sans-serif; fill: #111111" transform="translate(153.526378 38.372768)">B1 Sequential / B2 Bulk*</text>
+    <text style="font-size: 6.2px; font-family: 'DejaVu Sans', 'Arial', 'Helvetica', sans-serif; fill: #111111" transform="translate(157.196972 45.814464)">Original Order [0..n-1]</text>
+    <text style="font-size: 6.2px; font-family: 'DejaVu Sans', 'Arial', 'Helvetica', sans-serif; fill: #111111" transform="translate(149.388363 53.256159)">Native $unset / $rename +</text>
+    <text style="font-size: 6.2px; font-family: 'DejaVu Sans', 'Arial', 'Helvetica', sans-serif; fill: #111111" transform="translate(160.788128 60.69737)">1-stage ADD / CAST</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 6.2px; font-family: 'DejaVu Sans', 'Arial', 'Helvetica', sans-serif; fill: #111111" transform="translate(264.212847 38.372526)">No DAG / No Consolidation</text>
+    <text style="font-size: 6.2px; font-family: 'DejaVu Sans', 'Arial', 'Helvetica', sans-serif; fill: #111111" transform="translate(283.587363 45.814221)">B1: n API calls</text>
+    <text style="font-size: 6.2px; font-family: 'DejaVu Sans', 'Arial', 'Helvetica', sans-serif; fill: #111111" transform="translate(271.394675 53.255917)">B2: Contig. bulk_write</text>
+    <text style="font-size: 6.2px; font-family: 'DejaVu Sans', 'Arial', 'Helvetica', sans-serif; fill: #111111" transform="translate(281.8223 60.697612)">(ordered=True)</text>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 6.2px; font-family: 'DejaVu Sans', 'Arial', 'Helvetica', sans-serif; fill: #111111" transform="translate(155.961331 99.744606)">C1 Contiguous Fusion /</text>
+    <text style="font-size: 6.2px; font-family: 'DejaVu Sans', 'Arial', 'Helvetica', sans-serif; fill: #111111" transform="translate(159.337425 107.186301)">C2 Stable Grouping /</text>
+    <text style="font-size: 6.2px; font-family: 'DejaVu Sans', 'Arial', 'Helvetica', sans-serif; fill: #111111" transform="translate(160.446644 114.627997)">C3 Adjacent Consol.</text>
+    <text style="font-size: 6.2px; font-family: 'DejaVu Sans', 'Arial', 'Helvetica', sans-serif; fill: #111111" transform="translate(158.624909 122.069692)">(0 DAG Construction)</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 6.1px; font-family: 'DejaVu Sans', 'Arial', 'Helvetica', sans-serif; fill: #111111" transform="translate(268.310925 99.898667)">Pipeline Fusion (1/coll K)</text>
+    <text style="font-size: 6.1px; font-family: 'DejaVu Sans', 'Arial', 'Helvetica', sans-serif; fill: #111111" transform="translate(274.803136 107.220335)">+ C3 Only: Adjacent</text>
+    <text style="font-size: 6.1px; font-family: 'DejaVu Sans', 'Arial', 'Helvetica', sans-serif; fill: #111111" transform="translate(262.787089 114.542003)">consolidate_pipeline_stages</text>
+    <text style="font-size: 6.1px; font-family: 'DejaVu Sans', 'Arial', 'Helvetica', sans-serif; fill: #111111" transform="translate(283.081503 121.863671)">($set / $unset)</text>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 6.1px; font-family: 'DejaVu Sans', 'Arial', 'Helvetica', sans-serif; fill: #111111" transform="translate(152.826339 164.429271)">C4 Rolling-Barrier Greedy</text>
+    <text style="font-size: 6.1px; font-family: 'DejaVu Sans', 'Arial', 'Helvetica', sans-serif; fill: #111111" transform="translate(187.005402 171.750462)">OR</text>
+    <text style="font-size: 6.1px; font-family: 'DejaVu Sans', 'Arial', 'Helvetica', sans-serif; fill: #111111" transform="translate(154.54673 179.07213)">P1 Deterministic Priority</text>
+    <text style="font-size: 6.1px; font-family: 'DejaVu Sans', 'Arial', 'Helvetica', sans-serif; fill: #111111" transform="translate(154.874605 186.393798)">[prefix_ready (0 DAGs) /</text>
+    <text style="font-size: 6.1px; font-family: 'DejaVu Sans', 'Arial', 'Helvetica', sans-serif; fill: #111111" transform="translate(157.737316 193.715466)">explicit_dag compare]</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 6.1px; font-family: 'DejaVu Sans', 'Arial', 'Helvetica', sans-serif; fill: #111111" transform="translate(269.160636 168.089867)">Dependency-Preserving</text>
+    <text style="font-size: 6.1px; font-family: 'DejaVu Sans', 'Arial', 'Helvetica', sans-serif; fill: #111111" transform="translate(267.825308 175.411535)">Order + Stage Consol. +</text>
+    <text style="font-size: 6.1px; font-family: 'DejaVu Sans', 'Arial', 'Helvetica', sans-serif; fill: #111111" transform="translate(274.263667 182.733203)">policy_check Gate +</text>
+    <text style="font-size: 6.1px; font-family: 'DejaVu Sans', 'Arial', 'Helvetica', sans-serif; fill: #111111" transform="translate(275.63998 190.054871)">Verified C2 Fallback</text>
+   </g>
+   <g id="text_9">
+    <text style="font-size: 6.2px; font-family: 'DejaVu Sans', 'Arial', 'Helvetica', sans-serif; fill: #111111" transform="translate(391.901266 96.024001)">Immutable</text>
+    <text style="font-size: 6.2px; font-family: 'DejaVu Sans', 'Arial', 'Helvetica', sans-serif; fill: #111111" transform="translate(372.725344 103.465696)">ReusableExecutionPlan</text>
+    <text style="font-size: 6.2px; font-family: 'DejaVu Sans', 'Arial', 'Helvetica', sans-serif; fill: #111111" transform="translate(387.005688 110.907391)">Preflight Read</text>
+    <text style="font-size: 6.2px; font-family: 'DejaVu Sans', 'Arial', 'Helvetica', sans-serif; fill: #111111" transform="translate(382.911266 118.348602)">MongoDB 8.0.38</text>
+    <text style="font-size: 6.2px; font-family: 'DejaVu Sans', 'Arial', 'Helvetica', sans-serif; fill: #111111" transform="translate(376.791188 125.790297)">(w &gt;= 1, No Replan)</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 6px; font-family: 'DejaVu Sans', 'Arial', 'Helvetica', sans-serif; fill: #111111" transform="translate(462.105872 58.946747)">Measured Timers</text>
+    <text style="font-size: 6px; font-family: 'DejaVu Sans', 'Arial', 'Helvetica', sans-serif; fill: #111111" transform="translate(462.057122 66.148387)">&amp; Wire Telemetry</text>
+    <text style="font-size: 6px; font-family: 'DejaVu Sans', 'Arial', 'Helvetica', sans-serif; fill: #111111" transform="translate(464.113528 73.350028)">Plan / Preflight /</text>
+    <text style="font-size: 6px; font-family: 'DejaVu Sans', 'Arial', 'Helvetica', sans-serif; fill: #111111" transform="translate(458.654466 80.551669)">Exec ms (13-metric</text>
+    <text style="font-size: 6px; font-family: 'DejaVu Sans', 'Arial', 'Helvetica', sans-serif; fill: #111111" transform="translate(459.191653 87.753309)">CommandListener)</text>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 6px; font-family: 'DejaVu Sans', 'Arial', 'Helvetica', sans-serif; fill: #111111" transform="translate(466.263684 152.141387)">Offline Checks</text>
+    <text style="font-size: 6px; font-family: 'DejaVu Sans', 'Arial', 'Helvetica', sans-serif; fill: #111111" transform="translate(461.333841 159.343028)">Raw-BSON Oracle</text>
+    <text style="font-size: 6px; font-family: 'DejaVu Sans', 'Arial', 'Helvetica', sans-serif; fill: #111111" transform="translate(458.779622 166.544668)">+ B1 Diff + P1 Plan</text>
+    <text style="font-size: 6px; font-family: 'DejaVu Sans', 'Arial', 'Helvetica', sans-serif; fill: #111111" transform="translate(465.749934 173.746309)">Parity + Size-1</text>
+    <text style="font-size: 6px; font-family: 'DejaVu Sans', 'Arial', 'Helvetica', sans-serif; fill: #111111" transform="translate(463.814466 180.947949)">Explain Dry-Run</text>
+   </g>
+   <g id="patch_12">
+    <path d="M 126.741797 103.61376 
+Q 133.220177 75.76902 139.470537 48.904334 
+" style="fill: none; stroke: #333333; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 137.187012 51.658516 
+L 139.470537 48.904334 
+L 140.303767 52.383663 
+z
+" style="fill: #333333; stroke: #333333; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 126.741797 110.43288 
+Q 133.220177 109.86462 138.696175 109.384285 
+" style="fill: none; stroke: #333333; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 135.368606 108.070024 
+L 138.696175 109.384285 
+L 135.648225 111.257784 
+z
+" style="fill: #333333; stroke: #333333; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 126.741797 119.52504 
+Q 133.220177 148.5063 139.479045 176.505565 
+" style="fill: none; stroke: #333333; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 140.342419 173.033594 
+L 139.479045 176.505565 
+L 137.219492 173.731683 
+z
+" style="fill: #333333; stroke: #333333; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 243.352637 47.92428 
+Q 247.911497 47.92428 251.464126 47.92428 
+" style="fill: none; stroke: #333333; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 248.264126 46.32428 
+L 251.464126 47.92428 
+L 248.264126 49.52428 
+z
+" style="fill: #333333; stroke: #333333; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_16">
+    <path d="M 243.352637 109.29636 
+Q 247.911497 109.29636 251.464126 109.29636 
+" style="fill: none; stroke: #333333; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 248.264126 107.69636 
+L 251.464126 109.29636 
+L 248.264126 110.89636 
+z
+" style="fill: #333333; stroke: #333333; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_17">
+    <path d="M 243.352637 177.48756 
+Q 247.911497 177.48756 251.464126 177.48756 
+" style="fill: none; stroke: #333333; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 248.264126 175.88756 
+L 251.464126 177.48756 
+L 248.264126 179.08756 
+z
+" style="fill: #333333; stroke: #333333; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_18">
+    <path d="M 358.523837 47.92428 
+Q 364.282397 73.49598 369.819897 98.086032 
+" style="fill: none; stroke: #333333; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 370.677797 94.612704 
+L 369.819897 98.086032 
+L 367.555974 95.315716 
+z
+" style="fill: #333333; stroke: #333333; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_19">
+    <path d="M 358.523837 109.29636 
+Q 364.282397 109.29636 369.034726 109.29636 
+" style="fill: none; stroke: #333333; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 365.834726 107.69636 
+L 369.034726 109.29636 
+L 365.834726 110.89636 
+z
+" style="fill: #333333; stroke: #333333; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_20">
+    <path d="M 358.523837 177.48756 
+Q 364.282397 149.64282 369.837171 122.783459 
+" style="fill: none; stroke: #333333; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 367.622251 125.593108 
+L 369.837171 122.783459 
+L 370.755938 126.241185 
+z
+" style="fill: #333333; stroke: #333333; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_21">
+    <path d="M 447.301637 96.79464 
+Q 450.660797 84.29292 453.758848 72.762962 
+" style="fill: none; stroke: #333333; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 451.383282 75.438161 
+L 453.758848 72.762962 
+L 454.473667 76.268534 
+z
+" style="fill: #333333; stroke: #333333; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_22">
+    <path d="M 447.301637 124.07112 
+Q 450.660797 144.52848 453.856914 163.992906 
+" style="fill: none; stroke: #333333; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 454.917265 160.57594 
+L 453.856914 163.992906 
+L 451.759552 161.094446 
+z
+" style="fill: #333333; stroke: #333333; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="text_12">
+    <text style="font-style: italic; font-size: 6.3px; font-family: 'DejaVu Sans', 'Arial', 'Helvetica', sans-serif; text-anchor: middle; fill: #444444" x="282.702797" y="225.72165" transform="rotate(-0 282.702797 225.72165)">*B2 is an adapted Python/PyMongo Orion-style baseline. C1-P1 belong to this prototype. C4/P1 preserve strict safety via verified C2 fallback on post-reorder validation rejection.</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pc977e9fb51">
+   <rect x="42.762797" y="3.6" width="479.88" height="227.304"/>
+  </clipPath>
+ </defs>
+</svg>

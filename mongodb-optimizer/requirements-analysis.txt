@@ -1,0 +1,5 @@
+# Standalone Phase 5.1 analysis & publication-figure dependencies.
+# Keep separate from the frozen MongoDB benchmark .venv (PyMongo / pytest).
+matplotlib>=3.10.0
+numpy>=2.0.0
+pillow>=11.0.0

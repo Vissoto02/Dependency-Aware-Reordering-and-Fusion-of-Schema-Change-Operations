@@ -1,0 +1,21 @@
+{
+  "experiment_id": "p34b_20261202T054827Z_ba6ed6",
+  "phase": "3.4B",
+  "purpose": "Benchmark infrastructure & telemetry verification (NOT formal performance evaluation or winner selection)",
+  "counts": {
+    "total_raw_observations": 63,
+    "warmup_observations": 21,
+    "measured_observations": 42,
+    "measured_succeeded": 42,
+    "measured_correctness_verified": 42,
+    "p1_planner_comparisons": 9,
+    "p1_equivalences_verified": 9,
+    "boundary_observations": 6,
+    "explain_diagnostic_reports": 21
+  },
+  "cleanup": {
+    "pre_existing_collections_preserved": true,
+    "stray_runner_collections": [],
+    "post_database_collections": []
+  }
+}

@@ -1,0 +1,8 @@
+experiment_id,observation_id,workload_id,workload_family,workload_fingerprint,is_warmup,repetition_index,actual_sco_count,actual_dag_edge_count,actual_dependency_density,explicit_dag_planning_time_ms,explicit_dag_node_count,explicit_dag_edge_count,prefix_ready_planning_time_ms,prefix_ready_dag_node_count,prefix_ready_dag_edge_count,representations_equivalent,equivalence_mismatch_summary,executed_representation
+p41_pb_k2_ctrl,PB_K2_CTRL_w0_p1,PB_K2_CTRL,control_k2,70ed46a7e8ec4f1168759ddd93d6fdeb8e6eb551c0130a54e3f5ce94f595e479,True,0,6,2,0.133333,24.6231,6,2,20.4916,0,0,True,,prefix_ready
+p41_pb_k2_ctrl,PB_K2_CTRL_w1_p1,PB_K2_CTRL,control_k2,70ed46a7e8ec4f1168759ddd93d6fdeb8e6eb551c0130a54e3f5ce94f595e479,True,1,6,2,0.133333,17.3518,6,2,16.9154,0,0,True,,prefix_ready
+p41_pb_k2_ctrl,PB_K2_CTRL_m0_p1,PB_K2_CTRL,control_k2,70ed46a7e8ec4f1168759ddd93d6fdeb8e6eb551c0130a54e3f5ce94f595e479,False,0,6,2,0.133333,22.1848,6,2,16.9991,0,0,True,,prefix_ready
+p41_pb_k2_ctrl,PB_K2_CTRL_m1_p1,PB_K2_CTRL,control_k2,70ed46a7e8ec4f1168759ddd93d6fdeb8e6eb551c0130a54e3f5ce94f595e479,False,1,6,2,0.133333,18.7936,6,2,15.896,0,0,True,,prefix_ready
+p41_pb_k2_ctrl,PB_K2_CTRL_m2_p1,PB_K2_CTRL,control_k2,70ed46a7e8ec4f1168759ddd93d6fdeb8e6eb551c0130a54e3f5ce94f595e479,False,2,6,2,0.133333,13.4567,6,2,16.7823,0,0,True,,prefix_ready
+p41_pb_k2_ctrl,PB_K2_CTRL_m3_p1,PB_K2_CTRL,control_k2,70ed46a7e8ec4f1168759ddd93d6fdeb8e6eb551c0130a54e3f5ce94f595e479,False,3,6,2,0.133333,14.6431,6,2,14.1473,0,0,True,,prefix_ready
+p41_pb_k2_ctrl,PB_K2_CTRL_m4_p1,PB_K2_CTRL,control_k2,70ed46a7e8ec4f1168759ddd93d6fdeb8e6eb551c0130a54e3f5ce94f595e479,False,4,6,2,0.133333,15.7004,6,2,18.1494,0,0,True,,prefix_ready

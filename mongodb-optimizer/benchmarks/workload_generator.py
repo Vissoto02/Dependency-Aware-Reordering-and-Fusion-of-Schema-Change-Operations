@@ -15,7 +15,7 @@ Aligns with Document 08 §§17-19, §22 and Document 10 §§4, 10, 14.3, 19:
 from __future__ import annotations
 
 from collections import Counter
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, fields
 from enum import Enum
 import hashlib
 import json
@@ -35,6 +35,7 @@ from src.execution_plans import (
     P1Representation,
     build_execution_plan,
 )
+from src.occurrences import _guard_frozen_dataclass_reinit
 from src.operations import (
     OMITTED,
     AddAttrOp,
@@ -48,7 +49,18 @@ from src.types import DataType, resolve_add_default, thaw_bson_value
 
 _OID_HEX_RE = re.compile(r"^[0-9a-fA-F]{24}$")
 MONGO_MAX_BSON_SIZE = 16_777_216
+MONGO_MAX_MESSAGE_BYTES = 48_000_000
+MONGO_MAX_WRITE_BATCH_SIZE = 100_000
 MONGO_STAGE_LIMIT = 1_000
+PIPELINE_INTERMEDIATE_UNCERTAIN_BYTES = 64_000_000
+CANONICAL_DEPENDENCY_DENSITY_DEFINITION = "full_direct_conflict_dag_2e_over_n_n_minus_1"
+FEASIBILITY_POLICY_VERSION = "persistence_boundary_v1"
+DEFAULT_LOCAL_SERVER_LIMITS: dict[str, int] = {
+    "maxBsonObjectSize": MONGO_MAX_BSON_SIZE,
+    "maxMessageSizeBytes": MONGO_MAX_MESSAGE_BYTES,
+    "maxWriteBatchSize": MONGO_MAX_WRITE_BATCH_SIZE,
+    "pipelineStageLimit": MONGO_STAGE_LIMIT,
+}
 
 
 class WorkloadFamily(str, Enum):
@@ -91,9 +103,10 @@ def _normalize_op_mix(op_mix: Mapping[str, float] | Sequence[tuple[str, float]] 
     return tuple((k, round(w / total, 6)) for k, w in out)
 
 
+@_guard_frozen_dataclass_reinit
 @dataclass(frozen=True)
 class WorkloadSpec:
-    """Compact serializable specification for one deterministic benchmark workload."""
+    """Deeply immutable serializable specification for one deterministic benchmark workload."""
 
     workload_id: str
     family: WorkloadFamily
@@ -117,10 +130,12 @@ class WorkloadSpec:
     description: str = ""
 
     def __post_init__(self) -> None:
-        if not self.workload_id or not isinstance(self.workload_id, str):
+        if type(self.workload_id) is not str or not self.workload_id:
             raise ValueError("workload_id must be a non-empty string.")
         if not isinstance(self.family, WorkloadFamily):
             raise ValueError(f"family must be WorkloadFamily, got {self.family!r}.")
+        if type(self.dataset_seed) is not int or type(self.workload_seed) is not int:
+            raise ValueError("dataset_seed and workload_seed must be exact ints.")
         if self.doc_count_mode not in ("per_collection", "total"):
             raise ValueError(f"doc_count_mode must be 'per_collection' or 'total', got {self.doc_count_mode!r}.")
         allow_zero_docs = self.boundary_mode == "empty_collection"
@@ -138,6 +153,14 @@ class WorkloadSpec:
             raise ValueError("requested_extra_payload_fields must be >= 0.")
         if type(self.requested_payload_string_bytes) is not int or self.requested_payload_string_bytes < 0:
             raise ValueError("requested_payload_string_bytes must be >= 0.")
+        if type(self.include_untouched_collection) is not bool:
+            raise ValueError("include_untouched_collection must be a bool.")
+        if type(self.database_name) is not str or not self.database_name:
+            raise ValueError("database_name must be a non-empty string.")
+        if self.boundary_mode is not None and type(self.boundary_mode) is not str:
+            raise ValueError("boundary_mode must be a str or None.")
+        if type(self.description) is not str:
+            raise ValueError("description must be a str.")
         if not (0.0 <= self.missing_field_proportion < 1.0):
             raise ValueError("missing_field_proportion must lie in [0.0, 1.0).")
         if not (0.0 <= self.null_field_proportion < 1.0):
@@ -147,6 +170,35 @@ class WorkloadSpec:
         if self.requested_dependency_density is not None and not (0.0 <= self.requested_dependency_density <= 1.0):
             raise ValueError("requested_dependency_density must lie in [0.0, 1.0].")
         object.__setattr__(self, "requested_op_mix", _normalize_op_mix(self.requested_op_mix))
+
+    def clone(self) -> "WorkloadSpec":
+        """Return a freshly constructed detached immutable copy of this specification."""
+        return WorkloadSpec(
+            workload_id=str(self.workload_id),
+            family=WorkloadFamily(self.family.value),
+            dataset_seed=int(self.dataset_seed),
+            workload_seed=int(self.workload_seed),
+            doc_count_mode=self.doc_count_mode,
+            requested_doc_count=int(self.requested_doc_count),
+            requested_collection_count=int(self.requested_collection_count),
+            requested_sco_count=int(self.requested_sco_count),
+            requested_op_mix=tuple((str(k), float(v)) for k, v in self.requested_op_mix),
+            requested_dependency_density=(
+                float(self.requested_dependency_density)
+                if self.requested_dependency_density is not None
+                else None
+            ),
+            requested_multi_attr_width=int(self.requested_multi_attr_width),
+            requested_initial_field_count=int(self.requested_initial_field_count),
+            requested_extra_payload_fields=int(self.requested_extra_payload_fields),
+            requested_payload_string_bytes=int(self.requested_payload_string_bytes),
+            missing_field_proportion=float(self.missing_field_proportion),
+            null_field_proportion=float(self.null_field_proportion),
+            include_untouched_collection=bool(self.include_untouched_collection),
+            database_name=str(self.database_name),
+            boundary_mode=str(self.boundary_mode) if self.boundary_mode is not None else None,
+            description=str(self.description),
+        )
 
     @classmethod
     def create(
@@ -204,6 +256,7 @@ class WorkloadSpec:
         return d
 
 
+@_guard_frozen_dataclass_reinit
 @dataclass(frozen=True)
 class WorkloadActualMetrics:
     """Measured actual properties of a generated workload (distinct from requested hints)."""
@@ -233,10 +286,15 @@ class WorkloadActualMetrics:
     matched_comparison_eligible: bool = True
     feasible_configs: tuple[str, ...] = ()
     infeasible_configs: dict[str, str] = field(default_factory=dict)
+    uncertain_configs: dict[str, str] = field(default_factory=dict)
     max_single_doc_bytes: int = 0
     max_script_total_bytes: int = 0
     per_config_max_update_entry_bytes: dict[str, int] = field(default_factory=dict)
     per_config_max_pipeline_stages: dict[str, int] = field(default_factory=dict)
+    feasibility_policy_version: str = FEASIBILITY_POLICY_VERSION
+    recorded_server_limits: dict[str, int] = field(
+        default_factory=lambda: dict(DEFAULT_LOCAL_SERVER_LIMITS)
+    )
 
     def to_dict(self) -> dict[str, Any]:
         d = asdict(self)
@@ -271,10 +329,13 @@ def _clone_actual_metrics(metrics: WorkloadActualMetrics) -> WorkloadActualMetri
         matched_comparison_eligible=metrics.matched_comparison_eligible,
         feasible_configs=tuple(metrics.feasible_configs),
         infeasible_configs=dict(metrics.infeasible_configs),
+        uncertain_configs=dict(metrics.uncertain_configs),
         max_single_doc_bytes=metrics.max_single_doc_bytes,
         max_script_total_bytes=metrics.max_script_total_bytes,
         per_config_max_update_entry_bytes=dict(metrics.per_config_max_update_entry_bytes),
         per_config_max_pipeline_stages=dict(metrics.per_config_max_pipeline_stages),
+        feasibility_policy_version=metrics.feasibility_policy_version,
+        recorded_server_limits=dict(metrics.recorded_server_limits),
     )
 
 
@@ -421,7 +482,7 @@ def _compute_canonical_fingerprints(
 
 
 class GeneratedWorkload:
-    """Immutable generated benchmark workload backed by detached canonical BSON bytes."""
+    """Deeply immutable generated benchmark workload backed by detached canonical BSON bytes."""
 
     def __init__(
         self,
@@ -436,7 +497,10 @@ class GeneratedWorkload:
         dataset_fingerprint: str,
         workload_fingerprint: str,
     ) -> None:
+        if getattr(self, "_initialized", False):
+            raise AttributeError("GeneratedWorkload is immutable and cannot be re-initialized.")
         object.__setattr__(self, "_initialized", False)
+        frozen_spec = spec.clone()
         frozen_schema = logical_schema.copy()
         ops_raw = tuple(bytes(BSON.encode(_encode_op_typed(op))) for op in operations)
         docs_raw = {
@@ -453,7 +517,7 @@ class GeneratedWorkload:
             frozen_schema,
             detached_ops,
             detached_docs,
-            spec,
+            frozen_spec,
         )
         if (
             script_fingerprint != exp_script_fp
@@ -465,7 +529,7 @@ class GeneratedWorkload:
                 "do not match canonical workload contents."
             )
 
-        object.__setattr__(self, "_spec", spec)
+        object.__setattr__(self, "_spec", frozen_spec)
         object.__setattr__(self, "_database_name", str(database_name))
         object.__setattr__(self, "_logical_schema", frozen_schema)
         object.__setattr__(self, "_operations_raw", ops_raw)
@@ -486,7 +550,10 @@ class GeneratedWorkload:
 
     @property
     def spec(self) -> WorkloadSpec:
-        return self._spec
+        return self._spec.clone()
+
+    def copy_spec(self) -> WorkloadSpec:
+        return self._spec.clone()
 
     @property
     def database_name(self) -> str:
@@ -1077,63 +1144,200 @@ def _bson_field_entry_bytes(field_name: str, value: Any) -> int:
     return len(bytes(BSON.encode({field_name: thaw_bson_value(value)}))) - 5
 
 
-def _doc_peak_exceeds_limit(
-    initial_schema: LogicalSchema,
+def _evaluate_plan_persistence_boundaries(
     docs_by_coll: Mapping[str, Sequence[Mapping[str, Any]]],
-    ordered_ops: Sequence[SchemaChangeOperation],
-) -> tuple[bool, int]:
-    """Simulate peak single stored document size cleanly across an ordered SCO stream."""
-    validator = LogicalSchemaValidator()
-    # Map each collection to its worst-case initial doc's field-size dict + max raw size seen.
-    max_doc_seen = 0
-    coll_live_maps: dict[str, dict[str, int]] = {}
+    plan: Any,
+    *,
+    max_bson_size: int = MONGO_MAX_BSON_SIZE,
+    pipeline_intermediate_warn_bytes: int = PIPELINE_INTERMEDIATE_UNCERTAIN_BYTES,
+) -> tuple[str, str | None, int, int]:
+    """Evaluate persisted-document size estimates at each FrozenUpdateEntry commit boundary.
+
+    MongoDB enforces the ``maxBsonObjectSize`` (16 MiB = 16,777,216 bytes inclusive)
+    cap against documents **persisted** by each write entry (`B1`/`B2` commit per SCO
+    entry; `C1` commits per contiguous run; `C2..P1` commit at the end of each fused
+    pipeline entry). For collections exceeding 64 documents, full per-document boundary
+    simulation is only treated as definitely feasible when a monotonic non-deleting
+    addition bound (`max_init_coll + sum(positive_deltas) <= max_bson_size`) rules out
+    oversized unsampled documents; otherwise sampled collections classify as
+    ``"uncertain"`` so live execution establishes the true outcome.
+
+    Returns:
+        ``(status, reason, max_persisted_bytes, max_intermediate_bytes)`` where ``status``
+        is one of ``"feasible"``, ``"infeasible"``, or ``"uncertain"``.
+    """
+    max_persisted_seen = 0
+    max_intermediate_seen = 0
+    live_docs: dict[str, list[tuple[dict[str, int], dict[str, int]]]] = {}
+    max_init_by_coll: dict[str, int] = {}
+    sampled_colls: set[str] = set()
+
     for cname, cdocs in docs_by_coll.items():
-        worst_map: dict[str, int] = {}
-        worst_sz = 5
+        all_pairs: list[tuple[dict[str, int], dict[str, int]]] = []
+        coll_max_sz = 0
         for d in cdocs:
             fmap = {str(k): _bson_field_entry_bytes(str(k), v) for k, v in d.items()}
             sz = 5 + sum(fmap.values())
-            if sz > max_doc_seen:
-                max_doc_seen = sz
-            if sz >= worst_sz:
-                worst_sz = sz
-                worst_map = fmap
-        coll_live_maps[str(cname)] = worst_map
+            if sz > coll_max_sz:
+                coll_max_sz = sz
+            if sz > max_persisted_seen:
+                max_persisted_seen = sz
+            if sz > max_intermediate_seen:
+                max_intermediate_seen = sz
+            if sz > max_bson_size:
+                return "infeasible", "exceeds_stored_doc_16mb", max_persisted_seen, max_intermediate_seen
+            all_pairs.append((dict(fmap), dict(fmap)))
+        max_init_by_coll[str(cname)] = coll_max_sz
+        if len(all_pairs) > 64:
+            # Sample subset for definite infeasibility checks only; never treat as feasibility proof
+            # unless a monotonic non-deleting addition envelope stays <= max_bson_size.
+            sampled_colls.add(str(cname))
+            by_shape: dict[frozenset[str], tuple[dict[str, int], dict[str, int]]] = {}
+            for pair in all_pairs:
+                ks = frozenset(pair[1].keys())
+                prev = by_shape.get(ks)
+                if prev is None or sum(pair[1].values()) > sum(prev[1].values()):
+                    by_shape[ks] = pair
+            top_docs = sorted(all_pairs, key=lambda p: sum(p[1].values()), reverse=True)[:16]
+            seen_ids = {id(p) for p in top_docs}
+            selected = list(top_docs) + [p for p in by_shape.values() if id(p) not in seen_ids]
+            live_docs[str(cname)] = selected
+        else:
+            live_docs[str(cname)] = all_pairs or [({}, {})]
 
-    if max_doc_seen >= MONGO_MAX_BSON_SIZE:
-        return True, max_doc_seen
+    occ_by_idx = {occ.original_index: occ for occ in plan.original_occurrences}
+    uncertain_reason: str | None = None
+    positive_growth_by_coll: dict[str, int] = {}
+    sampled_var_cast_colls: set[str] = set()
 
-    working_schema = initial_schema.copy()
-    for op in ordered_ops:
-        cname = op.collection
-        live_map = coll_live_maps.setdefault(cname, {})
-        if isinstance(op, AddAttrOp):
-            dt_target = op.data_type
-            dv = resolve_add_default(dt_target, op.default_value)
-            if op.attribute not in live_map:
-                live_map[op.attribute] = _bson_field_entry_bytes(op.attribute, dv)
-        elif isinstance(op, DeleteFeatureOp):
-            for attr in op.attributes:
-                live_map.pop(attr, None)
-        elif isinstance(op, RenameFeatureOp):
-            if op.source_attribute in live_map:
-                old_sz = live_map.pop(op.source_attribute)
-                delta_name = len(op.target_attribute.encode("utf-8")) - len(
-                    op.source_attribute.encode("utf-8")
+    for cg in plan.client_calls:
+        cname = cg.collection
+        doc_pairs = live_docs.setdefault(cname, [({}, {})])
+        coll_growth = positive_growth_by_coll.get(cname, 0)
+        for entry in cg.entries:
+            # Apply every logical SCO inside this single persisted entry before checking stored limits.
+            for orig_idx in entry.occurrence_indices:
+                op = occ_by_idx[orig_idx].to_execution_operation()
+                if isinstance(op, AddAttrOp):
+                    dv = resolve_add_default(op.data_type, op.default_value)
+                    sz = _bson_field_entry_bytes(op.attribute, dv)
+                    coll_growth += sz
+                    for min_m, max_m in doc_pairs:
+                        if op.attribute not in min_m:
+                            min_m[op.attribute] = sz
+                            max_m[op.attribute] = sz
+                elif isinstance(op, DeleteFeatureOp):
+                    for min_m, max_m in doc_pairs:
+                        for attr in op.attributes:
+                            min_m.pop(attr, None)
+                            max_m.pop(attr, None)
+                elif isinstance(op, RenameFeatureOp):
+                    delta_name = len(op.target_attribute.encode("utf-8")) - len(
+                        op.source_attribute.encode("utf-8")
+                    )
+                    if delta_name > 0:
+                        coll_growth += delta_name
+                    for min_m, max_m in doc_pairs:
+                        if op.source_attribute in min_m:
+                            old_min = min_m.pop(op.source_attribute)
+                            old_max = max_m.pop(op.source_attribute)
+                            min_m[op.target_attribute] = max(1, old_min + delta_name)
+                            max_m[op.target_attribute] = max(1, old_max + delta_name)
+                elif isinstance(op, CastAttrOp):
+                    grp = op.target_type.canonical_group
+                    for attr in op.attributes:
+                        key_len = len(attr.encode("utf-8"))
+                        if grp == "int32":
+                            coll_growth += 1 + key_len + 1 + 4
+                        elif grp in ("double", "int64"):
+                            coll_growth += 1 + key_len + 1 + 8
+                        elif grp == "bool":
+                            coll_growth += 1 + key_len + 1 + 1
+                        elif grp == "identifier":
+                            coll_growth += 1 + key_len + 1 + 12
+                        else:
+                            coll_growth += 1 + key_len + 1 + 64
+                            sampled_var_cast_colls.add(cname)
+                    for min_m, max_m in doc_pairs:
+                        for attr in op.attributes:
+                            if attr not in min_m:
+                                continue
+                            key_len = len(attr.encode("utf-8"))
+                            if grp == "int32":
+                                lo = hi = 1 + key_len + 1 + 4
+                            elif grp in ("double", "int64"):
+                                lo = hi = 1 + key_len + 1 + 8
+                            elif grp == "bool":
+                                lo = hi = 1 + key_len + 1 + 1
+                            elif grp == "identifier":
+                                lo = hi = 1 + key_len + 1 + 12
+                            elif grp == "string":
+                                # Stringified values vary in UTF-8 length unless already large/small.
+                                lo = min(min_m[attr], 1 + key_len + 1 + 5)
+                                hi = max(max_m[attr], 1 + key_len + 1 + 64)
+                            else:
+                                lo = min(min_m[attr], 1 + key_len + 1 + 1)
+                                hi = max(max_m[attr], 1 + key_len + 1 + 64)
+                            min_m[attr] = lo
+                            max_m[attr] = hi
+
+                for _, max_m in doc_pairs:
+                    inter_sz = 5 + sum(max_m.values())
+                    if inter_sz > max_intermediate_seen:
+                        max_intermediate_seen = inter_sz
+
+            # ACTUAL PERSISTENCE BOUNDARY: check persisted doc bytes at end of this entry.
+            for min_m, max_m in doc_pairs:
+                p_min = 5 + sum(min_m.values())
+                p_max = 5 + sum(max_m.values())
+                if p_max > max_persisted_seen:
+                    max_persisted_seen = p_max
+                if p_min > max_bson_size:
+                    return (
+                        "infeasible",
+                        "exceeds_stored_doc_16mb",
+                        max_persisted_seen,
+                        max_intermediate_seen,
+                    )
+                if p_max > max_bson_size and uncertain_reason is None:
+                    uncertain_reason = "persisted_doc_size_uncertain_near_16mb"
+        positive_growth_by_coll[cname] = coll_growth
+
+    if uncertain_reason is not None:
+        return "uncertain", uncertain_reason, max_persisted_seen, max_intermediate_seen
+
+    for sc in sampled_colls:
+        if sc in positive_growth_by_coll:
+            unsampled_upper = max_init_by_coll.get(sc, 0) + positive_growth_by_coll[sc]
+            if unsampled_upper > max_bson_size or (
+                sc in sampled_var_cast_colls and max_init_by_coll.get(sc, 0) + 65_536 > max_bson_size
+            ):
+                max_persisted_seen = max(max_persisted_seen, unsampled_upper)
+                max_intermediate_seen = max(max_intermediate_seen, unsampled_upper)
+                return (
+                    "uncertain",
+                    "sampled_collection_size_uncertain",
+                    max_persisted_seen,
+                    max_intermediate_seen,
                 )
-                live_map[op.target_attribute] = max(1, old_sz + delta_name)
-        elif isinstance(op, CastAttrOp):
-            for attr in op.attributes:
-                if attr in live_map:
-                    # Target scalar wire size bounded small (<=16B scalar or existing string).
-                    live_map[attr] = max(live_map[attr], 16)
-        validator.validate_and_apply(working_schema, op)
-        curr_sz = 5 + sum(live_map.values())
-        if curr_sz > max_doc_seen:
-            max_doc_seen = curr_sz
-        if curr_sz >= MONGO_MAX_BSON_SIZE:
-            return True, curr_sz
-    return False, max_doc_seen
+
+    if max_intermediate_seen >= pipeline_intermediate_warn_bytes:
+        return (
+            "uncertain",
+            "intermediate_pipeline_memory_uncertain",
+            max_persisted_seen,
+            max_intermediate_seen,
+        )
+    return "feasible", None, max_persisted_seen, max_intermediate_seen
+
+
+def _normalize_server_limits(server_limits: Mapping[str, Any] | None) -> dict[str, int]:
+    merged = dict(DEFAULT_LOCAL_SERVER_LIMITS)
+    if server_limits is not None:
+        for k in DEFAULT_LOCAL_SERVER_LIMITS:
+            if k in server_limits and server_limits[k] is not None:
+                merged[k] = int(server_limits[k])
+    return merged
 
 
 def _classify_feasibility(
@@ -1141,7 +1345,13 @@ def _classify_feasibility(
     logical_schema: LogicalSchema,
     operations: Sequence[SchemaChangeOperation],
     docs_by_coll: Mapping[str, Sequence[Mapping[str, Any]]],
+    *,
+    server_limits: Mapping[str, Any] | None = None,
 ) -> tuple[str, str, dict[str, Any]]:
+    limits = _normalize_server_limits(server_limits)
+    max_bson_size = limits["maxBsonObjectSize"]
+    stage_limit = limits["pipelineStageLimit"]
+
     max_single_doc_bytes = 0
     doc_encode_error: str | None = None
     for cname, cdocs in docs_by_coll.items():
@@ -1150,7 +1360,7 @@ def _classify_feasibility(
                 sz = len(bytes(BSON.encode(dict(d))))
             except InvalidDocument as exc:
                 doc_encode_error = f"Initial document in {cname!r} exceeds BSON encoding limits: {exc}"
-                max_single_doc_bytes = max(max_single_doc_bytes, MONGO_MAX_BSON_SIZE)
+                max_single_doc_bytes = max(max_single_doc_bytes, max_bson_size + 1)
                 break
             if sz > max_single_doc_bytes:
                 max_single_doc_bytes = sz
@@ -1162,16 +1372,19 @@ def _classify_feasibility(
             bytes(BSON.encode({"operations": [_encode_op_typed(op) for op in operations]}))
         )
     except InvalidDocument:
-        max_script_total_bytes = MONGO_MAX_BSON_SIZE
+        max_script_total_bytes = max_bson_size + 1
 
     extra_base: dict[str, Any] = {
         "matched_comparison_eligible": False,
         "feasible_configs": (),
         "infeasible_configs": {},
+        "uncertain_configs": {},
         "max_single_doc_bytes": max_single_doc_bytes,
         "max_script_total_bytes": max_script_total_bytes,
         "per_config_max_update_entry_bytes": {},
         "per_config_max_pipeline_stages": {},
+        "feasibility_policy_version": FEASIBILITY_POLICY_VERSION,
+        "recorded_server_limits": dict(limits),
     }
 
     if spec.boundary_mode == "empty_collection":
@@ -1211,15 +1424,16 @@ def _classify_feasibility(
                 extra_base,
             )
 
-    if doc_encode_error is not None or max_single_doc_bytes >= MONGO_MAX_BSON_SIZE:
+    if doc_encode_error is not None or max_single_doc_bytes > max_bson_size:
         extra_base["infeasible_configs"] = {c.value: "exceeds_stored_doc_16mb" for c in _ALL_SEVEN_CONFIGS}
         msg = doc_encode_error or (
-            f"Initial stored document size ({max_single_doc_bytes} bytes) meets/exceeds 16 MiB maxBsonObjectSize."
+            f"Initial stored document size ({max_single_doc_bytes} bytes) exceeds 16 MiB maxBsonObjectSize ({max_bson_size})."
         )
         return "exceeds_server_limit", msg, extra_base
 
     feasible_list: list[str] = []
     infeasible_map: dict[str, str] = {}
+    uncertain_map: dict[str, str] = {}
     per_cfg_bytes: dict[str, int] = {}
     per_cfg_stages: dict[str, int] = {}
 
@@ -1246,7 +1460,7 @@ def _classify_feasibility(
                     st_count = len(entry.update_spec)
                     if st_count > cfg_max_stages:
                         cfg_max_stages = st_count
-                    if st_count > MONGO_STAGE_LIMIT and cfg_fail_reason is None:
+                    if st_count > stage_limit and cfg_fail_reason is None:
                         cfg_fail_reason = "exceeds_1000_pipeline_stages"
 
                 entry_doc = {
@@ -1267,59 +1481,71 @@ def _classify_feasibility(
                                         "update": cg.collection,
                                         "updates": [entry_doc],
                                         "ordered": cg.ordered,
+                                        "$db": logical_schema.name,
                                     }
                                 )
                             )
                         )
                 except InvalidDocument:
-                    sz = MONGO_MAX_BSON_SIZE
+                    sz = max_bson_size + 1
                 if sz > cfg_max_bytes:
                     cfg_max_bytes = sz
-                if sz >= MONGO_MAX_BSON_SIZE and cfg_fail_reason is None:
+                if sz > max_bson_size and cfg_fail_reason is None:
                     cfg_fail_reason = "exceeds_single_update_spec_16mb"
 
         per_cfg_stages[mcfg.value] = cfg_max_stages
         per_cfg_bytes[mcfg.value] = cfg_max_bytes
 
-        if cfg_fail_reason is None:
-            doc_exceeds, _ = _doc_peak_exceeds_limit(
-                logical_schema,
-                docs_by_coll,
-                plan.scheduled_operations,
-            )
-            if doc_exceeds:
-                cfg_fail_reason = "exceeds_stored_doc_16mb"
-
-        if cfg_fail_reason is None:
-            feasible_list.append(mcfg.value)
-        else:
+        if cfg_fail_reason is not None:
             infeasible_map[mcfg.value] = cfg_fail_reason
+            continue
+
+        b_status, b_reason, _, _ = _evaluate_plan_persistence_boundaries(
+            docs_by_coll,
+            plan,
+            max_bson_size=max_bson_size,
+        )
+        if b_status == "infeasible":
+            infeasible_map[mcfg.value] = str(b_reason or "exceeds_stored_doc_16mb")
+        elif b_status == "uncertain":
+            uncertain_map[mcfg.value] = str(b_reason or "uncertain_requires_execution")
+        else:
+            feasible_list.append(mcfg.value)
 
     extra = {
         "matched_comparison_eligible": len(feasible_list) == len(_ALL_SEVEN_CONFIGS),
         "feasible_configs": tuple(feasible_list),
         "infeasible_configs": infeasible_map,
+        "uncertain_configs": uncertain_map,
         "max_single_doc_bytes": max_single_doc_bytes,
         "max_script_total_bytes": max_script_total_bytes,
         "per_config_max_update_entry_bytes": per_cfg_bytes,
         "per_config_max_pipeline_stages": per_cfg_stages,
+        "feasibility_policy_version": FEASIBILITY_POLICY_VERSION,
+        "recorded_server_limits": dict(limits),
     }
 
     if len(feasible_list) == len(_ALL_SEVEN_CONFIGS):
         return (
             "feasible",
-            "Valid top-level 4-SCO workload within documented MongoDB limits across all 7 configs.",
+            "Valid top-level 4-SCO workload within documented MongoDB persistence limits across all 7 configs.",
             extra,
         )
-    if len(feasible_list) == 0:
+    if len(feasible_list) + len(uncertain_map) == 0:
         return (
             "exceeds_server_limit",
             f"All 7 configurations exceed server limits: {infeasible_map}",
             extra,
         )
+    if not infeasible_map and uncertain_map:
+        return (
+            "uncertain_requires_execution",
+            f"Static bounds uncertain; requires live execution: feasible={feasible_list}, uncertain={uncertain_map}.",
+            extra,
+        )
     return (
         "partial_config_feasible",
-        f"Configuration-specific feasibility: executable={feasible_list}, exceeded={infeasible_map}.",
+        f"Configuration-specific feasibility: executable={feasible_list}, uncertain={uncertain_map}, exceeded={infeasible_map}.",
         extra,
     )
 
@@ -1333,15 +1559,21 @@ def _compute_workload_actual_metrics(
     avg_fields: float | None = None,
     miss_prop: float | None = None,
     null_prop: float | None = None,
+    server_limits: Mapping[str, Any] | None = None,
 ) -> WorkloadActualMetrics:
     target_colls = [c for c in docs_by_coll.keys() if c != "untouched_keep"]
     feasibility_status, feasibility_notes, feas_extra = _classify_feasibility(
-        spec, logical_schema, operations, docs_by_coll
+        spec,
+        logical_schema,
+        operations,
+        docs_by_coll,
+        server_limits=server_limits,
     )
 
     if feasibility_status in (
         "feasible",
         "partial_config_feasible",
+        "uncertain_requires_execution",
         "empty_collection_preflight",
         "expected_runtime_failure",
     ):
@@ -1436,18 +1668,66 @@ def _compute_workload_actual_metrics(
         actual_dependency_density=glob_dens,
         intra_collection_dependency_denominator=intra_denom,
         intra_collection_dependency_density=intra_dens,
-        dependency_density_definition="full_direct_conflict_dag_2e_over_n_n_minus_1",
+        dependency_density_definition=CANONICAL_DEPENDENCY_DENSITY_DEFINITION,
         independent_oracle_supported=indep_supported,
         feasibility_status=feasibility_status,
         feasibility_notes=feasibility_notes,
         matched_comparison_eligible=bool(feas_extra["matched_comparison_eligible"]),
         feasible_configs=tuple(feas_extra["feasible_configs"]),
         infeasible_configs=dict(feas_extra["infeasible_configs"]),
+        uncertain_configs=dict(feas_extra["uncertain_configs"]),
         max_single_doc_bytes=int(feas_extra["max_single_doc_bytes"]),
         max_script_total_bytes=int(feas_extra["max_script_total_bytes"]),
         per_config_max_update_entry_bytes=dict(feas_extra["per_config_max_update_entry_bytes"]),
         per_config_max_pipeline_stages=dict(feas_extra["per_config_max_pipeline_stages"]),
+        feasibility_policy_version=str(feas_extra["feasibility_policy_version"]),
+        recorded_server_limits=dict(feas_extra["recorded_server_limits"]),
     )
+
+
+def recompute_workload_feasibility_for_environment(
+    workload: GeneratedWorkload,
+    *,
+    server_limits: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Recompute feasibility cleanly for current environment limits without mutating historical bundle metadata."""
+    recorded = workload.actual_metrics
+    re_status, re_notes, re_extra = _classify_feasibility(
+        workload.spec,
+        workload.copy_logical_schema(),
+        workload.operations,
+        workload.copy_initial_docs_by_coll(),
+        server_limits=server_limits,
+    )
+    return {
+        "historical_recorded_feasibility": {
+            "feasibility_status": recorded.feasibility_status,
+            "feasibility_notes": recorded.feasibility_notes,
+            "matched_comparison_eligible": recorded.matched_comparison_eligible,
+            "feasible_configs": list(recorded.feasible_configs),
+            "infeasible_configs": dict(recorded.infeasible_configs),
+            "uncertain_configs": dict(recorded.uncertain_configs),
+            "recorded_server_limits": dict(recorded.recorded_server_limits),
+            "feasibility_policy_version": recorded.feasibility_policy_version,
+        },
+        "current_environment_feasibility": {
+            "feasibility_status": re_status,
+            "feasibility_notes": re_notes,
+            "matched_comparison_eligible": bool(re_extra["matched_comparison_eligible"]),
+            "feasible_configs": list(re_extra["feasible_configs"]),
+            "infeasible_configs": dict(re_extra["infeasible_configs"]),
+            "uncertain_configs": dict(re_extra["uncertain_configs"]),
+            "recorded_server_limits": dict(re_extra["recorded_server_limits"]),
+            "feasibility_policy_version": str(re_extra["feasibility_policy_version"]),
+        },
+        "environment_matches_historical": (
+            recorded.feasibility_status == re_status
+            and recorded.feasible_configs == tuple(re_extra["feasible_configs"])
+            and recorded.infeasible_configs == dict(re_extra["infeasible_configs"])
+            and recorded.uncertain_configs == dict(re_extra["uncertain_configs"])
+            and recorded.recorded_server_limits == dict(re_extra["recorded_server_limits"])
+        ),
+    }
 
 
 def generate_benchmark_workload(spec: WorkloadSpec) -> GeneratedWorkload:
@@ -1526,10 +1806,96 @@ def save_workload_bson_bundle(workload: GeneratedWorkload, directory: Path | str
     return bson_path, manifest_path
 
 
-def load_workload_bson_bundle(bson_path: Path | str) -> GeneratedWorkload:
-    """Load and verify a persisted `.bson` workload artifact with exact raw BSON type fidelity."""
+_BUNDLE_TOP_KEYS = frozenset(
+    {
+        "spec",
+        "database_name",
+        "schema_pairs",
+        "operations",
+        "initial_docs_by_coll",
+        "actual_metrics",
+        "fingerprints",
+    }
+)
+_BUNDLE_MANIFEST_KEYS = frozenset(
+    {
+        "spec",
+        "database_name",
+        "actual_metrics",
+        "fingerprints",
+        "bson_artifact",
+    }
+)
+_BUNDLE_FINGERPRINT_KEYS = frozenset(
+    {
+        "script_fingerprint",
+        "dataset_fingerprint",
+        "workload_fingerprint",
+    }
+)
+
+
+def _is_exact_int(value: Any) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _is_finite_number(value: Any) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(float(value))
+
+
+def load_workload_bson_bundle(
+    bson_path: Path | str,
+    *,
+    server_limits: Mapping[str, Any] | None = None,
+    allow_environment_drift: bool = False,
+) -> GeneratedWorkload:
+    """Load and rigorously verify a persisted ``.bson`` workload artifact with full metadata integrity."""
     raw = decode_raw_bson_document(Path(bson_path).read_bytes())
-    raw_spec = dict(raw["spec"])
+    if not isinstance(raw, Mapping) or set(raw.keys()) != _BUNDLE_TOP_KEYS:
+        raise ValueError(
+            "Workload BSON bundle has invalid top-level keys: "
+            f"expected={sorted(_BUNDLE_TOP_KEYS)}, got={sorted(raw.keys()) if isinstance(raw, Mapping) else type(raw).__name__}"
+        )
+
+    raw_spec = raw["spec"]
+    expected_spec_keys = frozenset(f.name for f in fields(WorkloadSpec))
+    if not isinstance(raw_spec, Mapping) or set(raw_spec.keys()) != expected_spec_keys:
+        raise ValueError(
+            "Workload BSON bundle spec keys mismatch: "
+            f"expected={sorted(expected_spec_keys)}, got={sorted(raw_spec.keys()) if isinstance(raw_spec, Mapping) else type(raw_spec).__name__}"
+        )
+
+    spec_int_keys = (
+        "dataset_seed",
+        "workload_seed",
+        "requested_doc_count",
+        "requested_collection_count",
+        "requested_sco_count",
+        "requested_multi_attr_width",
+        "requested_initial_field_count",
+        "requested_extra_payload_fields",
+        "requested_payload_string_bytes",
+    )
+    for k in spec_int_keys:
+        if not _is_exact_int(raw_spec[k]):
+            raise ValueError(f"Workload bundle spec field {k!r} must be an exact int, got {raw_spec[k]!r}.")
+    for k in ("workload_id", "family", "doc_count_mode", "database_name", "description"):
+        if not isinstance(raw_spec[k], str):
+            raise ValueError(f"Workload bundle spec field {k!r} must be str, got {raw_spec[k]!r}.")
+    if raw_spec["boundary_mode"] is not None and not isinstance(raw_spec["boundary_mode"], str):
+        raise ValueError(f"Workload bundle spec field 'boundary_mode' must be str or None.")
+    if not isinstance(raw_spec["include_untouched_collection"], bool):
+        raise ValueError("Workload bundle spec field 'include_untouched_collection' must be bool.")
+    for k in ("missing_field_proportion", "null_field_proportion"):
+        if not _is_finite_number(raw_spec[k]):
+            raise ValueError(f"Workload bundle spec field {k!r} must be finite float.")
+    if raw_spec["requested_dependency_density"] is not None and not _is_finite_number(
+        raw_spec["requested_dependency_density"]
+    ):
+        raise ValueError("Workload bundle spec field 'requested_dependency_density' must be finite float or None.")
+    if not isinstance(raw_spec["requested_op_mix"], Mapping):
+        raise ValueError("Workload bundle spec field 'requested_op_mix' must be a mapping.")
+
     spec = WorkloadSpec.create(
         workload_id=str(raw_spec["workload_id"]),
         family=str(raw_spec["family"]),
@@ -1539,8 +1905,12 @@ def load_workload_bson_bundle(bson_path: Path | str) -> GeneratedWorkload:
         requested_doc_count=int(raw_spec["requested_doc_count"]),
         requested_collection_count=int(raw_spec["requested_collection_count"]),
         requested_sco_count=int(raw_spec["requested_sco_count"]),
-        requested_op_mix=dict(raw_spec["requested_op_mix"]),
-        requested_dependency_density=raw_spec.get("requested_dependency_density"),
+        requested_op_mix={str(k): float(v) for k, v in raw_spec["requested_op_mix"].items()},
+        requested_dependency_density=(
+            float(raw_spec["requested_dependency_density"])
+            if raw_spec["requested_dependency_density"] is not None
+            else None
+        ),
         requested_multi_attr_width=int(raw_spec["requested_multi_attr_width"]),
         requested_initial_field_count=int(raw_spec["requested_initial_field_count"]),
         requested_extra_payload_fields=int(raw_spec["requested_extra_payload_fields"]),
@@ -1549,75 +1919,224 @@ def load_workload_bson_bundle(bson_path: Path | str) -> GeneratedWorkload:
         null_field_proportion=float(raw_spec["null_field_proportion"]),
         include_untouched_collection=bool(raw_spec["include_untouched_collection"]),
         database_name=str(raw_spec["database_name"]),
-        boundary_mode=raw_spec.get("boundary_mode"),
-        description=str(raw_spec.get("description", "")),
+        boundary_mode=raw_spec["boundary_mode"],
+        description=str(raw_spec["description"]),
     )
+    if not _strict_json_equal(dict(raw_spec), spec.to_dict()):
+        raise ValueError(
+            "Workload bundle spec values differ from canonical normalized WorkloadSpec representation."
+        )
 
-    database_name = str(raw["database_name"])
-    if database_name != spec.database_name:
+    database_name = raw["database_name"]
+    if not isinstance(database_name, str) or database_name != spec.database_name:
         raise ValueError(
             f"Bundle database_name {database_name!r} disagrees with spec.database_name {spec.database_name!r}."
         )
 
+    if not isinstance(raw["schema_pairs"], (list, tuple)):
+        raise ValueError("Workload bundle 'schema_pairs' must be a sequence.")
     schema_dict: dict[str, dict[str, DataType | None]] = {}
-    for cname, fields in raw["schema_pairs"]:
-        schema_dict[str(cname)] = {
-            str(fname): (DataType(str(dtype)) if dtype is not None else None)
-            for fname, dtype in fields
-        }
+    for pair in raw["schema_pairs"]:
+        if not isinstance(pair, (list, tuple)) or len(pair) != 2:
+            raise ValueError(f"Malformed schema_pairs entry: {pair!r}")
+        cname, field_entries = pair
+        if not isinstance(cname, str) or not isinstance(field_entries, (list, tuple)):
+            raise ValueError(f"Malformed schema_pairs collection entry: {pair!r}")
+        fdict: dict[str, DataType | None] = {}
+        for fitem in field_entries:
+            if not isinstance(fitem, (list, tuple)) or len(fitem) != 2:
+                raise ValueError(f"Malformed schema_pairs field entry: {fitem!r}")
+            fname, dtype = fitem
+            if not isinstance(fname, str) or (dtype is not None and not isinstance(dtype, str)):
+                raise ValueError(f"Malformed field definition in schema_pairs: {fitem!r}")
+            fdict[fname] = DataType(dtype) if dtype is not None else None
+        schema_dict[cname] = fdict
     logical_schema = LogicalSchema.from_dict(database_name, schema_dict)
-    operations = [_decode_op_typed(item) for item in raw["operations"]]
-    initial_docs = {
-        str(c): [dict(d) for d in docs] for c, docs in raw["initial_docs_by_coll"].items()
-    }
 
-    raw_act = dict(raw["actual_metrics"])
-    if "feasible_configs" in raw_act and not isinstance(raw_act["feasible_configs"], tuple):
-        raw_act["feasible_configs"] = tuple(str(x) for x in raw_act["feasible_configs"])
-    stored_metrics = WorkloadActualMetrics(**raw_act)
-    recomputed_metrics = _compute_workload_actual_metrics(
+    if not isinstance(raw["operations"], (list, tuple)):
+        raise ValueError("Workload bundle 'operations' must be a sequence.")
+    operations = [_decode_op_typed(item) for item in raw["operations"]]
+
+    if not isinstance(raw["initial_docs_by_coll"], Mapping):
+        raise ValueError("Workload bundle 'initial_docs_by_coll' must be a mapping.")
+    initial_docs: dict[str, list[dict[str, Any]]] = {}
+    for c, docs in raw["initial_docs_by_coll"].items():
+        if not isinstance(c, str) or not isinstance(docs, (list, tuple)):
+            raise ValueError(f"Malformed initial_docs_by_coll entry for {c!r}.")
+        initial_docs[c] = [dict(d) for d in docs]
+    if set(initial_docs.keys()) != set(logical_schema.collections.keys()):
+        raise ValueError(
+            "Workload bundle initial_docs_by_coll keys disagree with logical_schema collections: "
+            f"docs={sorted(initial_docs.keys())} vs schema={sorted(logical_schema.collections.keys())}"
+        )
+
+    raw_act = raw["actual_metrics"]
+    expected_metrics_keys = frozenset(f.name for f in fields(WorkloadActualMetrics))
+    if not isinstance(raw_act, Mapping) or set(raw_act.keys()) != expected_metrics_keys:
+        raise ValueError(
+            "Workload bundle actual_metrics keys mismatch: "
+            f"expected={sorted(expected_metrics_keys)}, got={sorted(raw_act.keys()) if isinstance(raw_act, Mapping) else type(raw_act).__name__}"
+        )
+
+    # Canonical definition and policy labels MUST match exact research specification.
+    if raw_act["dependency_density_definition"] != CANONICAL_DEPENDENCY_DENSITY_DEFINITION:
+        raise ValueError(
+            "Workload bundle dependency_density_definition mismatch: "
+            f"stored={raw_act['dependency_density_definition']!r} != canonical={CANONICAL_DEPENDENCY_DENSITY_DEFINITION!r}"
+        )
+    if raw_act["feasibility_policy_version"] != FEASIBILITY_POLICY_VERSION:
+        raise ValueError(
+            "Workload bundle feasibility_policy_version mismatch: "
+            f"stored={raw_act['feasibility_policy_version']!r} != canonical={FEASIBILITY_POLICY_VERSION!r}"
+        )
+
+    raw_limits = raw_act["recorded_server_limits"]
+    expected_limit_keys = frozenset(DEFAULT_LOCAL_SERVER_LIMITS.keys())
+    if not isinstance(raw_limits, Mapping) or set(raw_limits.keys()) != expected_limit_keys:
+        raise ValueError(
+            "Workload bundle recorded_server_limits keys mismatch: "
+            f"expected={sorted(expected_limit_keys)}, got={sorted(raw_limits.keys()) if isinstance(raw_limits, Mapping) else type(raw_limits).__name__}"
+        )
+    norm_recorded_limits: dict[str, int] = {}
+    for lk, lv in raw_limits.items():
+        if not _is_exact_int(lv) or int(lv) <= 0:
+            raise ValueError(f"Workload bundle recorded_server_limits[{lk!r}] must be positive int, got {lv!r}.")
+        norm_recorded_limits[str(lk)] = int(lv)
+
+    act_int_fields = (
+        "actual_collection_count",
+        "actual_target_collection_count",
+        "actual_doc_count_total",
+        "actual_sco_count",
+        "actual_multi_attr_op_count",
+        "actual_max_multi_attr_width",
+        "actual_dag_node_count",
+        "actual_dag_edge_count",
+        "actual_dependency_denominator",
+        "intra_collection_dependency_denominator",
+        "max_single_doc_bytes",
+        "max_script_total_bytes",
+    )
+    for k in act_int_fields:
+        if not _is_exact_int(raw_act[k]):
+            raise ValueError(f"Workload bundle actual_metrics[{k!r}] must be an exact int.")
+    for k in ("independent_oracle_supported", "matched_comparison_eligible"):
+        if not isinstance(raw_act[k], bool):
+            raise ValueError(f"Workload bundle actual_metrics[{k!r}] must be a bool.")
+    for k in (
+        "actual_avg_doc_field_count",
+        "actual_missing_proportion",
+        "actual_null_proportion",
+        "actual_dependency_density",
+        "intra_collection_dependency_density",
+    ):
+        if not _is_finite_number(raw_act[k]):
+            raise ValueError(f"Workload bundle actual_metrics[{k!r}] must be a finite number.")
+    for k in ("feasibility_status", "feasibility_notes"):
+        if not isinstance(raw_act[k], str):
+            raise ValueError(f"Workload bundle actual_metrics[{k!r}] must be str.")
+
+    def _int_dict(mapping_val: Any, name: str) -> dict[str, int]:
+        if not isinstance(mapping_val, Mapping):
+            raise ValueError(f"Workload bundle actual_metrics[{name!r}] must be a mapping.")
+        out: dict[str, int] = {}
+        for mk, mv in mapping_val.items():
+            if not isinstance(mk, str) or not _is_exact_int(mv):
+                raise ValueError(f"Workload bundle actual_metrics[{name!r}][{mk!r}] must map str -> exact int.")
+            out[str(mk)] = int(mv)
+        return out
+
+    def _str_dict(mapping_val: Any, name: str) -> dict[str, str]:
+        if not isinstance(mapping_val, Mapping):
+            raise ValueError(f"Workload bundle actual_metrics[{name!r}] must be a mapping.")
+        out: dict[str, str] = {}
+        for mk, mv in mapping_val.items():
+            if not isinstance(mk, str) or not isinstance(mv, str):
+                raise ValueError(f"Workload bundle actual_metrics[{name!r}][{mk!r}] must map str -> str.")
+            out[str(mk)] = str(mv)
+        return out
+
+    raw_fcfg = raw_act["feasible_configs"]
+    if not isinstance(raw_fcfg, (list, tuple)) or not all(isinstance(x, str) for x in raw_fcfg):
+        raise ValueError("Workload bundle actual_metrics['feasible_configs'] must be a list/tuple of strings.")
+
+    stored_metrics = WorkloadActualMetrics(
+        actual_collection_count=int(raw_act["actual_collection_count"]),
+        actual_target_collection_count=int(raw_act["actual_target_collection_count"]),
+        actual_doc_count_total=int(raw_act["actual_doc_count_total"]),
+        actual_doc_counts_by_coll=_int_dict(raw_act["actual_doc_counts_by_coll"], "actual_doc_counts_by_coll"),
+        actual_sco_count=int(raw_act["actual_sco_count"]),
+        actual_op_family_counts=_int_dict(raw_act["actual_op_family_counts"], "actual_op_family_counts"),
+        actual_multi_attr_op_count=int(raw_act["actual_multi_attr_op_count"]),
+        actual_max_multi_attr_width=int(raw_act["actual_max_multi_attr_width"]),
+        actual_initial_field_counts=_int_dict(raw_act["actual_initial_field_counts"], "actual_initial_field_counts"),
+        actual_avg_doc_field_count=float(raw_act["actual_avg_doc_field_count"]),
+        actual_missing_proportion=float(raw_act["actual_missing_proportion"]),
+        actual_null_proportion=float(raw_act["actual_null_proportion"]),
+        actual_dag_node_count=int(raw_act["actual_dag_node_count"]),
+        actual_dag_edge_count=int(raw_act["actual_dag_edge_count"]),
+        actual_dependency_denominator=int(raw_act["actual_dependency_denominator"]),
+        actual_dependency_density=float(raw_act["actual_dependency_density"]),
+        intra_collection_dependency_denominator=int(raw_act["intra_collection_dependency_denominator"]),
+        intra_collection_dependency_density=float(raw_act["intra_collection_dependency_density"]),
+        dependency_density_definition=str(raw_act["dependency_density_definition"]),
+        independent_oracle_supported=bool(raw_act["independent_oracle_supported"]),
+        feasibility_status=str(raw_act["feasibility_status"]),
+        feasibility_notes=str(raw_act["feasibility_notes"]),
+        matched_comparison_eligible=bool(raw_act["matched_comparison_eligible"]),
+        feasible_configs=tuple(str(x) for x in raw_fcfg),
+        infeasible_configs=_str_dict(raw_act["infeasible_configs"], "infeasible_configs"),
+        uncertain_configs=_str_dict(raw_act["uncertain_configs"], "uncertain_configs"),
+        max_single_doc_bytes=int(raw_act["max_single_doc_bytes"]),
+        max_script_total_bytes=int(raw_act["max_script_total_bytes"]),
+        per_config_max_update_entry_bytes=_int_dict(
+            raw_act["per_config_max_update_entry_bytes"], "per_config_max_update_entry_bytes"
+        ),
+        per_config_max_pipeline_stages=_int_dict(
+            raw_act["per_config_max_pipeline_stages"], "per_config_max_pipeline_stages"
+        ),
+        feasibility_policy_version=str(raw_act["feasibility_policy_version"]),
+        recorded_server_limits=norm_recorded_limits,
+    )
+
+    historical_recomputed = _compute_workload_actual_metrics(
         spec,
         logical_schema,
         operations,
         initial_docs,
+        server_limits=norm_recorded_limits,
     )
-    _check_fields = (
-        "actual_collection_count",
-        "actual_target_collection_count",
-        "actual_doc_count_total",
-        "actual_doc_counts_by_coll",
-        "actual_sco_count",
-        "actual_op_family_counts",
-        "actual_multi_attr_op_count",
-        "actual_max_multi_attr_width",
-        "actual_initial_field_counts",
-        "actual_avg_doc_field_count",
-        "actual_missing_proportion",
-        "actual_null_proportion",
-        "actual_dag_node_count",
-        "actual_dag_edge_count",
-        "actual_dependency_denominator",
-        "actual_dependency_density",
-        "intra_collection_dependency_denominator",
-        "intra_collection_dependency_density",
-        "independent_oracle_supported",
-        "feasibility_status",
-        "matched_comparison_eligible",
-        "feasible_configs",
-        "infeasible_configs",
-        "max_single_doc_bytes",
-        "max_script_total_bytes",
-        "per_config_max_update_entry_bytes",
-        "per_config_max_pipeline_stages",
-    )
-    for fld in _check_fields:
-        if getattr(stored_metrics, fld) != getattr(recomputed_metrics, fld):
+    for fld in (f.name for f in fields(WorkloadActualMetrics)):
+        if getattr(stored_metrics, fld) != getattr(historical_recomputed, fld):
             raise ValueError(
                 f"Workload bundle actual_metrics integrity check failed on {fld!r}: "
-                f"stored={getattr(stored_metrics, fld)!r} != recomputed={getattr(recomputed_metrics, fld)!r}"
+                f"stored={getattr(stored_metrics, fld)!r} != recomputed={getattr(historical_recomputed, fld)!r}"
             )
 
-    fps = dict(raw["fingerprints"])
+    current_limits = _normalize_server_limits(server_limits)
+    if not allow_environment_drift and current_limits != norm_recorded_limits:
+        current_recomputed = _compute_workload_actual_metrics(
+            spec,
+            logical_schema,
+            operations,
+            initial_docs,
+            server_limits=current_limits,
+        )
+        raise ValueError(
+            "Workload bundle recorded_server_limits differ from current environment limits "
+            f"(recorded={norm_recorded_limits}, current={current_limits}, "
+            f"current_feasibility={current_recomputed.feasibility_status!r}); "
+            "pass allow_environment_drift=True to inspect historical bundles."
+        )
+
+    fps = raw["fingerprints"]
+    if (
+        not isinstance(fps, Mapping)
+        or set(fps.keys()) != _BUNDLE_FINGERPRINT_KEYS
+        or not all(isinstance(fps[k], str) and fps[k] for k in _BUNDLE_FINGERPRINT_KEYS)
+    ):
+        raise ValueError("Workload bundle 'fingerprints' must map the 3 canonical SHA256 hex strings.")
+
     return GeneratedWorkload(
         spec=spec,
         database_name=database_name,
@@ -1629,6 +2148,72 @@ def load_workload_bson_bundle(bson_path: Path | str) -> GeneratedWorkload:
         dataset_fingerprint=str(fps["dataset_fingerprint"]),
         workload_fingerprint=str(fps["workload_fingerprint"]),
     )
+
+
+def _strict_json_equal(left: Any, right: Any) -> bool:
+    """Recursively compare JSON/dict/list structures with exact scalar type preservation (bool != int)."""
+    if isinstance(left, bool) or isinstance(right, bool):
+        return type(left) is bool and type(right) is bool and left is right
+    if isinstance(left, int) and isinstance(right, int):
+        return left == right
+    if isinstance(left, float) and isinstance(right, float):
+        if math.isnan(left) or math.isnan(right):
+            return False
+        return left == right and math.copysign(1.0, left) == math.copysign(1.0, right)
+    if type(left) is not type(right):
+        return False
+    if isinstance(left, Mapping):
+        if set(left.keys()) != set(right.keys()):
+            return False
+        return all(_strict_json_equal(left[k], right[k]) for k in left.keys())
+    if isinstance(left, list):
+        if len(left) != len(right):
+            return False
+        return all(_strict_json_equal(a, b) for a, b in zip(left, right))
+    return left == right
+
+
+def verify_workload_bundle_consistency(
+    bson_path: Path | str,
+    manifest_path: Path | str | None = None,
+    *,
+    server_limits: Mapping[str, Any] | None = None,
+    allow_environment_drift: bool = False,
+) -> GeneratedWorkload:
+    """Verify full consistency between a ``.bson`` workload artifact and its ``.manifest.json``."""
+    bp = Path(bson_path)
+    mp = Path(manifest_path) if manifest_path is not None else bp.with_suffix(".manifest.json")
+    workload = load_workload_bson_bundle(
+        bp,
+        server_limits=server_limits,
+        allow_environment_drift=allow_environment_drift,
+    )
+    manifest = json.loads(mp.read_text(encoding="utf-8"))
+    if not isinstance(manifest, Mapping) or set(manifest.keys()) != _BUNDLE_MANIFEST_KEYS:
+        raise ValueError(
+            f"Workload manifest {mp} has invalid keys: "
+            f"expected={sorted(_BUNDLE_MANIFEST_KEYS)}, got={sorted(manifest.keys()) if isinstance(manifest, Mapping) else type(manifest).__name__}"
+        )
+    if not _strict_json_equal(manifest["bson_artifact"], bp.name):
+        raise ValueError(
+            f"Workload manifest bson_artifact {manifest['bson_artifact']!r} != {bp.name!r}."
+        )
+    if not _strict_json_equal(manifest["database_name"], workload.database_name):
+        raise ValueError(
+            f"Workload manifest database_name {manifest['database_name']!r} != {workload.database_name!r}."
+        )
+    if not _strict_json_equal(manifest["spec"], workload.spec.to_dict()):
+        raise ValueError("Workload manifest 'spec' disagrees (value or type) with verified .bson bundle spec.")
+    if not _strict_json_equal(manifest["actual_metrics"], workload.actual_metrics.to_dict()):
+        raise ValueError("Workload manifest 'actual_metrics' disagrees (value or type) with verified .bson bundle metrics.")
+    expected_fps = {
+        "script_fingerprint": workload.script_fingerprint,
+        "dataset_fingerprint": workload.dataset_fingerprint,
+        "workload_fingerprint": workload.workload_fingerprint,
+    }
+    if not _strict_json_equal(manifest["fingerprints"], expected_fps):
+        raise ValueError("Workload manifest 'fingerprints' disagrees (value or type) with verified .bson bundle fingerprints.")
+    return workload
 
 
 def build_k1_control_spec(

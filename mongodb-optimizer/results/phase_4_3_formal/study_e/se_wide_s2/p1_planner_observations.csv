@@ -1,0 +1,10 @@
+experiment_id,observation_id,workload_id,workload_family,workload_fingerprint,is_warmup,repetition_index,actual_sco_count,actual_dag_edge_count,actual_dependency_density,explicit_dag_planning_time_ms,explicit_dag_node_count,explicit_dag_edge_count,prefix_ready_planning_time_ms,prefix_ready_dag_node_count,prefix_ready_dag_edge_count,representations_equivalent,equivalence_mismatch_summary,executed_representation
+p43_se_wide_s2,SE_WIDE_S2_w0_p1,SE_WIDE_S2,workload_c_mixed,a960c631e69b2915c6e06540599e37ae59508dedad7302976a4ce434a1b4eba6,True,0,25,11,0.036667,70.2252,25,11,62.3468,0,0,True,,prefix_ready
+p43_se_wide_s2,SE_WIDE_S2_w1_p1,SE_WIDE_S2,workload_c_mixed,a960c631e69b2915c6e06540599e37ae59508dedad7302976a4ce434a1b4eba6,True,1,25,11,0.036667,76.3926,25,11,53.4797,0,0,True,,prefix_ready
+p43_se_wide_s2,SE_WIDE_S2_m0_p1,SE_WIDE_S2,workload_c_mixed,a960c631e69b2915c6e06540599e37ae59508dedad7302976a4ce434a1b4eba6,False,0,25,11,0.036667,78.1172,25,11,58.4819,0,0,True,,prefix_ready
+p43_se_wide_s2,SE_WIDE_S2_m1_p1,SE_WIDE_S2,workload_c_mixed,a960c631e69b2915c6e06540599e37ae59508dedad7302976a4ce434a1b4eba6,False,1,25,11,0.036667,65.4908,25,11,50.8697,0,0,True,,prefix_ready
+p43_se_wide_s2,SE_WIDE_S2_m2_p1,SE_WIDE_S2,workload_c_mixed,a960c631e69b2915c6e06540599e37ae59508dedad7302976a4ce434a1b4eba6,False,2,25,11,0.036667,62.1048,25,11,55.1822,0,0,True,,prefix_ready
+p43_se_wide_s2,SE_WIDE_S2_m3_p1,SE_WIDE_S2,workload_c_mixed,a960c631e69b2915c6e06540599e37ae59508dedad7302976a4ce434a1b4eba6,False,3,25,11,0.036667,66.7905,25,11,69.0209,0,0,True,,prefix_ready
+p43_se_wide_s2,SE_WIDE_S2_m4_p1,SE_WIDE_S2,workload_c_mixed,a960c631e69b2915c6e06540599e37ae59508dedad7302976a4ce434a1b4eba6,False,4,25,11,0.036667,67.2875,25,11,66.7049,0,0,True,,prefix_ready
+p43_se_wide_s2,SE_WIDE_S2_m5_p1,SE_WIDE_S2,workload_c_mixed,a960c631e69b2915c6e06540599e37ae59508dedad7302976a4ce434a1b4eba6,False,5,25,11,0.036667,75.4641,25,11,69.8488,0,0,True,,prefix_ready
+p43_se_wide_s2,SE_WIDE_S2_m6_p1,SE_WIDE_S2,workload_c_mixed,a960c631e69b2915c6e06540599e37ae59508dedad7302976a4ce434a1b4eba6,False,6,25,11,0.036667,65.496,25,11,55.1601,0,0,True,,prefix_ready

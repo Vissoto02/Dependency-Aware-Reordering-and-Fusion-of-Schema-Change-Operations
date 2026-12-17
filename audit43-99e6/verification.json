@@ -1,0 +1,83 @@
+{
+  "counts": {
+    "explain_reports": 287,
+    "warmup_observations": 574,
+    "measured_observations": 2009,
+    "p1_measured_comparisons": 287,
+    "total_raw_observations": 2583,
+    "p1_comparisons_total": 369,
+    "measured_correctness_verified": 2009,
+    "measured_matched_eligible": 2009,
+    "fallbacks": 0,
+    "unexpected_failures": 0,
+    "completed_workloads": 41,
+    "p1_equivalences_verified": 369
+  },
+  "verification_methods": {
+    "independent_and_b1_complete": 2009
+  },
+  "environment": [
+    [
+      "3.13.2",
+      "4.20.2",
+      "8.0.38",
+      "Windows 11 (10.0.26300)"
+    ]
+  ],
+  "slots": 53,
+  "verified_bundles": 41,
+  "frozen_hashes": {
+    "src/__init__.py": "387f4c68f9bee1e43352ca7bfb66dfcc58c6dec0f74bfb6f451f72ec82470651",
+    "src/bson_equivalence.py": "b2887ec73985994b6b7126fe56e5ef9edb14afdef4491b2faa62328ce20e8253",
+    "src/dependency.py": "7d9b927e608554e3f32878df12e2fb38f146a76662445a6fa3b59fe57e249bcc",
+    "src/execution_plans.py": "0bae14730dc2a2e1b2bff35b93e4708b0cb487c26b1294d993f74dc8077b15a8",
+    "src/executor.py": "9a9b0db068cbbef6e6a804590bff142f577d2c00ce6bb6e14c2c2e6015d5e65e",
+    "src/feasibility_configs.py": "26fcbd6a35a0fcaaa909b76b8eaee87f48637f22bce3d990b2473551934e748c",
+    "src/fusion_feasibility.py": "656a4f614c59b0080a29dae94f85c7096f625b0f6ba7075dbb0676bc0826cb81",
+    "src/generator.py": "249651ebd039690e2d869bfbefd91152f08a4c241a510169dc727dc074ddbc1c",
+    "src/grouping.py": "aad569cc1b40225a3bcb3b15a8cbc68aa24b69bc32cdc70d477006c67d2488a6",
+    "src/occurrences.py": "f7d821596c3fd1c694ecf4899fcbed56194d51b326f68d7b827b3f04133decdc",
+    "src/operations.py": "eb082e418f4ae592b9c7b42cc36c85f28111de2dd24bce5a0ac9f38a426eb26a",
+    "src/policy_check.py": "35b0bd1d3c964c9038560292df1b0bf83a974a57d20d5e13948a54e007d37be5",
+    "src/scheduler.py": "bd8892cc6ba0946f04252e3e18beb64293251b4a2e2521019f9a5987eaa97a3d",
+    "src/schema.py": "0623a3d0233ce2b50ee8bfa5e29811a2ac2b5267bdda20bdce39fe7b1b15dc3f",
+    "src/stage_consolidation.py": "07ae5f49e06bbf9ad248ee6f3a9be51219e74910730e3bddac947638cfa6492b",
+    "src/types.py": "fee459b833c7cab67ebb79c23bf8dd7a1855ffa3a36909ecf18b2b758d7275f3",
+    "benchmarks/__init__.py": "20cc1d55dc5b87e2ff2d9d40496e7a7dd722e03c0d3c00c915cf250cd6401ed6",
+    "benchmarks/runner.py": "13d5864d582bced55841c2f3993316b593e831d4cd4d497b2aa31f27d09d2125",
+    "benchmarks/telemetry.py": "0ef804de59c2f799df1c169d323abeba1babae60e4aa33b14c22887f35de6906",
+    "benchmarks/workload_generator.py": "0d26200f03ca1e1636eb2ba26b378fea3ec8defab095d940d2da57819e692399"
+  },
+  "max_timing_residual_ms": 4.547473508864641e-13,
+  "runner_seconds": 10038.7533,
+  "elapsed_seconds": 10437.916528,
+  "events": {
+    "workload_started": 41,
+    "workload_finished_meta_recovered": 1,
+    "skipped_already_completed": 1,
+    "workload_finished": 40
+  },
+  "numeric_differences": 0,
+  "shared_references": {
+    "B": [
+      "SA_C_MIXED_S1",
+      "SA_C_MIXED_S2",
+      "SA_C_MIXED_S3"
+    ],
+    "C": [
+      "SA_C_MIXED_S1",
+      "SA_C_MIXED_S2",
+      "SA_C_MIXED_S3"
+    ],
+    "D": [
+      "SA_C_MIXED_S1",
+      "SA_C_MIXED_S2",
+      "SA_C_MIXED_S3"
+    ],
+    "E": [
+      "SA_C_MIXED_S1",
+      "SA_C_MIXED_S2",
+      "SA_C_MIXED_S3"
+    ]
+  }
+}

@@ -283,7 +283,7 @@ def _decode_raw_bson_container(
 
 
 def decode_raw_bson_document(
-    raw_bytes: bytes,
+    raw_bytes: bytes | bytearray | memoryview,
     *,
     path: str = "<root>",
     check_duplicate_keys: bool = True,
@@ -294,6 +294,8 @@ def decode_raw_bson_document(
     0x0e Symbol), and preserves ``{"$ref": ..., "$id": ...}`` embedded documents as
     ordered ``dict`` values rather than lossy ``bson.DBRef`` objects.
     """
+    if isinstance(raw_bytes, (memoryview, bytearray)):
+        raw_bytes = bytes(raw_bytes)
     result = _decode_raw_bson_container(
         raw_bytes,
         path=path,

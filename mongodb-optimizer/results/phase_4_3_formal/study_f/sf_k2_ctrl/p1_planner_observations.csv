@@ -1,0 +1,10 @@
+experiment_id,observation_id,workload_id,workload_family,workload_fingerprint,is_warmup,repetition_index,actual_sco_count,actual_dag_edge_count,actual_dependency_density,explicit_dag_planning_time_ms,explicit_dag_node_count,explicit_dag_edge_count,prefix_ready_planning_time_ms,prefix_ready_dag_node_count,prefix_ready_dag_edge_count,representations_equivalent,equivalence_mismatch_summary,executed_representation
+p43_sf_k2_ctrl,SF_K2_CTRL_w0_p1,SF_K2_CTRL,control_k2,9fb6542d6178ca2f44d7af11bbe0acdc45f1543aa35cdc410c9367f5f7e2904e,True,0,6,2,0.133333,15.4312,6,2,13.8535,0,0,True,,prefix_ready
+p43_sf_k2_ctrl,SF_K2_CTRL_w1_p1,SF_K2_CTRL,control_k2,9fb6542d6178ca2f44d7af11bbe0acdc45f1543aa35cdc410c9367f5f7e2904e,True,1,6,2,0.133333,20.5273,6,2,16.6345,0,0,True,,prefix_ready
+p43_sf_k2_ctrl,SF_K2_CTRL_m0_p1,SF_K2_CTRL,control_k2,9fb6542d6178ca2f44d7af11bbe0acdc45f1543aa35cdc410c9367f5f7e2904e,False,0,6,2,0.133333,16.5304,6,2,13.1075,0,0,True,,prefix_ready
+p43_sf_k2_ctrl,SF_K2_CTRL_m1_p1,SF_K2_CTRL,control_k2,9fb6542d6178ca2f44d7af11bbe0acdc45f1543aa35cdc410c9367f5f7e2904e,False,1,6,2,0.133333,17.6994,6,2,21.1117,0,0,True,,prefix_ready
+p43_sf_k2_ctrl,SF_K2_CTRL_m2_p1,SF_K2_CTRL,control_k2,9fb6542d6178ca2f44d7af11bbe0acdc45f1543aa35cdc410c9367f5f7e2904e,False,2,6,2,0.133333,15.9824,6,2,14.6442,0,0,True,,prefix_ready
+p43_sf_k2_ctrl,SF_K2_CTRL_m3_p1,SF_K2_CTRL,control_k2,9fb6542d6178ca2f44d7af11bbe0acdc45f1543aa35cdc410c9367f5f7e2904e,False,3,6,2,0.133333,16.9029,6,2,14.0699,0,0,True,,prefix_ready
+p43_sf_k2_ctrl,SF_K2_CTRL_m4_p1,SF_K2_CTRL,control_k2,9fb6542d6178ca2f44d7af11bbe0acdc45f1543aa35cdc410c9367f5f7e2904e,False,4,6,2,0.133333,17.5683,6,2,15.8036,0,0,True,,prefix_ready
+p43_sf_k2_ctrl,SF_K2_CTRL_m5_p1,SF_K2_CTRL,control_k2,9fb6542d6178ca2f44d7af11bbe0acdc45f1543aa35cdc410c9367f5f7e2904e,False,5,6,2,0.133333,26.8211,6,2,25.1507,0,0,True,,prefix_ready
+p43_sf_k2_ctrl,SF_K2_CTRL_m6_p1,SF_K2_CTRL,control_k2,9fb6542d6178ca2f44d7af11bbe0acdc45f1543aa35cdc410c9367f5f7e2904e,False,6,6,2,0.133333,15.9114,6,2,26.9403,0,0,True,,prefix_ready

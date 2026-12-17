@@ -1,0 +1,112 @@
+{
+  "spec": {
+    "workload_id": "PB_D_MULTI_COLL",
+    "family": "workload_d_multi_collection",
+    "dataset_seed": 4110,
+    "workload_seed": 4110,
+    "doc_count_mode": "total",
+    "requested_doc_count": 3000,
+    "requested_collection_count": 3,
+    "requested_sco_count": 24,
+    "requested_op_mix": {
+      "add": 0.3,
+      "delete": 0.2,
+      "rename": 0.25,
+      "cast": 0.25
+    },
+    "requested_dependency_density": null,
+    "requested_multi_attr_width": 2,
+    "requested_initial_field_count": 8,
+    "requested_extra_payload_fields": 2,
+    "requested_payload_string_bytes": 24,
+    "missing_field_proportion": 0.1,
+    "null_field_proportion": 0.1,
+    "include_untouched_collection": false,
+    "database_name": "sco_research_dev",
+    "boundary_mode": null,
+    "description": "Pilot B Family D: cross-collection interleaved SCOs (C1 split vs C2..P1 grouped)."
+  },
+  "database_name": "sco_research_dev",
+  "actual_metrics": {
+    "actual_collection_count": 3,
+    "actual_target_collection_count": 3,
+    "actual_doc_count_total": 3000,
+    "actual_doc_counts_by_coll": {
+      "coll_0": 1000,
+      "coll_1": 1000,
+      "coll_2": 1000
+    },
+    "actual_sco_count": 24,
+    "actual_op_family_counts": {
+      "ADD": 6,
+      "DELETE": 6,
+      "RENAME": 6,
+      "CAST": 6
+    },
+    "actual_multi_attr_op_count": 7,
+    "actual_max_multi_attr_width": 2,
+    "actual_initial_field_counts": {
+      "coll_0": 8,
+      "coll_1": 8,
+      "coll_2": 8
+    },
+    "actual_avg_doc_field_count": 10.2077,
+    "actual_missing_proportion": 0.099,
+    "actual_null_proportion": 0.0996,
+    "actual_dag_node_count": 24,
+    "actual_dag_edge_count": 13,
+    "actual_dependency_denominator": 276,
+    "actual_dependency_density": 0.047101,
+    "intra_collection_dependency_denominator": 84,
+    "intra_collection_dependency_density": 0.154762,
+    "dependency_density_definition": "full_direct_conflict_dag_2e_over_n_n_minus_1",
+    "independent_oracle_supported": true,
+    "feasibility_status": "feasible",
+    "feasibility_notes": "Valid top-level 4-SCO workload within documented MongoDB persistence limits across all 7 configs.",
+    "matched_comparison_eligible": true,
+    "feasible_configs": [
+      "B1",
+      "B2",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "P1"
+    ],
+    "infeasible_configs": {},
+    "uncertain_configs": {},
+    "max_single_doc_bytes": 297,
+    "max_script_total_bytes": 2638,
+    "per_config_max_update_entry_bytes": {
+      "B1": 246,
+      "B2": 169,
+      "C1": 403,
+      "C2": 1319,
+      "C3": 1268,
+      "C4": 1243,
+      "P1": 1243
+    },
+    "per_config_max_pipeline_stages": {
+      "B1": 1,
+      "B2": 1,
+      "C1": 2,
+      "C2": 11,
+      "C3": 9,
+      "C4": 9,
+      "P1": 9
+    },
+    "feasibility_policy_version": "persistence_boundary_v1",
+    "recorded_server_limits": {
+      "maxBsonObjectSize": 16777216,
+      "maxMessageSizeBytes": 48000000,
+      "maxWriteBatchSize": 100000,
+      "pipelineStageLimit": 1000
+    }
+  },
+  "fingerprints": {
+    "script_fingerprint": "3b7b6211981fd7a047fa6958e8e2aa9a89e5698abd225457b34f806ef7407d9c",
+    "dataset_fingerprint": "28570ad4f431f9cdf0644477802adbf00ea560d48a1e9ed913ab9eaa47c49631",
+    "workload_fingerprint": "14213a653d54e2dd615a8058304f20d78dddd3a17806a19f17d02f69937016a4"
+  },
+  "bson_artifact": "PB_D_MULTI_COLL.bson"
+}

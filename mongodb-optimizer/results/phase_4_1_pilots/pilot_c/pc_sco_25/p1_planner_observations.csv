@@ -1,0 +1,8 @@
+experiment_id,observation_id,workload_id,workload_family,workload_fingerprint,is_warmup,repetition_index,actual_sco_count,actual_dag_edge_count,actual_dependency_density,explicit_dag_planning_time_ms,explicit_dag_node_count,explicit_dag_edge_count,prefix_ready_planning_time_ms,prefix_ready_dag_node_count,prefix_ready_dag_edge_count,representations_equivalent,equivalence_mismatch_summary,executed_representation
+p41_pc_sco_25,PC_SCO_25_w0_p1,PC_SCO_25,workload_c_mixed,b7b0c450026cf16320214e8fb34bb54f20ba57470838bb44bc5441015722e358,True,0,25,15,0.05,102.819,25,15,98.8173,0,0,True,,prefix_ready
+p41_pc_sco_25,PC_SCO_25_w1_p1,PC_SCO_25,workload_c_mixed,b7b0c450026cf16320214e8fb34bb54f20ba57470838bb44bc5441015722e358,True,1,25,15,0.05,68.7459,25,15,61.7403,0,0,True,,prefix_ready
+p41_pc_sco_25,PC_SCO_25_m0_p1,PC_SCO_25,workload_c_mixed,b7b0c450026cf16320214e8fb34bb54f20ba57470838bb44bc5441015722e358,False,0,25,15,0.05,85.1832,25,15,79.2411,0,0,True,,prefix_ready
+p41_pc_sco_25,PC_SCO_25_m1_p1,PC_SCO_25,workload_c_mixed,b7b0c450026cf16320214e8fb34bb54f20ba57470838bb44bc5441015722e358,False,1,25,15,0.05,82.5259,25,15,82.2897,0,0,True,,prefix_ready
+p41_pc_sco_25,PC_SCO_25_m2_p1,PC_SCO_25,workload_c_mixed,b7b0c450026cf16320214e8fb34bb54f20ba57470838bb44bc5441015722e358,False,2,25,15,0.05,95.6232,25,15,77.4776,0,0,True,,prefix_ready
+p41_pc_sco_25,PC_SCO_25_m3_p1,PC_SCO_25,workload_c_mixed,b7b0c450026cf16320214e8fb34bb54f20ba57470838bb44bc5441015722e358,False,3,25,15,0.05,73.3466,25,15,65.966,0,0,True,,prefix_ready
+p41_pc_sco_25,PC_SCO_25_m4_p1,PC_SCO_25,workload_c_mixed,b7b0c450026cf16320214e8fb34bb54f20ba57470838bb44bc5441015722e358,False,4,25,15,0.05,84.1461,25,15,85.6651,0,0,True,,prefix_ready

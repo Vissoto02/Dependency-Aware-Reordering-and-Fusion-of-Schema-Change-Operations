@@ -1,0 +1,10 @@
+experiment_id,observation_id,workload_id,workload_family,workload_fingerprint,is_warmup,repetition_index,actual_sco_count,actual_dag_edge_count,actual_dependency_density,explicit_dag_planning_time_ms,explicit_dag_node_count,explicit_dag_edge_count,prefix_ready_planning_time_ms,prefix_ready_dag_node_count,prefix_ready_dag_edge_count,representations_equivalent,equivalence_mismatch_summary,executed_representation
+p43_sf_k1_ctrl,SF_K1_CTRL_w0_p1,SF_K1_CTRL,control_k1,3f6f0fd208b85e9463640f7ca6fea3fdd8b504a8954ff1ef1916776b43b98f13,True,0,4,1,0.166667,12.9448,4,1,12.5856,0,0,True,,prefix_ready
+p43_sf_k1_ctrl,SF_K1_CTRL_w1_p1,SF_K1_CTRL,control_k1,3f6f0fd208b85e9463640f7ca6fea3fdd8b504a8954ff1ef1916776b43b98f13,True,1,4,1,0.166667,10.9839,4,1,10.3,0,0,True,,prefix_ready
+p43_sf_k1_ctrl,SF_K1_CTRL_m0_p1,SF_K1_CTRL,control_k1,3f6f0fd208b85e9463640f7ca6fea3fdd8b504a8954ff1ef1916776b43b98f13,False,0,4,1,0.166667,12.3547,4,1,11.9958,0,0,True,,prefix_ready
+p43_sf_k1_ctrl,SF_K1_CTRL_m1_p1,SF_K1_CTRL,control_k1,3f6f0fd208b85e9463640f7ca6fea3fdd8b504a8954ff1ef1916776b43b98f13,False,1,4,1,0.166667,13.9428,4,1,15.157,0,0,True,,prefix_ready
+p43_sf_k1_ctrl,SF_K1_CTRL_m2_p1,SF_K1_CTRL,control_k1,3f6f0fd208b85e9463640f7ca6fea3fdd8b504a8954ff1ef1916776b43b98f13,False,2,4,1,0.166667,12.1568,4,1,11.7465,0,0,True,,prefix_ready
+p43_sf_k1_ctrl,SF_K1_CTRL_m3_p1,SF_K1_CTRL,control_k1,3f6f0fd208b85e9463640f7ca6fea3fdd8b504a8954ff1ef1916776b43b98f13,False,3,4,1,0.166667,12.5532,4,1,11.3966,0,0,True,,prefix_ready
+p43_sf_k1_ctrl,SF_K1_CTRL_m4_p1,SF_K1_CTRL,control_k1,3f6f0fd208b85e9463640f7ca6fea3fdd8b504a8954ff1ef1916776b43b98f13,False,4,4,1,0.166667,15.267,4,1,9.3384,0,0,True,,prefix_ready
+p43_sf_k1_ctrl,SF_K1_CTRL_m5_p1,SF_K1_CTRL,control_k1,3f6f0fd208b85e9463640f7ca6fea3fdd8b504a8954ff1ef1916776b43b98f13,False,5,4,1,0.166667,10.2063,4,1,10.2067,0,0,True,,prefix_ready
+p43_sf_k1_ctrl,SF_K1_CTRL_m6_p1,SF_K1_CTRL,control_k1,3f6f0fd208b85e9463640f7ca6fea3fdd8b504a8954ff1ef1916776b43b98f13,False,6,4,1,0.166667,16.1945,4,1,12.9209,0,0,True,,prefix_ready

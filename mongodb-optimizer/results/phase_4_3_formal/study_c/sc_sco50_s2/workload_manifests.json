@@ -1,0 +1,157 @@
+[
+  {
+    "spec": {
+      "workload_id": "SC_SCO50_S2",
+      "family": "workload_c_mixed",
+      "dataset_seed": 5102,
+      "workload_seed": 5202,
+      "doc_count_mode": "total",
+      "requested_doc_count": 3000,
+      "requested_collection_count": 3,
+      "requested_sco_count": 50,
+      "requested_op_mix": {
+        "add": 0.3,
+        "delete": 0.2,
+        "rename": 0.25,
+        "cast": 0.25
+      },
+      "requested_dependency_density": 0.45,
+      "requested_multi_attr_width": 2,
+      "requested_initial_field_count": 8,
+      "requested_extra_payload_fields": 2,
+      "requested_payload_string_bytes": 24,
+      "missing_field_proportion": 0.1,
+      "null_field_proportion": 0.1,
+      "include_untouched_collection": false,
+      "database_name": "sco_research_dev",
+      "boundary_mode": null,
+      "description": "Formal Study C (50 SCOs, seed pair 2)."
+    },
+    "actual_metrics": {
+      "actual_collection_count": 3,
+      "actual_target_collection_count": 3,
+      "actual_doc_count_total": 3000,
+      "actual_doc_counts_by_coll": {
+        "coll_0": 1000,
+        "coll_1": 1000,
+        "coll_2": 1000
+      },
+      "actual_sco_count": 50,
+      "actual_op_family_counts": {
+        "ADD": 10,
+        "DELETE": 13,
+        "RENAME": 18,
+        "CAST": 9
+      },
+      "actual_multi_attr_op_count": 7,
+      "actual_max_multi_attr_width": 2,
+      "actual_initial_field_counts": {
+        "coll_0": 8,
+        "coll_1": 8,
+        "coll_2": 8
+      },
+      "actual_avg_doc_field_count": 10.2107,
+      "actual_missing_proportion": 0.0987,
+      "actual_null_proportion": 0.0981,
+      "actual_dag_node_count": 50,
+      "actual_dag_edge_count": 31,
+      "actual_dependency_denominator": 1225,
+      "actual_dependency_density": 0.025306,
+      "intra_collection_dependency_denominator": 394,
+      "intra_collection_dependency_density": 0.07868,
+      "dependency_density_definition": "full_direct_conflict_dag_2e_over_n_n_minus_1",
+      "independent_oracle_supported": true,
+      "feasibility_status": "feasible",
+      "feasibility_notes": "Valid top-level 4-SCO workload within documented MongoDB persistence limits across all 7 configs.",
+      "matched_comparison_eligible": true,
+      "feasible_configs": [
+        "B1",
+        "B2",
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "P1"
+      ],
+      "infeasible_configs": {},
+      "uncertain_configs": {},
+      "max_single_doc_bytes": 293,
+      "max_script_total_bytes": 5359,
+      "per_config_max_update_entry_bytes": {
+        "B1": 250,
+        "B2": 173,
+        "C1": 538,
+        "C2": 3256,
+        "C3": 3256,
+        "C4": 3210,
+        "P1": 3168
+      },
+      "per_config_max_pipeline_stages": {
+        "B1": 1,
+        "B2": 1,
+        "C1": 3,
+        "C2": 26,
+        "C3": 26,
+        "C4": 24,
+        "P1": 22
+      },
+      "feasibility_policy_version": "persistence_boundary_v1",
+      "recorded_server_limits": {
+        "maxBsonObjectSize": 16777216,
+        "maxMessageSizeBytes": 48000000,
+        "maxWriteBatchSize": 100000,
+        "pipelineStageLimit": 1000
+      }
+    },
+    "static_feasibility": {
+      "feasibility_status": "feasible",
+      "matched_comparison_eligible": true,
+      "feasible_configs": [
+        "B1",
+        "B2",
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "P1"
+      ],
+      "infeasible_configs": {},
+      "uncertain_configs": {},
+      "feasibility_policy_version": "persistence_boundary_v1",
+      "recorded_server_limits": {
+        "maxBsonObjectSize": 16777216,
+        "maxMessageSizeBytes": 48000000,
+        "maxWriteBatchSize": 100000,
+        "pipelineStageLimit": 1000
+      }
+    },
+    "observed_feasibility": {
+      "static_feasibility_status": "feasible",
+      "observed_feasibility_status": "feasible",
+      "reconciled_from_uncertain": false,
+      "observed_matched_comparison_eligible": true,
+      "observed_feasible_configs": [
+        "B1",
+        "B2",
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "P1"
+      ],
+      "observed_infeasible_configs": {},
+      "remaining_uncertain_configs": {},
+      "unexpected_config_failures": {}
+    },
+    "fingerprints": {
+      "script_fingerprint": "aaec23904dfd62ed6311982f9ace1e9d513c06b07fc9e72bcf0577d0846f6832",
+      "dataset_fingerprint": "441cb7acfb59510152744aac705ec4309eedefb5f3705eec17005055c1f5853a",
+      "workload_fingerprint": "e9f7343714003fea351fef004ef7053e49eda8cc4b9a61e50e11dd051be93c9f"
+    },
+    "physical_collections": {
+      "coll_0": "p43_p43_sc_sco50_s2_SC_SCO50_S2_coll_0",
+      "coll_1": "p43_p43_sc_sco50_s2_SC_SCO50_S2_coll_1",
+      "coll_2": "p43_p43_sc_sco50_s2_SC_SCO50_S2_coll_2"
+    }
+  }
+]
