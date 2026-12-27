@@ -27,3 +27,7 @@ results/*.csv
 results/*.json
 datasets/*.json
 datasets/*.bson
+
+# Local analysis environment and generated benchmark runs
+.venv-analysis/
+results/phase_3_4b_runs/

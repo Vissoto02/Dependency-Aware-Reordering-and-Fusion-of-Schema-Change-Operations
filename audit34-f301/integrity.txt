@@ -1,9 +1,0 @@
-Pre-audit and final comparisons
-Git-tracked and nonignored untracked existing files, excluding audit34-f301: 1529
-SHA-256 over sorted paths and their individual SHA-256 hashes, before and after:
-D75F35AA3FDF9B48AEBBA18CD2C91384FCD540B90859F20638FD9C5E9DE9B03C
-MongoDB sorted database/collection name inventory SHA-256, before and after:
-563f608355a1880e1ee1cbbc1c31a615242bd17e8829338003c193982ff2229f
-Databases: admin, config, local, sco_research_dev, one collection each.
-The existing fixture-isolation plugin allocated disposable names for test_environment.
-Both smoke manifests and archived/reproduced src and benchmarks per-file digests matched.

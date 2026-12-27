@@ -1,0 +1,5 @@
+# The offline analysis checks the exact bytes of the 20 frozen modules.
+mongodb-optimizer/src/*.py text eol=lf
+mongodb-optimizer/benchmarks/*.py text eol=lf
+*.bson binary
+*.png binary

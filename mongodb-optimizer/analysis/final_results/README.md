@@ -15,19 +15,22 @@ Reproducible derived outputs for **Dependency-Aware Reordering and Fusion of Sch
 - `figures/supplementary/` — Five supplementary candidate figures (`figS01`–`figS05`) exported as vector `.pdf`, vector `.svg`, and `300 DPI` `.png`.
 - `detailed_statistics/` — High-resolution underlying CSV tables (`all_workload_descriptive_stats.csv`, `all_seed_pairwise_comparisons.csv`, `all_condition_pairwise_comparisons.csv`, `all_structural_metrics.csv`, `all_structural_pairwise.csv`, `all_p1_planner_by_seed.csv`, `warmup_vs_measured_diagnostics.csv`, `campaign_chronology.csv`).
 
-## Exact Offline Reproduction Commands
+## Reproduce the analysis offline
 
-Run from `C:\DBMS\mongodb-optimizer` (without touching `.venv` or MongoDB):
+Run from `mongodb-optimizer` in a separate checkout if you want to keep the published files unchanged. The analysis rewrites the derived tables, summaries and provenance in `analysis/final_results/`. It reads the archived observations and checks them against the [independent verification data](../../../research/verification/). MongoDB can be offline.
 
-```powershell
-# Recompute all statistics, detailed CSVs, 12 academic tables, and 13 PDF/SVG/PNG figures
-python .\scripts\analyze_formal_results.py --no-audit-check
+To rebuild the statistics and tables using Python 3.13 with no additional packages, run the following command.
 
-# Optional: cross-check all derived statistics against Codex independent audit43-99e6
-python .\scripts\analyze_formal_results.py --audit-dir ..\audit43-99e6
-
-# Tables-only in any standard Python >= 3.10 environment (no matplotlib needed)
-python .\scripts\analyze_formal_results.py --tables-only --no-audit-check
+```sh
+python scripts/analyze_formal_results.py --tables-only
 ```
 
-Install analysis-only plotting dependencies into a separate environment when needed using `../../requirements-analysis.txt` (keep the frozen benchmark `.venv` unmodified).
+To regenerate the figures as well, use a separate Python environment for plotting. In PowerShell, run these commands.
+
+```powershell
+py -3.13 -m venv .venv-analysis
+.\.venv-analysis\Scripts\python.exe -m pip install -r requirements-analysis.txt
+.\.venv-analysis\Scripts\python.exe scripts/analyze_formal_results.py
+```
+
+The script verifies all 20 source and benchmark module hashes before it computes the results. The expected totals are 41 workloads, 2,009 measured runs and 369 equivalent P1 planner pairs. The [reporting corrections](reporting_corrections.md) explain how the final analysis counts observations and compares strategies.

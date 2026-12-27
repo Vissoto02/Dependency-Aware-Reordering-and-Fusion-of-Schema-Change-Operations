@@ -1,6 +1,6 @@
 # Phase 5.1 Reporting Corrections Ledger
 
-**Verification Authority:** Independent Codex Phase 4.3 Audit (`C:\DBMS\audit43-99e6\REPORT.md`, verdict: `FORMAL RESULTS VALID — REPORTING CORRECTIONS REQUIRED`) & [Document 09 — Experimental Design v1.1](../../../research/Document%2009%20%E2%80%94%20Experimental%20Design.mdown).
+**Verification Authority:** Independent Codex Phase 4.3 Audit ([report](../../../research/verification/REPORT.md), verdict: `FORMAL RESULTS VALID — REPORTING CORRECTIONS REQUIRED`) & [Document 09 — Experimental Design v1.1](../../../research/Document%2009%20%E2%80%94%20Experimental%20Design.mdown).
 
 This ledger documents the four specific reporting and labeling corrections enforced in `analysis/final_results/`, distinguishing the preserved historical Phase 4.3 preliminary output (`results/phase_4_3_formal/formal_preliminary_analysis.json`, kept unmodified for provenance) from the final Phase 5.1 analysis.
 

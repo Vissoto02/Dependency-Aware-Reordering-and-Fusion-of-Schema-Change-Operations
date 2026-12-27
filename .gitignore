@@ -14,3 +14,16 @@ __pycache__/
 # OS metadata
 .DS_Store
 Thumbs.db
+
+# Local working files and archived reference material
+/submission/
+/paper/
+/research/*.docx
+/checkpoints/
+/uschema-*-main/
+/uschema-main/
+/audit*/
+/mongodb-optimizer/results/phase_2*
+/mongodb-optimizer/results/phase_3*
+!/mongodb-optimizer/results/phase_3_3_correctness_output.txt
+!/mongodb-optimizer/results/phase_3_4r_release_test_output.txt

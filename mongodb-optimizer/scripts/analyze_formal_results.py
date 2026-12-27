@@ -1342,7 +1342,7 @@ def main() -> int:
         "--audit-dir",
         type=Path,
         default=None,
-        help="Optional path to independent Codex audit43-99e6 directory for automated cross-checking.",
+        help="Path to independent verification data (defaults to ../research/verification).",
     )
     parser.add_argument("--no-audit-check", action="store_true", help="Skip optional Codex audit cross-check.")
     parser.add_argument("--tables-only", action="store_true", help="Compute tables & JSON summaries without rendering plots.")
@@ -1365,7 +1365,7 @@ def main() -> int:
     audit_result: dict[str, Any] = {"checked": False}
     audit_path = args.audit_dir
     if audit_path is None and not args.no_audit_check:
-        candidate = repo_root.parent / "audit43-99e6"
+        candidate = repo_root.parent / "research" / "verification"
         if candidate.exists():
             audit_path = candidate
     if audit_path is not None and not args.no_audit_check:

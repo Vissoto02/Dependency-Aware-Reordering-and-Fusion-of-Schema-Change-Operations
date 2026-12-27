@@ -1,7 +1,7 @@
 # Final Phase 5.1 Research Findings & Evidence Synthesis
 
 **Research Title:** *Dependency-Aware Reordering and Fusion of Schema Change Operations in MongoDB*  
-**Protocol Authority:** [Document 09 — Experimental Design v1.1](../../../research/Document%2009%20%E2%80%94%20Experimental%20Design.mdown) & Independent Codex Verification (`C:\DBMS\audit43-99e6`, `max_numeric_delta = 0.000e+00`)  
+**Protocol Authority:** [Document 09 — Experimental Design v1.1](../../../research/Document%2009%20%E2%80%94%20Experimental%20Design.mdown) & Independent Codex Verification ([report](../../../research/verification/REPORT.md), `max_numeric_delta = 0.000e+00`)<br>
 **Derived Summary Source:** [final_analysis_summary.json](final_analysis_summary.json) · [evidence_provenance.json](evidence_provenance.json) · [reporting_corrections.md](reporting_corrections.md)
 
 ---
@@ -80,11 +80,11 @@ Across the `41` distinct workload bundles (counting `aggregation_stage_count` st
 
 | Empirical Claim | Supporting Table(s) | Supporting Figure(s) | Raw Source / Audit Record |
 |---|---|---|---|
-| `2,009/2,009` correctness + wire parity (`0` fallbacks/errors) | Tables `4`, `6` | Fig. `1`, Fig. `S05` | `reconciliation_report.json`, `audit43-99e6/verification.json` |
-| Collection grouping (`C1->C2`) drives primary `11/13` exec & `10/13` E2E wins | Tables `5`, `6`, `8` | Figs. `3`, `4` | `audit43-99e6/condition_comparisons.csv`, `raw_observations.json` |
-| Ordered `bulk_write` (`B2`) yields `0/13`; pure `C1` yields `3/13` | Tables `5`, `6`, `8` | Figs. `3`, `S02` | `audit43-99e6/condition_comparisons.csv`, `structure.csv` |
-| `C4`/`P1` reduce emitted stages (`28/41`, `29/41`) without practical latency wins (`0/13`) | Tables `7`, `8`, `10` | Figs. `2`, `6`, `7`, `S04` | `audit43-99e6/structural_comparisons.csv`, `condition_comparisons.csv` |
-| `prefix_ready` cuts planning cost across `10–50` SCOs with `369/369` plan parity | Table `9` | Fig. `8` | `audit43-99e6/planner_seeds.csv`, `p1_planner_observations.json` |
+| `2,009/2,009` correctness + wire parity (`0` fallbacks/errors) | Tables `4`, `6` | Fig. `1`, Fig. `S05` | `reconciliation_report.json`, `research/verification/verification.json` |
+| Collection grouping (`C1->C2`) drives primary `11/13` exec & `10/13` E2E wins | Tables `5`, `6`, `8` | Figs. `3`, `4` | `research/verification/condition_comparisons.csv`, `raw_observations.json` |
+| Ordered `bulk_write` (`B2`) yields `0/13`; pure `C1` yields `3/13` | Tables `5`, `6`, `8` | Figs. `3`, `S02` | `research/verification/condition_comparisons.csv`, `structure.csv` |
+| `C4`/`P1` reduce emitted stages (`28/41`, `29/41`) without practical latency wins (`0/13`) | Tables `7`, `8`, `10` | Figs. `2`, `6`, `7`, `S04` | `research/verification/structural_comparisons.csv`, `condition_comparisons.csv` |
+| `prefix_ready` cuts planning cost across `10–50` SCOs with `369/369` plan parity | Table `9` | Fig. `8` | `research/verification/planner_seeds.csv`, `p1_planner_observations.json` |
 | Fixed planning cost amortizes `48.5% -> 9.5%` from `1k -> 10k` total docs | Table `11` | Fig. `5` | `workload_matrix.json`, `descriptive.csv` |
 | All validity threats, population units, chronology, and non-claims | Tables `2`, `3`, `12` | Fig. `S05` | `chronology.csv`, `workload_matrix.json`, `Document 09 v1.1` |
 
